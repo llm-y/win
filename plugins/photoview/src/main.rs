@@ -3,7 +3,7 @@
 // Left/Right, Space, Backspace, PgUp/PgDn: previous / next    Home/End: first / last    wheel: zoom    pub(crate) drag: pan
 // double click, F: fit <-> 100%    1: 100%    R / Shift+R: turn right / left    Del: to the Recycle Bin    Esc: close
 // Moving the mouse shows buttons for previous, rotate and next.
-// Files use Rust Explorer's natural filename key. Only the shown picture is decoded (no neighbour preloading).
+// Files use Winy Explorer's natural filename key. Only the shown picture is decoded (no neighbour preloading).
 // Shown smaller than it is, the picture is scaled by WIC's high-quality filter, once per picture and size.
 mod album;
 mod buttons;

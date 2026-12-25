@@ -2,6 +2,8 @@ use super::*;
 
 /// A newer signed release than this one, found by the installer window (None until found, or when up to date).
 pub(crate) static NEWER: Mutex<Option<String>> = Mutex::new(None);
+/// The check went through and found nothing newer: the window says so instead of saying nothing.
+pub(crate) static CHECKED_OK: AtomicBool = AtomicBool::new(false);
 
 /// This build's version. Not the installed one: an old Winy.exe then called itself new and hid the update (#311).
 pub(crate) fn current() -> &'static str {
@@ -10,7 +12,9 @@ pub(crate) fn current() -> &'static str {
 
 /// Asks GitHub for the latest signed manifest (only to compare versions, nothing is installed); remembers a newer one in `NEWER`.
 pub(crate) fn look_for_update() -> Option<String> {
-    let r = probe().ok().flatten();
+    let answer = probe();
+    CHECKED_OK.store(matches!(answer, Ok(None)), Relaxed);
+    let r = answer.ok().flatten();
     *NEWER.lock().unwrap() = r.clone();
     r
 }
@@ -57,8 +61,8 @@ pub(crate) fn autoupdate_watch() -> Result<String, String> {
     }
     // Default matches upstream behavior: silent background apply when Auto-update is on.
     let r = autoupdate(None);
-    if r.is_ok() && !i18n::install::stale_components(&i18n::install::installed_components()).is_empty() {
-        remind(&tracked_version(), None); // programs still run their old copy until they are restarted
+    if r.is_ok() {
+        remind(&tracked_version(), None); // once per version: which one is installed now, and what still has to be restarted
     }
     r
 }
@@ -67,7 +71,7 @@ fn notified_file() -> PathBuf {
     home().join("notified.txt")
 }
 
-pub(super) fn mark_notified(version: &str) {
+pub(crate) fn mark_notified(version: &str) {
     let _ = fs::write(notified_file(), version);
 }
 
@@ -85,36 +89,42 @@ fn remind(version: &str, again: Option<std::time::Duration>) {
 /// it launches into the active console user's session so the popup itself checks fullscreen state there.
 /// False when nobody saw it.
 pub(crate) fn notify_user_update(version: &str) -> bool {
-    let exe = {
-        let s = self_exe();
-        let u = i18n::install::updater_exe();
-        if i18n::install::settings_installed() && s.is_file() {
-            s
-        } else if u.is_file() {
-            u
-        } else {
-            s
-        }
-    };
+    let exe = notify_exe();
     if !exe.is_file() {
         return false;
     }
-    let mut my_session = 0u32;
-    let ok = unsafe {
-        use windows_sys::Win32::System::RemoteDesktop::ProcessIdToSessionId;
-        ProcessIdToSessionId(std::process::id(), &mut my_session) != 0
-    };
-    if ok && my_session != 0 {
+    if !in_service_session() {
         return !i18n::install::is_fullscreen_or_busy() && Command::new(exe).args(["--notify", version]).creation_flags(0x0800_0000).spawn().is_ok();
     }
     // Session 0 (SYSTEM watcher): launch inside the active console user's session.
-    spawn_notify_in_console_session(&exe, version)
+    spawn_in_console_session(&exe, &format!("--notify {version}"), true)
+}
+
+fn notify_exe() -> PathBuf {
+    let (own, updater) = (self_exe(), i18n::install::updater_exe());
+    if updater.is_file() && !(i18n::install::settings_installed() && own.is_file()) { updater } else { own }
+}
+
+/// Session 0: the hourly task, which has no desktop of its own.
+fn in_service_session() -> bool {
+    use windows_sys::Win32::System::RemoteDesktop::ProcessIdToSessionId;
+    let mut session = u32::MAX;
+    unsafe { ProcessIdToSessionId(std::process::id(), &mut session) != 0 && session == 0 }
+}
+
+/// The window that follows a background update. It is not waited for: it stays until the update is over.
+pub(super) fn open_status_window() {
+    let exe = env::current_exe().unwrap_or_else(|_| notify_exe());
+    if in_service_session() && spawn_in_console_session(&exe, "--update-status", false) {
+        log("autoupdate: the status window is shown");
+    }
 }
 
 /// Exit code of `--notify` when a fullscreen program kept the popup away.
 pub(crate) const NOTIFY_SUPPRESSED: u32 = 3;
 
-pub(super) fn spawn_notify_in_console_session(exe: &Path, version: &str) -> bool {
+/// Starts `exe args` on the desktop of the signed-in user. `wait`: until it ends; false when it says nobody could see it.
+fn spawn_in_console_session(exe: &Path, args: &str, wait: bool) -> bool {
     use windows_sys::Win32::{
         Security::{DuplicateTokenEx, GetTokenInformation, SecurityImpersonation, TOKEN_ALL_ACCESS, TokenLinkedToken, TokenPrimary},
         System::{
@@ -148,7 +158,7 @@ pub(super) fn spawn_notify_in_console_session(exe: &Path, version: &str) -> bool
         if !dup {
             return false;
         }
-        let mut cmd = wide(&format!("\"{}\" --notify {}", exe.display(), version));
+        let mut cmd = wide(&format!("\"{}\" {args}", exe.display()));
         let mut si: STARTUPINFOW = zeroed();
         si.cb = size_of::<STARTUPINFOW>() as u32;
         let desktop = wide(r"winsta0\default");
@@ -160,8 +170,10 @@ pub(super) fn spawn_notify_in_console_session(exe: &Path, version: &str) -> bool
             return false;
         }
         let mut code = 0;
-        WaitForSingleObject(pi.hProcess, 60_000); // the popup closes itself after 20 s
-        GetExitCodeProcess(pi.hProcess, &mut code);
+        if wait {
+            WaitForSingleObject(pi.hProcess, 180_000); // it closes itself after two minutes at most
+            GetExitCodeProcess(pi.hProcess, &mut code);
+        }
         CloseHandle(pi.hProcess);
         CloseHandle(pi.hThread);
         code != NOTIFY_SUPPRESSED

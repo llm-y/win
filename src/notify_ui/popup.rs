@@ -21,7 +21,7 @@ thread_local! {
 
 // ---------- custom popup fallback (used when `topbar` is installed) ----------
 
-fn spx(s: f32, v: f32) -> i32 {
+pub(super) fn spx(s: f32, v: f32) -> i32 {
     (v * s).round() as i32
 }
 
@@ -37,7 +37,7 @@ fn hit(x: i32, y: i32, s: f32) -> Option<usize> {
     else { None }
 }
 
-unsafe fn n_round_fill(g: *mut GpGraphics, b: Box4, rad: f32, s: f32, color: u32) {
+pub(super) unsafe fn n_round_fill(g: *mut GpGraphics, b: Box4, rad: f32, s: f32, color: u32) {
     let (x, y, w, h) = (b[0] * s, b[1] * s, (b[2] - b[0]) * s, (b[3] - b[1]) * s);
     let d = (rad * 2.0 * s).min(h).min(w).max(0.01);
     let mut path = null_mut::<GpPath>();
@@ -54,7 +54,7 @@ unsafe fn n_round_fill(g: *mut GpGraphics, b: Box4, rad: f32, s: f32, color: u32
     GdipDeletePath(path);
 }
 
-unsafe fn n_round_box(g: *mut GpGraphics, b: Box4, rad: f32, s: f32, fill: u32, line: u32) {
+pub(super) unsafe fn n_round_box(g: *mut GpGraphics, b: Box4, rad: f32, s: f32, fill: u32, line: u32) {
     if line != fill {
         n_round_fill(g, b, rad, s, line);
         let i = 1.0 / s;
@@ -64,7 +64,7 @@ unsafe fn n_round_box(g: *mut GpGraphics, b: Box4, rad: f32, s: f32, fill: u32, 
     }
 }
 
-unsafe fn n_text(dc: HDC, text: &str, b: Box4, s: f32, size: f32, wt: i32, color: u32, flags: u32) {
+pub(super) unsafe fn n_text(dc: HDC, text: &str, b: Box4, s: f32, size: f32, wt: i32, color: u32, flags: u32) {
     let f = CreateFontW(-spx(s, size), 0, 0, 0, wt, 0, 0, 0, 1, 0, 0, 5, 0, wide(winy_common::style::sans_face()).as_ptr());
     let of = SelectObject(dc, f);
     SetTextColor(dc, color);
@@ -175,35 +175,44 @@ pub(super) fn show_custom_popup(version: &str) {
     let s = ui::scale();
     ND.set(Some(NotifyData { version: version.to_string(), scale: s, hover: None }));
     unsafe {
-        let (mut token, mut input): (usize, GdiplusStartupInput) = (0, zeroed());
-        input.GdiplusVersion = 1;
-        GdiplusStartup(&mut token, &input, null_mut());
-        let hi = GetModuleHandleW(null());
-        let cls = wide("WinyUpdateNotify");
-        RegisterClassW(&WNDCLASSW { lpfnWndProc: Some(wndproc), hInstance: hi, hCursor: LoadCursorW(null_mut(), IDC_ARROW), lpszClassName: cls.as_ptr(), ..zeroed() });
+        popup_window("WinyUpdateNotify", wndproc, s, NW, NH, |hwnd| {
+            SetTimer(hwnd, TIMER_DISMISS, 20_000, None);
+        });
+    }
+}
 
-        let (w, h) = (spx(s, NW), spx(s, NH));
-        let mut wa = RECT::default();
-        SystemParametersInfoW(SPI_GETWORKAREA, 0, (&mut wa as *mut RECT).cast(), 0);
-        let x = wa.right - w - spx(s, 14.0);
-        let mut y = wa.bottom - h - spx(s, 14.0);
-        // Keep the popup clear of a bottom-docked bar/taskbar (e.g. floating topbar) if it sits inside the work area.
-        let tray = FindWindowW(wide("Shell_TrayWnd").as_ptr(), null());
-        if !tray.is_null() && IsWindowVisible(tray) != 0 {
-            let mut tr = RECT::default();
-            if GetWindowRect(tray, &mut tr) != 0 && tr.top > wa.top + h && tr.top < y + h {
-                y = tr.top - h - spx(s, 12.0);
-            }
+type WndProc = unsafe extern "system" fn(HWND, u32, WPARAM, LPARAM) -> LRESULT;
+
+/// Shows a `w` x `h` popup at the lower right, above the bar, and runs it until it is closed.
+pub(super) unsafe fn popup_window(class: &str, wndproc: WndProc, s: f32, w: f32, h: f32, ready: impl FnOnce(HWND)) {
+    let (mut token, mut input): (usize, GdiplusStartupInput) = (0, zeroed());
+    input.GdiplusVersion = 1;
+    GdiplusStartup(&mut token, &input, null_mut());
+    let hi = GetModuleHandleW(null());
+    let cls = wide(class);
+    RegisterClassW(&WNDCLASSW { lpfnWndProc: Some(wndproc), hInstance: hi, hCursor: LoadCursorW(null_mut(), IDC_ARROW), lpszClassName: cls.as_ptr(), ..zeroed() });
+
+    let (w, h) = (spx(s, w), spx(s, h));
+    let mut wa = RECT::default();
+    SystemParametersInfoW(SPI_GETWORKAREA, 0, (&mut wa as *mut RECT).cast(), 0);
+    let x = wa.right - w - spx(s, 14.0);
+    let mut y = wa.bottom - h - spx(s, 14.0);
+    // Keep the popup clear of a bottom-docked bar/taskbar (e.g. floating topbar) if it sits inside the work area.
+    let tray = FindWindowW(wide("Shell_TrayWnd").as_ptr(), null());
+    if !tray.is_null() && IsWindowVisible(tray) != 0 {
+        let mut tr = RECT::default();
+        if GetWindowRect(tray, &mut tr) != 0 && tr.top > wa.top + h && tr.top < y + h {
+            y = tr.top - h - spx(s, 12.0);
         }
-        let ex = WS_EX_TOPMOST | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE;
-        let hwnd = CreateWindowExW(ex, cls.as_ptr(), wide("Winy Update").as_ptr(), WS_POPUP | WS_VISIBLE, x, y, w, h, null_mut(), null_mut(), hi, null());
-        let corner: i32 = 2; // DWMWCP_ROUND on Win11 (harmlessly ignored on Win10)
-        DwmSetWindowAttribute(hwnd, 33, (&corner as *const i32).cast(), 4);
-        SetTimer(hwnd, TIMER_DISMISS, 20_000, None);
-        let mut m: MSG = zeroed();
-        while winy_common::msg::next(&mut m) {
-            TranslateMessage(&m);
-            DispatchMessageW(&m);
-        }
+    }
+    let ex = WS_EX_TOPMOST | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE;
+    let hwnd = CreateWindowExW(ex, cls.as_ptr(), wide("Winy Update").as_ptr(), WS_POPUP | WS_VISIBLE, x, y, w, h, null_mut(), null_mut(), hi, null());
+    let corner: i32 = 2; // DWMWCP_ROUND on Win11 (harmlessly ignored on Win10)
+    DwmSetWindowAttribute(hwnd, 33, (&corner as *const i32).cast(), 4);
+    ready(hwnd);
+    let mut m: MSG = zeroed();
+    while winy_common::msg::next(&mut m) {
+        TranslateMessage(&m);
+        DispatchMessageW(&m);
     }
 }

@@ -97,6 +97,10 @@ pub(super) struct CurlTransport;
 
 impl ReleaseTransport for CurlTransport {
     fn fetch(&self, url: &str, dst: &Path) -> Result<(), String> {
+        let version = version_in(url); // None: only the manifest, nobody has to know about that
+        if let Some(v) = version {
+            tell(i18n::install::Phase::Download, v, "");
+        }
         let o = Command::new(i18n::launch::system_program("curl.exe"))
             .args(["-sSL", "--retry", "2", "--max-time", "600", "-w", "%{http_code}", "-o", &dst.to_string_lossy(), url])
             .creation_flags(0x0800_0000)
@@ -120,6 +124,9 @@ impl ReleaseTransport for CurlTransport {
             let _ = fs::remove_file(dst);
             let raw = if !stderr.trim().is_empty() { stderr.trim().to_string() } else { format!("HTTP {code}") };
             return Err(i18n::install::friendly_update_error(&raw));
+        }
+        if let Some(v) = version {
+            tell(i18n::install::Phase::Install, v, "Winy.exe");
         }
         Ok(())
     }

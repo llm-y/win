@@ -2,7 +2,7 @@ use super::*;
 
 /// Icon of a running window for its bar button: its exe's icon at the exact size (cached), else what the window reports.
 /// Whether "End process" may sweep same-image instances and descendant processes for a root process.
-/// Shell (`GetShellWindow()`), File Explorer, and Rust Explorer launch unrelated user apps, so only
+/// Shell (`GetShellWindow()`), File Explorer, and Winy Explorer launch unrelated user apps, so only
 /// the window's own process should be ended for them.
 pub(super) fn may_sweep_descendants(image: &str, is_shell: bool) -> bool {
     !is_shell && !image.ends_with(r"\explorer.exe") && !image.ends_with(r"\rust-explorer.exe")

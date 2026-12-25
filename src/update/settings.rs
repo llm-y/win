@@ -68,6 +68,7 @@ pub(crate) fn updater_sync() {
         let _ = crate::task::stop(TASK); // fails when the watcher is not running; what matters is that home() goes below
         let _ = crate::task::delete(TASK);
         let _ = fs::remove_file(start_lnk(UPDATER_LNK));
+        let _ = fs::remove_file(start_lnk(WINY_LNK));
         let _ = fs::remove_file(i18n::install::updater_exe());
         notify_ui::unregister_toast();
         let _ = run("reg", &["delete", ARP, "/f"]);
@@ -108,6 +109,14 @@ pub(crate) fn set_autoupdate(on: bool) -> Result<String, String> {
         let msg = t!("автообновление отключено", "automatic updates disabled", ja: "自動更新を無効にしました", pt: "atualizações automáticas desativadas", zh: "已禁用自动更新", es: "actualizaciones automáticas desactivadas", tw: "已停用自動更新", uk: "автооновлення вимкнено").to_string();
         log(&format!("autoupdate: {msg}"));
         Ok(msg)
+    }
+}
+
+/// "Winy" in Start: the window that adds, removes and updates components.
+pub(super) fn start_menu_entry() {
+    let lnk = start_lnk(WINY_LNK);
+    if !lnk.is_file() && self_exe().is_file() {
+        soft(WINY_LNK, shortcut(&lnk, &self_exe(), ""));
     }
 }
 
@@ -184,6 +193,7 @@ pub(super) fn enable() -> Result<(), String> {
     if let Some(v) = &newer {
         sync_arp_version(v); // the loop above wrote this older copy's version
     }
+    start_menu_entry();
     sync_updater_presence(&me);
     if !autoupdate_enabled() {
         return crate::task::set_enabled(TASK, false);

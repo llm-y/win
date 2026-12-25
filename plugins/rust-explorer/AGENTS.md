@@ -33,7 +33,7 @@ The file manager, Recycle Bin and desktop. `main.rs` wires modules, re-exports s
 | `newfile/` | "New" submenu: registry ShellNew file types with their icons, plus "Shortcut…" (`shortcut.rs`, #1888) and "New file type…". |
 | `openwith.rs` | "Open with…" (#667): Windows' picker when Explorer is the shell, else our own list of the file type's programs (`IAssocHandler`) and "Choose another app…". |
 | `ownstyle.rs` | the file manager's own theme (#1426, "Theme" in the View menu): as the bar, as Windows' app mode, or a fixed style. |
-| `pins.rs` | Rust Explorer's ordered Quick access list, independent of the Windows Shell's pins. |
+| `pins.rs` | Winy Explorer's ordered Quick access list, independent of the Windows Shell's pins. |
 | `places.rs` | wallpaper, the saved window place and where the desktop icons may go. |
 | `power.rs` | The shut-down box behind Alt+F4 on the desktop (#189). |
 | `preview.rs` | A bigger picture next to the pointer while it rests on a picture or a video (#139). |

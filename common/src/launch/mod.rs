@@ -252,7 +252,7 @@ pub fn url(target: &str) -> bool {
 }
 
 /// `ShellExecuteW("open", file, args)`: true when the shell started it.
-fn shell_execute_args(file: &str, args: &str) -> bool {
+pub(crate) fn shell_execute_args(file: &str, args: &str) -> bool {
     use std::ptr::{null, null_mut};
     use windows_sys::Win32::{UI::Shell::ShellExecuteW, UI::WindowsAndMessaging::SW_SHOWNORMAL};
     let wide = |s: &str| s.encode_utf16().chain([0]).collect::<Vec<u16>>();

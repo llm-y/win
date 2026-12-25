@@ -262,11 +262,8 @@ fn main() {
         }
         return;
     }
-    if args.first().map(String::as_str) == Some("--notify") {
-        let ver = args.get(1).map(String::as_str).unwrap_or("latest");
-        let force = cfg!(debug_assertions) && args.iter().any(|a| a == "--force");
-        if !notify_ui::show(ver, force) { std::process::exit(NOTIFY_SUPPRESSED as i32); }
-        return;
+    if let Some(code) = notify_ui::from_args(&args) {
+        std::process::exit(code);
     }
     if args.first().map(String::as_str) == Some("--updater") {
         let demo = cfg!(debug_assertions) && args.iter().any(|a| a == "--demo-update");
@@ -296,9 +293,8 @@ fn main() {
         winy_common::icons::apply(hwnd, 1);
         let h = hwnd as isize;
         thread::spawn(move || {
-            if update::look_for_update().is_some() {
-                InvalidateRect(h as HWND, null(), 0);
-            }
+            update::look_for_update();
+            InvalidateRect(h as HWND, null(), 0);
         });
         DwmSetWindowAttribute(hwnd, 20, &1i32 as *const i32 as *const _, 4); // dark title bar
         DwmSetWindowAttribute(hwnd, 35, &ui::HEAD as *const u32 as *const _, 4); // caption colour = the header's (Win11; ignored on Win10)

@@ -1,9 +1,9 @@
 //! The old File Explorer shortcut and the default Rust shortcut are aliases only while
-//! Rust Explorer handles folders. Native shell windows keep their own taskbar behavior.
+//! Winy Explorer handles folders. Native shell windows keep their own taskbar behavior.
 use super::*;
 use i18n::files::{Target, windows_explorer};
 
-pub(super) const NAME: &str = "Rust Explorer";
+pub(super) const NAME: &str = "Winy Explorer";
 pub(super) const UNPINNED: &str = "winy:file-manager|";
 const EXPLORER_AUMID: &str = "microsoft.windows.explorer";
 
@@ -106,7 +106,7 @@ mod tests {
             let windows = expand_env(r"%windir%\explorer.exe");
             let folder = format!("/e,\"{}\"", dir.display());
             let old = shortcut(&dir, "File Explorer.lnk", &windows, "");
-            let rust = shortcut(&dir, "Rust Explorer.lnk", &rx.to_string_lossy(), "");
+            let rust = shortcut(&dir, "Winy Explorer.lnk", &rx.to_string_lossy(), "");
             let custom = shortcut(&dir, "My Folder.lnk", &windows, &folder);
             let files = vec![old.clone(), custom.clone(), rust];
             assert!(is_alias(None, "", "", EXPLORER_AUMID, &rx)); // stock Win11 PIDL-only link

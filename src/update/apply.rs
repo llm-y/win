@@ -63,6 +63,9 @@ pub(crate) fn autoupdate_apply() -> Result<String, String> {
     fs::create_dir_all(&work).map_err(|e| format!("{}: {e}", work.display()))?;
     let r = from_self(&work);
     let _ = fs::remove_dir_all(&work);
+    tell_end(current(), &r);
+    start_menu_entry();
+    rename_explorer_entry();
     sync_updater_presence(&self_exe());
     if autoupdate_enabled() && PLUGINS.iter().any(|p| (p.installed)()) {
         let _ = register_watch_task();
@@ -127,6 +130,7 @@ pub(crate) fn autoupdate(approved: Option<&str>) -> Result<String, String> {
         }
     }
     let outcome = combine_outcomes(r, own);
+    tell_end(&fs::read_to_string(version_file()).map_or_else(|_| current().into(), |v| v.trim().to_string()), &outcome);
     if outcome.is_ok() {
         if approved.is_some() {
             mark_notified(&tracked_version()); // the person has just updated: no popup about the same version
@@ -167,6 +171,7 @@ pub(super) fn from_self(work: &Path) -> Result<String, String> {
         if read_err || stale.is_empty() {
             continue;
         }
+        tell(i18n::install::Phase::Install, &own, name);
         let tmp = work.join(name);
         match fs::write(&tmp, bytes).map_err(|e| format!("{name}: {e}")).and_then(|_| apply_targets(&tmp, &stale, &put)) {
             Ok(()) => done.push(*name),

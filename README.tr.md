@@ -71,7 +71,7 @@
 
 ## Ekran görüntüleri
 
-*Rust Explorer — Sekmeler, Hızlı Erişim, sürücüler ve WinyDemo proje klasörü (Normal teması)*
+*Winy Explorer — Sekmeler, Hızlı Erişim, sürücüler ve WinyDemo proje klasörü (Normal teması)*
 
 ![Görev Yöneticisi — Performans sayfasında işlemci grafiği, bellek, diskler, Ethernet ve GPU](docs/screenshots/task-manager.webp)
 

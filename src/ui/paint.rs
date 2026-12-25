@@ -101,6 +101,8 @@ pub(crate) unsafe fn footer(ui: &Ui, s: &State, hover: Option<usize>) {
     ui.text(&format!("Winy {}", update::current()), [PAD, UP_T, PAD + 130.0, UP_T + LINK_H], 12.0, 400, lerp(DIM, HEAD, 0.15), left);
     if let Some(v) = update::NEWER.lock().unwrap().clone() {
         ui.text(&tf!("Новая версия {} ›", "New version {} ›", ja: "新しいバージョン {} ›", pt: "Nova versão {} ›", zh: "新版本 {} ›", es: "Nueva versión {} ›", de: "Neue Version {} ›", fr: "Nouvelle version {} ›", tr: "Yeni sürüm {} kapıda ›", tw: "新版本 {} ›", uk: "Нова версія {} ›", v), update_box(), 12.0, 600, link(ID_UPDATE), left);
+    } else if update::CHECKED_OK.load(Relaxed) {
+        ui.text(t!("Последняя версия", "Latest version", ja: "最新バージョンです", pt: "Versão mais recente", zh: "已是最新版本", es: "Última versión", de: "Neueste Version", fr: "Dernière version", tr: "En son sürüm", tw: "已是最新版本", uk: "Остання версія", ko: "최신 버전"), update_box(), 12.0, 400, SOFT, left);
     }
     match s.page {
         0 if s.upd => {}

@@ -19,17 +19,20 @@ const KEY: &str = include_str!("../../update-key.pub");
 pub(crate) const BASE: &str = i18n::install::RELEASE_BASE;
 const TASK: &str = "Winy-update";
 const UPDATER_LNK: &str = "Winy Updater";
+const WINY_LNK: &str = "Winy";
 
 mod apply;
 mod locks;
 mod settings;
 mod release_targets;
+mod tell;
 mod watch;
 
 use apply::*;
 use locks::*;
 use settings::*;
 use release_targets::*;
+use tell::*;
 use watch::*;
 
 pub(crate) use apply::{autoupdate, autoupdate_apply};
@@ -39,5 +42,5 @@ pub(crate) use settings::{
 };
 pub(crate) use release_targets::StaleCheck;
 pub(crate) use watch::{
-    NEWER, autoupdate_watch, current, internet_online, look_for_update, NOTIFY_SUPPRESSED,
+    CHECKED_OK, NEWER, autoupdate_watch, current, internet_online, look_for_update, mark_notified, NOTIFY_SUPPRESSED,
 };

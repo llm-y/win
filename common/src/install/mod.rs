@@ -5,9 +5,13 @@ use std::{
     path::{Path, PathBuf},
 };
 
+mod progress;
 mod stale;
 mod updates;
 
+pub use progress::{
+    Phase, UpdateProgress, has_status, now_secs, open_update_page, read_update_progress, status_line, write_update_progress,
+};
 pub use stale::{
     CompState, component_exe_paths, component_statuses, is_running_stale, matches_exe_or_old,
     read_last_install_log_autoupdate, restart_all_stale_components, restart_stale_component,

@@ -43,6 +43,29 @@ pub(crate) fn ks_uninstall() -> Result<(), String> {
     Ok(())
 }
 
+/// The one "Winy Explorer" of the Start menu. Both file manager components share it: it opens the one that replaces Explorer
+/// when that is installed, else the plain copy, and goes with the last of them.
+pub(crate) fn explorer_entry(replacing: bool) -> Result<(), String> {
+    const NAME: &str = "Winy Explorer";
+    let _ = fs::remove_file(start_lnk("Rust Explorer")); // its name up to v0.8.15
+    let (main, plain) = (rx_dir().join("rust-explorer.exe"), files_dir().join(FILES_EXE));
+    if replacing && main.is_file() {
+        shortcut(&start_lnk(NAME), &main, "")
+    } else if plain.is_file() {
+        shortcut(&start_lnk(NAME), &plain, "")
+    } else {
+        let _ = fs::remove_file(start_lnk(NAME));
+        Ok(())
+    }
+}
+
+/// The updater changes programs, not shortcuts: an install from before the rename gets the new name here.
+pub(crate) fn rename_explorer_entry() {
+    if start_lnk("Rust Explorer").is_file() {
+        soft("Winy Explorer", explorer_entry(rx_installed()));
+    }
+}
+
 /// rust-explorer as a plain file manager next to the Windows taskbar (#196): nothing replaced, no topbar needed.
 /// The copy has its own name: installing or removing it must not end the rust-explorer that is the shell.
 pub(crate) fn files_dir() -> PathBuf {
@@ -57,13 +80,14 @@ pub(crate) fn files_install() -> Result<(), String> {
         i18n::proc::kill_exe(&dst);
         fs::create_dir_all(files_dir()).map_err(|e| e.to_string())?;
         put(&d.join("rust-explorer.exe"), &dst)?;
-        soft("Winy Explorer", shortcut(&start_lnk("Winy Explorer"), &dst, ""));
+        soft("Winy Explorer", explorer_entry(rx_installed()));
         Ok(())
     })
 }
 
 pub(crate) fn files_uninstall() -> Result<(), String> {
-    tool_remove(FILES_EXE, &files_dir(), Some("Winy Explorer"));
+    tool_remove(FILES_EXE, &files_dir(), None);
+    soft("Winy Explorer", explorer_entry(rx_installed()));
     Ok(())
 }
 

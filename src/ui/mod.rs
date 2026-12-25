@@ -20,6 +20,7 @@ pub(crate) use paint::*;
 pub(crate) use state::*;
 pub(crate) use draw::ACCENT;
 pub(crate) use paint::paint;
+pub(crate) use desk::clock as clock_part;
 use crate::*;
 use art::*;
 use desk::*;

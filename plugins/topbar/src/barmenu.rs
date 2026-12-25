@@ -21,6 +21,7 @@ pub(crate) enum Item {
     TaskMgr, // Task Manager (ours with rtaskmgr-win32 installed)
     Lock, // Lock the taskbar: pinned buttons stop being draggable
     BarSettings, // the bar's settings window
+    WinyState, // Winy's version and what its updates do, opens the page about them
     WinSettings, // Windows Settings
     Personalization, // Windows' personalization page
     DiskCleaner, // Winy's disk cleaner
@@ -42,7 +43,7 @@ use Item::*;
 
 /// The catalog in its default order: the Windows 10 items first, then what Winy adds. The menu's dividers
 /// are entries of the order now ([`default_order`]); what stands on screen comes from [`shown`].
-pub(crate) const CATALOG: [Item; 15] = [Cascade, Stacked, SideBySide, ShowDesktop, TaskMgr, Lock, BarSettings, WinSettings, Personalization, DiskCleaner, Hardware, Opacity, Oxid, Purge, CloseBar];
+pub(crate) const CATALOG: [Item; 16] = [Cascade, Stacked, SideBySide, ShowDesktop, TaskMgr, Lock, BarSettings, WinyState, WinSettings, Personalization, DiskCleaner, Hardware, Opacity, Oxid, Purge, CloseBar];
 
 /// The key of an item in `topbar-barmenu.txt` (never changes: the file outlives versions).
 pub(crate) fn key(i: Item) -> &'static str {
@@ -54,6 +55,7 @@ pub(crate) fn key(i: Item) -> &'static str {
         TaskMgr => "taskmgr",
         Lock => "lock",
         BarSettings => "bars",
+        WinyState => "winy",
         WinSettings => "winset",
         Personalization => "person",
         DiskCleaner => "disk",
@@ -299,7 +301,7 @@ mod tests {
     #[test]
     fn file_order_wins_and_minus_hides() {
         let v = of("bars\ncascade\n-close\nstacked\n");
-        assert_eq!(items(&v), vec![BarSettings, Cascade, Stacked, SideBySide, ShowDesktop, TaskMgr, Lock, WinSettings, Personalization, DiskCleaner, Hardware, Opacity, Oxid, Purge]);
+        assert_eq!(items(&v), vec![BarSettings, Cascade, Stacked, SideBySide, ShowDesktop, TaskMgr, Lock, WinyState, WinSettings, Personalization, DiskCleaner, Hardware, Opacity, Oxid, Purge]);
     }
 
     #[test]
@@ -369,8 +371,8 @@ mod tests {
         assert!(shifted(&mut w, Cascade, true));
         assert_eq!(w[0], Entry::Item(CloseBar));
         assert_eq!(w[1], Entry::Item(Stacked));
-        assert_eq!(w[17], Entry::Divider);
-        assert_eq!(w[18], Entry::Item(Cascade));
+        assert_eq!(w[18], Entry::Divider);
+        assert_eq!(w[19], Entry::Item(Cascade));
         // the last item moved down wraps to the front
         let mut u = default_order();
         assert!(shifted(&mut u, CloseBar, false));
