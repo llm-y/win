@@ -1,7 +1,7 @@
 //! Bluetooth LE devices (most newer mice, keyboards and pens): the Win32 Bluetooth API behind `read_bt` lists classic ones only.
 //! Asks SetupAPI for the nodes of the LE bus alone, so it takes milliseconds and no WinRT.
-use super::{BtDev, wide};
-use crate::devbat::{AUDIO, CONNECTED, glyph, prop, utf16};
+use super::{BT_DEVS, BtDev, wide};
+use crate::devbat::{AUDIO, CONNECTED, CONTAINER, glyph, input_kinds, or_kind, prop, utf16, valid_container};
 use std::{mem::{size_of, zeroed}, ptr::{null, null_mut}};
 use windows_sys::Win32::{
     Devices::{DeviceAndDriverInstallation::*, Properties::DEVPKEY_Device_FriendlyName},
@@ -24,6 +24,7 @@ pub(super) fn read_le() -> Vec<BtDev> {
         }
         let mut info: SP_DEVINFO_DATA = zeroed();
         info.cbSize = size_of::<SP_DEVINFO_DATA>() as u32;
+        let kinds = input_kinds();
         let mut i = 0;
         while SetupDiEnumDeviceInfo(set, i, &mut info) != 0 {
             i += 1;
@@ -37,7 +38,7 @@ pub(super) fn read_le() -> Vec<BtDev> {
                 continue;
             }
             let connected = prop(set, &info, &CONNECTED).is_some_and(|c| c.first().is_some_and(|&v| v != 0));
-            let glyph = glyph(0, &name);
+            let glyph = or_kind(glyph(0, &name), valid_container(prop(set, &info, &CONTAINER)), &kinds);
             out.push(BtDev { id: mac.clone(), name, mac, connected, input: glyph != AUDIO, glyph });
         }
         SetupDiDestroyDeviceInfoList(set);
@@ -53,6 +54,23 @@ pub(super) fn merge(devs: &mut Vec<BtDev>, le: Vec<BtDev>) {
             None => devs.push(d),
         }
     }
+}
+
+/// "2 connected".
+pub(super) fn connected_text(n: usize) -> String {
+    tf!("Подключено устройств: {n}", "{n} connected", ja: "{n} 台が接続済み", pt: "{n} conectado(s)", zh: "已连接 {n} 个设备", es: "{n} conectado(s)", de: "{n} verbunden", fr: "{n} connecté(s)", tr: "{n} bağlı", tw: "已連線 {n} 個裝置", uk: "Підключено пристроїв: {n}", ko: "{n}개 연결됨")
+}
+
+/// The Bluetooth tile's line: the connected device by its name, several by their number. None when none is.
+pub(super) fn bt_tile_line() -> Option<String> {
+    BT_DEVS.with_borrow(|d| {
+        let mut on = d.iter().filter(|d| d.connected);
+        let first = on.next()?;
+        Some(match on.count() {
+            0 => first.name.clone(),
+            more => connected_text(more + 1),
+        })
+    })
 }
 
 #[cfg(test)]

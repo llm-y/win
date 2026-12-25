@@ -19,7 +19,7 @@ pub(in crate::fly::draw) unsafe fn paint_bt(dc: HDC, k: Kind, w: i32, f_txt: HFO
         Some((t!("Выключен", "Turned off", ja: "オフ", pt: "Desligado", zh: "已关闭", es: "Apagado", de: "Ausgeschaltet", fr: "Désactivé", tr: "Kapatıldı", tw: "已關閉", uk: "Вимкнено").into(), pal().dim))
     } else {
         let n = BT_DEVS.with_borrow(|d| d.iter().filter(|d| d.connected).count());
-        (n > 0).then(|| (tf!("Подключено устройств: {n}", "{n} connected", ja: "{n} 台が接続済み", pt: "{n} conectado(s)", zh: "已连接 {n} 个设备", es: "{n} conectado(s)", de: "{n} verbunden", fr: "{n} connecté(s)", tr: "{n} bağlı", tw: "已連線 {n} 個裝置", uk: "Підключено пристроїв: {n}", ko: "{n}개 연결됨"), pal().dim))
+        (n > 0).then(|| (connected_text(n), pal().dim))
     };
     SelectObject(dc, f_title);
     match &sub {

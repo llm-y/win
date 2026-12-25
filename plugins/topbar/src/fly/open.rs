@@ -72,6 +72,7 @@ fn show_panel(k: Kind, catalog: Option<std::thread::JoinHandle<()>>, activate: b
                 }
             }
             Kind::Quick => {
+                BT_DEVS.set(Vec::new());
                 read_volume();
                 // a refusal that came back after the last panel closed is old news: do not open Settings for it now
                 crate::quick::take_radio_denied();

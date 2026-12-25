@@ -57,7 +57,13 @@ pub(in crate::fly::draw) unsafe fn paint_quick(dc: HDC, k: Kind, w: i32, h: i32,
                 text(dc, "\u{E711}", qr, if over == Some(qa) { pal().text } else { mix(pal().text, base, 0.45) }, DT_CENTER);
             }
             SelectObject(dc, f_semi);
-            text(dc, label.as_str(), r(tl + 12, tt + 47, tl + 100, tt + 63), pal().text, DT_LEFT);
+            let place = r(tl + 12, tt + 47, tl + 100, tt + 63);
+            let mut need = RECT { left: 0, top: 0, right: 0, bottom: 0 };
+            DrawTextW(dc, wide(label).as_ptr(), -1, &mut need, DT_CALCRECT | DT_NOPREFIX | DT_SINGLELINE);
+            if need.right > place.right - place.left {
+                SelectObject(dc, f_tiny); // a smaller name says more than a cut one ("Mobile hots...")
+            }
+            text(dc, label.as_str(), place, pal().text, DT_LEFT);
             if !sub.is_empty() {
                 SelectObject(dc, f_tiny);
                 text(dc, sub, r(tl + 12, tt + 62, tl + 100, tt + 76), pal().dim, DT_LEFT);

@@ -50,6 +50,15 @@ pub(super) unsafe fn deliver_reads(hw: HWND, k: Kind) {
             redraw = true;
         }
     }
+    let bt_snap = if k == Kind::Quick {
+        if let Some(s) = bt_snap {
+            BT_DEVS.set(s.devs); // the tile names them
+            redraw = true;
+        }
+        None
+    } else {
+        bt_snap
+    };
     if matches!(k, Kind::Quick | Kind::Wifi) && PASS.with_borrow(|p| p.is_none()) {
         if let Some(n) = network {
             apply_networks(n);
@@ -100,7 +109,7 @@ pub(super) unsafe fn deliver_reads(hw: HWND, k: Kind) {
             SCAN_NETWORKS.set(false);
         }
     }
-    if k == Kind::Bt {
+    if matches!(k, Kind::Quick | Kind::Bt) {
         BT_READ.with_borrow_mut(|slot| slot.start(generation, read_bt, wake));
     }
 }

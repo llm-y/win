@@ -55,6 +55,7 @@ pub(crate) use appicons::*;
 pub(crate) use start::*;
 use radio::*;
 use bt::*;
+use bt_le::{bt_tile_line, connected_text};
 pub(crate) use radio::brightness_fast; // the island reads it for its readout
 use start_pins_ui::*;
 use calendar::*;
