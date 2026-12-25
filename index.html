@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Winy: taskbar, pencarian, dan Explorer yang ringan untuk Windows</title>
+<meta name="description" content="Winy mengganti taskbar, pencarian file, File Explorer, dan Task Manager Windows dengan program kecil berbasis Rust. Gratis dan open source.">
+<link rel="canonical" href="https://ll.my.id/win/">
+<link rel="icon" href="assets/winy.svg" type="image/svg+xml">
+<meta property="og:title" content="Winy">
+<meta property="og:description" content="Taskbar, pencarian file, File Explorer, dan Task Manager Windows, dibuat ulang dengan Rust.">
+<meta property="og:url" content="https://ll.my.id/win/">
+<style>
+:root{--bg:#f7f8f7;--ink:#14211f;--dim:#53635f;--line:#d9e0de;--card:#fff;--brand:#0f766e;--on:#fff;--warn:#fff6dc;--warnline:#e2b93b;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1514;--ink:#e8efed;--dim:#9fb0ac;--line:#263330;--card:#151f1d;--brand:#5eead4;--on:#06201d;--warn:#2a2411;--warnline:#a98518}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+a{color:var(--brand)}
+a:focus-visible,summary:focus-visible{outline:3px solid var(--brand);outline-offset:3px;border-radius:4px}
+header{display:flex;align-items:center;gap:12px;padding:20px 0;flex-wrap:wrap}
+header img{width:36px;height:36px;display:block}
+header b{font-size:20px}
+nav{margin-left:auto;display:flex;gap:20px;flex-wrap:wrap}
+nav a{color:var(--dim);text-decoration:none}
+nav a:hover{color:var(--ink);text-decoration:underline}
+h1{font-size:clamp(34px,6vw,56px);line-height:1.1;letter-spacing:-.02em;margin:44px 0 16px;max-width:17ch;text-wrap:balance}
+h2{font-size:28px;line-height:1.25;margin:0 0 20px;text-wrap:balance}
+h3{font-size:18px;margin:0 0 4px}
+p{margin:0 0 14px;max-width:66ch}
+.lead{font-size:19px;color:var(--dim)}
+.get{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin:26px 0 40px}
+.btn{background:var(--brand);color:var(--on);padding:13px 24px;border-radius:10px;font-weight:600;text-decoration:none}
+.btn:hover{filter:brightness(1.08)}
+.meta{color:var(--dim);font-size:15px}
+.shot{width:100%;height:auto;display:block;border-radius:12px;border:1px solid var(--line)}
+section{padding:60px 0 0}
+.tools{display:grid;grid-template-columns:repeat(2,1fr);gap:32px}
+.tools p{color:var(--dim);font-size:16px}
+.tools img{margin-bottom:14px;aspect-ratio:16/10;object-fit:cover;object-position:top left}
+.note{background:var(--warn);border:1px solid var(--warnline);border-radius:12px;padding:20px 22px}
+.note ul{margin:0;padding-left:20px}
+.note li{margin:6px 0;max-width:80ch}
+ol{padding-left:22px;margin:0}
+ol li{margin:10px 0;max-width:66ch}
+dl{margin:0;border-top:1px solid var(--line)}
+dl div{display:grid;grid-template-columns:240px 1fr;gap:20px;padding:16px 0;border-bottom:1px solid var(--line)}
+dt{font-weight:600}
+dd{margin:0;color:var(--dim)}
+code{font:15px/1.5 "Cascadia Mono",Consolas,monospace;background:var(--card);border:1px solid var(--line);border-radius:5px;padding:1px 6px;overflow-wrap:anywhere}
+footer{margin-top:72px;border-top:1px solid var(--line);padding:26px 0 44px;color:var(--dim);font-size:15px}
+@media(max-width:720px){.tools,dl div{grid-template-columns:1fr}dl div{gap:4px}nav{margin-left:0;width:100%}h1{margin-top:20px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <img src="assets/winy.svg" alt=""><b>Winy</b>
+  <nav><a href="#isi">Isi</a><a href="#pasang">Pasang</a><a href="#update">Update</a><a href="https://github.com/llm-y/win">GitHub</a></nav>
+</header>
+<main>
+  <h1>Windows yang sama, tampilan yang lebih ringan.</h1>
+  <p class="lead">Winy mengganti taskbar, pencarian file, File Explorer, dan Task Manager dengan program kecil berbasis Rust. Pilih komponen yang Anda mau, sisanya tidak disentuh.</p>
+  <div class="get">
+    <a class="btn" href="https://github.com/llm-y/win/releases/latest">Unduh Winy</a>
+    <span class="meta"><span id="ver">Rilis terbaru di GitHub</span>. Windows 10 dan 11, x64. Gratis.</span>
+  </div>
+  <img class="shot" src="docs/screenshots/taskbar.webp" width="1680" height="1050" alt="Desktop Windows dengan bar Winy di atas layar: ikon aplikasi di kiri, pemakaian CPU, RAM, jaringan, dan jam di kanan">
+
+  <section id="isi">
+    <h2>Yang bisa Anda pasang</h2>
+    <div class="tools">
+      <div><img class="shot" src="docs/screenshots/task-manager.webp" width="1402" height="866" loading="lazy" alt="Task Manager menampilkan grafik CPU, memori, disk, jaringan, dan GPU"><h3>Task Manager</h3><p>Terbuka dengan Ctrl+Shift+Esc. Menampilkan proses, performa, dan program startup.</p></div>
+      <div><img class="shot" src="docs/screenshots/settings.webp" width="1100" height="609" loading="lazy" alt="Halaman utama Pengaturan dengan kartu layar, suara, daya, dan jaringan"><h3>Pengaturan</h3><p>Layar, suara, jaringan, wallpaper, dan update Winy di satu tempat.</p></div>
+    </div>
+    <dl style="margin-top:32px">
+      <div><dt>Pencarian file</dt><dd>Cari di semua drive NTFS lewat Alt+Space.</dd></div>
+      <div><dt>Pengelola file</dt><dd>Tab, akses cepat, dan panel detail. Bisa dipakai berdampingan dengan Explorer bawaan.</dd></div>
+      <div><dt>Alat kecil</dt><dd>Notepad bertab, kalkulator, penampil foto, dan analisis isi disk.</dd></div>
+    </dl>
+    <p style="margin-top:22px"><a href="https://github.com/llm-y/win#what-gets-installed">Lihat daftar lengkap dan perubahan sistemnya</a>.</p>
+  </section>
+
+  <section>
+    <div class="note">
+      <h2>Baca sebelum memasang</h2>
+      <ul>
+        <li>Winy mengubah bagian penting Windows, misalnya menyembunyikan taskbar bawaan dan mematikan Windows Search. Buat restore point dulu, atau coba di mesin virtual.</li>
+        <li>File .exe belum memakai code signing, jadi SmartScreen atau antivirus bisa memberi peringatan.</li>
+        <li>Komponen <b>purge</b> menghapus aplikasi bawaan secara permanen dan tidak bisa dibatalkan.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="pasang">
+    <h2>Cara memasang</h2>
+    <ol>
+      <li>Unduh <b>Winy.exe</b> dari <a href="https://github.com/llm-y/win/releases/latest">halaman rilis</a>.</li>
+      <li>Jalankan sebagai administrator.</li>
+      <li>Klik komponen yang Anda mau, lalu tekan <b>Install</b>. Untuk mencoba dulu, pilih mode percobaan 15 menit tanpa memasang.</li>
+    </ol>
+    <p style="margin-top:16px">Untuk menghapusnya, jalankan lagi dan pilih <b>Remove Winy</b>, atau lewat Aplikasi terinstal di Windows.</p>
+  </section>
+
+  <section id="update">
+    <h2>Update dan privasi</h2>
+    <dl>
+      <div><dt>Sumber update</dt><dd>Hanya dari rilis <a href="https://github.com/llm-y/win/releases">llm-y/win</a>. Setiap update dicek tanda tangan ed25519 dan SHA-256 sebelum dipasang.</dd></div>
+      <div><dt>Update otomatis</dt><dd>Aktif secara default, dicek setiap jam. Matikan dengan <code>Winy.exe autoupdate off</code> di folder <code>%ProgramFiles%\Winy</code>.</dd></div>
+      <div><dt>Telemetri</dt><dd>Tidak ada. Kapan Winy memakai jaringan tercatat di <a href="https://github.com/llm-y/win/blob/main/CODE_SIGNING.md#privacy">halaman privasi</a>.</dd></div>
+      <div><dt>Pindah dari versi lama</dt><dd>Hapus versi 0.8.10 atau yang lebih lama dulu sebelum memasang Winy. Keduanya mengubah bagian Windows yang sama.</dd></div>
+    </dl>
+  </section>
+</main>
+<footer>
+  <p>Winy dibuat berdasarkan karya <a href="https://github.com/llm-y/win/blob/main/CONTRIBUTORS.md">Lemxy dan para kontributor</a>. Lisensi <a href="https://github.com/llm-y/win/blob/main/LICENSE-MIT">MIT</a> atau <a href="https://github.com/llm-y/win/blob/main/LICENSE-APACHE">Apache-2.0</a>.</p>
+</footer>
+</div>
+<script>
+fetch('https://api.github.com/repos/llm-y/win/releases/latest').then(function(r){return r.ok?r.json():null}).then(function(d){
+  if(d&&/^v[\d.]+$/.test(d.tag_name))document.getElementById('ver').textContent='Versi '+d.tag_name.slice(1);
+}).catch(function(){});
+</script>
+</body>
+</html>

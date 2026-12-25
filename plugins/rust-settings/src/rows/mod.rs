@@ -1,0 +1,69 @@
+//! rust-settings: the rows of every page.
+//! (split out of main.rs; shares its items through `super::*`).
+
+use super::*;
+
+
+mod devices;
+mod pages;
+mod system;
+mod winy_apply;
+mod winy_updates;
+
+pub(super) use devices::{
+    bars, bt_rows, display_rows, network_rows, power_rows, sound_rows, toggle_row,
+};
+pub(super) use pages::{drive_used_text, pages};
+#[cfg(test)]
+pub(super) use system::apps_rows;
+pub(super) use system::{dynamic, filter_apps, menu_rows, shortcuts_rows, wu_rows, wu_status};
+pub(super) use winy_apply::{run_winy, run_winy_apply, run_winy_restart};
+pub(super) use winy_updates::{
+    check_winy_unelevated, maybe_auto_check_winy, set_winy_autoupdate,
+    set_winy_notify_only, winy_autoupdate_on, winy_notify_only_on, winy_update_rows,
+    winy_version,
+};
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use super::devices::display_rows_for;
+    use super::pages::{core_records, cpu_text, drive_used, topbar_installed};
+
+    #[test]
+    fn cpu_text_shows_the_counts_that_are_known() {
+        assert_eq!(cpu_text("Intel Core i7", 8, 16), "Intel Core i7 (ядер: 8, логических процессоров: 16)");
+        assert_eq!(cpu_text("Intel Core i7", 8, 0), "Intel Core i7 (ядер: 8)");
+        assert_eq!(cpu_text("Intel Core i7", 0, 16), "Intel Core i7 (логических процессоров: 16)");
+        assert_eq!(cpu_text("Intel Core i7", 0, 0), "Intel Core i7");
+        assert_eq!(cpu_text("", 0, 0), "?");
+    }
+
+    #[test]
+    fn core_records_count_only_processor_cores() {
+        assert_eq!(core_records(&[RelationProcessorCore, RelationProcessorCore, 2, RelationProcessorCore]), 3);
+        assert_eq!(core_records(&[]), 0);
+    }
+
+    #[test]
+    fn display_rows_arrange_only_several_displays() {
+        let arranged = |rows: &[Row]| rows.iter().filter(|r| matches!(r, Row::Arrange(_))).count();
+        for n in [0, 1] {
+            let rows = display_rows_for(n);
+            assert_eq!(arranged(&rows), 0);
+            assert!(!rows.iter().any(|r| matches!(r, Row::Switch(_, _, Op::BarHere))));
+        }
+        for n in [2, 3] {
+            let rows = display_rows_for(n);
+            assert_eq!(arranged(&rows), 4);
+            assert!(matches!(&rows[1..5], [Row::Arrange(0), Row::Arrange(1), Row::Arrange(2), Row::Arrange(3)]));
+            assert_eq!(rows.len(), display_rows_for(1).len() + 4 + usize::from(topbar_installed()));
+        }
+    }
+
+    #[test]
+    fn drive_used_reports_the_used_share() {
+        assert_eq!(drive_used(200 << 30, 500 << 30), "300.0 GB из 500.0 GB занято");
+        assert_eq!(drive_used(600 << 30, 500 << 30), "0.0 GB из 500.0 GB занято");
+    }
+}

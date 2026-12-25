@@ -1,0 +1,109 @@
+# Every push to main becomes a release: next version, build and tests, signed manifest, tag, GitHub release.
+# Installed copies take it by themselves within about an hour, so nothing is published unless the tests pass.
+# Needs the repository secret UPDATE_SIGNING_KEY: the private half of update-key.pub (scripts/ci-release.sh keygen).
+# A bigger step than the last number: raise `version` in Cargo.toml and in Cargo.lock (package plugin-launcher).
+# No release for a push: write [skip ci] in the commit message.
+name: release
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["**.md", "docs/**", "index.html", "assets/winy.svg"]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: release # one at a time: two would pick the same version
+
+jobs:
+  version:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      version: ${{ steps.next.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # the tags
+          persist-credentials: false
+      - name: Check the signing key # before the long build
+        env:
+          UPDATE_SIGNING_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
+        run: scripts/ci-release.sh check-key
+      - name: Choose the version
+        id: next
+        run: |
+          version=$(scripts/ci-release.sh next-version)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "Release $version" >> "$GITHUB_STEP_SUMMARY"
+
+  # Runs the code of every dependency: gets neither the key nor a token that can write.
+  build:
+    needs: version
+    runs-on: windows-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Set the version
+        shell: pwsh
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          $v = $env:VERSION.TrimStart('v')
+          # the lock file too: the build runs with --locked
+          foreach ($f in @(
+              @{ path = 'Cargo.toml'; find = '(?m)^(version = ")[^"]*' },
+              @{ path = 'Cargo.lock'; find = '(name = "plugin-launcher"\r?\nversion = ")[^"]*' })) {
+            $p = Join-Path $PWD $f.path
+            $text = [IO.File]::ReadAllText($p)
+            $re = [regex]$f.find
+            if (-not $re.IsMatch($text)) { throw "no version in $($f.path)" }
+            [IO.File]::WriteAllText($p, $re.Replace($text, "`${1}$v", 1))
+          }
+          git diff --stat
+      - name: Build all (plugins, payload, installer)
+        run: powershell -ExecutionPolicy Bypass -File scripts\build-all.ps1
+      - name: Keep the installer # before the tests, which may build it again
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory out | Out-Null
+          Copy-Item target\release\plugin-launcher.exe out\Winy.exe
+      - name: Clippy and tests
+        run: powershell -ExecutionPolicy Bypass -File scripts\check.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-exe
+          path: out/Winy.exe
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    needs: [version, build]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # the tag and the release
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-exe
+          path: out
+      - name: Sign the manifest
+        env:
+          UPDATE_SIGNING_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
+        run: scripts/ci-release.sh sign "$VERSION" out
+      - name: Tag and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$VERSION" out/Winy.exe out/manifest.txt out/manifest.sig \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Winy $VERSION" --generate-notes --latest
