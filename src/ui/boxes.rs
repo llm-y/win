@@ -27,16 +27,24 @@ pub(crate) fn lang_box() -> Box4 {
     [b[0] - 10.0 - 134.0, BTN_Y + 4.0, b[0] - 10.0, BTN_Y + BTN_H - 4.0]
 }
 
-/// "Remove Winy": plain red text at the bottom left.
+/// "Remove Winy": plain red text at the bottom left, or after "Try for 15 minutes" when both are shown.
 pub(crate) fn rollback_box() -> Box4 {
+    if fresh() {
+        return [PAD + 280.0, LINK_T, lang_box()[0] - 10.0, LINK_T + LINK_H];
+    }
     [PAD, LINK_T, PAD + 180.0, LINK_T + LINK_H]
+}
+
+/// "Try for 15 minutes" until a component is picked; shorter when "Remove Winy" stands next to it.
+pub(crate) fn try_box() -> Box4 {
+    if any_installed() { [PAD, LINK_T, PAD + 270.0, LINK_T + LINK_H] } else { wide_link_box() }
 }
 
 pub(crate) fn shortcuts_box() -> Box4 {
     [PAD + 190.0, LINK_T, PAD + 340.0, LINK_T + LINK_H]
 }
 
-/// The only link of its page: "Try for 15 minutes" while nothing is installed, "Winy Notepad as default…" when done.
+/// The only link of its page: "Try for 15 minutes" while nothing at all is installed, "Winy Notepad as default…" when done.
 pub(crate) fn wide_link_box() -> Box4 {
     [PAD, LINK_T, lang_box()[0] - 10.0, LINK_T + LINK_H]
 }

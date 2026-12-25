@@ -75,13 +75,32 @@ pub(crate) fn diff() -> (Vec<usize>, Vec<usize>) {
     plan(&rows().collect::<Vec<_>>(), |i| INSTALLED[i].load(Relaxed), |i| SELECTED[i].load(Relaxed))
 }
 
+pub(crate) fn any_installed() -> bool {
+    rows().any(|i| INSTALLED[i].load(Relaxed))
+}
+
+/// The first choice is still to be made (see selection::untouched).
+pub(crate) fn fresh() -> bool {
+    untouched(rows().filter(|&i| INSTALLED[i].load(Relaxed)).map(|i| PLUGINS[i].name))
+}
+
+/// The hint on a component that is neither installed nor picked.
+pub(crate) fn advice_word(i: usize) -> &'static str {
+    match advice(PLUGINS[i].name) {
+        Advice::Recommended => t!("Рекомендуется", "Recommended", ja: "おすすめ", pt: "Recomendado", zh: "推荐", es: "Recomendado", de: "Empfohlen", fr: "Recommandé", tr: "Önerilen", tw: "建議", uk: "Рекомендовано", cs: "Doporučeno", ko: "권장"),
+        Advice::Optional => t!("По желанию", "Optional", ja: "お好みで", pt: "Opcional", zh: "可选", es: "Opcional", de: "Optional", fr: "Facultatif", tr: "İsteğe bağlı", tw: "選用", uk: "За бажанням", cs: "Volitelné", ko: "선택 사항"),
+        Advice::Advanced => t!("Для опытных", "Advanced", ja: "上級者向け", pt: "Avançado", zh: "高级", es: "Avanzado", de: "Für Erfahrene", fr: "Avancé", tr: "İleri düzey", tw: "進階", uk: "Для досвідчених", cs: "Pro pokročilé", ko: "고급"),
+        Advice::Permanent => t!("Необратимо", "Cannot be undone", ja: "元に戻せません", pt: "Irreversível", zh: "无法撤销", es: "Irreversible", de: "Unwiderruflich", fr: "Irréversible", tr: "Geri alınamaz", tw: "無法復原", uk: "Незворотно", cs: "Nevratné", ko: "되돌릴 수 없음"),
+    }
+}
+
 /// The desktop starts as the system is, so a click there is a change the user makes. Only on a system without Winy the
 /// tools that replace nothing are picked already.
 pub(crate) fn reset_selection() {
     UPD_ONLY.set(false);
     DRAGGED.set(None);
     PICK.iter().for_each(|p| p.store(false, Relaxed));
-    let fresh = !rows().any(|i| INSTALLED[i].load(Relaxed));
+    let fresh = fresh();
     for i in rows() {
         SELECTED[i].store(preselected(PLUGINS[i].name, INSTALLED[i].load(Relaxed), fresh), Relaxed);
     }

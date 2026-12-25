@@ -182,6 +182,12 @@ function Install-Winy {
             if ($code -ne 0) { throw (T "Ada komponen yang gagal (kode $code). Catatannya di $env:ProgramData\plugin-launcher\install.log" "A component failed (code $code). The log is $env:ProgramData\plugin-launcher\install.log") }
             Say (T 'Selesai.' 'Done.')
         } else {
+            Say (T 'Panduan memilih komponen (jangan pilih semuanya sekaligus):' 'Which components to pick (not all of them at once):')
+            Say (T '  Mulai dengan    : Disk analysis, Photo viewer, Settings. Ketiganya sudah terpilih.' '  Start with       : Disk analysis, Photo viewer, Settings. They are already picked.')
+            if (-not $KeepTelemetry) { Say (T '  Biarkan aktif   : Turn off the junk. Ini yang mematikan telemetri.' '  Leave on         : Turn off the junk. It is what keeps telemetry off.') }
+            Say (T '  Nanti, bila mau : Taskbar, Task Manager, File search. Mengganti bagian Windows, bisa dikembalikan.' '  Later, if wanted : Taskbar, Task Manager, File search. They replace parts of Windows and can be undone.')
+            Say (T '  Pengguna mahir  : Explorer replacement; Notepad, Calculator & co.' '  Advanced         : Explorer replacement; Notepad, Calculator & co.')
+            Say (T '  Hindari         : Remove apps. Menghapus aplikasi bawaan secara PERMANEN.' '  Avoid            : Remove apps. It removes the bundled apps FOR GOOD.')
             Say (T 'Membuka Winy. Pilih Yes saat Windows meminta izin administrator, lalu pilih komponen dan tekan Install.' 'Opening Winy. Choose Yes when Windows asks for administrator rights, then pick components and press Install.')
             Start-Winy $exe
             $keep = $true # the window runs from there

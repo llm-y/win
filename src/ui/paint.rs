@@ -101,13 +101,16 @@ pub(crate) unsafe fn footer(ui: &Ui, s: &State, hover: Option<usize>) {
     }
     match s.page {
         0 if s.upd => {}
-        0 if rows().any(|i| INSTALLED[i].load(Relaxed)) => {
-            ui.text(t!("Удалить Winy", "Remove Winy", ja: "Winy を削除", pt: "Remover a Winy", zh: "移除 Winy", es: "Quitar Winy", de: "Winy entfernen", fr: "Désinstaller Winy", tr: "Winy'u kaldır", tw: "移除 Winy", ko: "Winy 제거", uk: "Видалити Winy"), rollback_box(), 13.0, 400, if hot(ID_ROLLBACK) { TEXT } else { rgb(255, 138, 128) }, left);
-            if winy_common::shortcuts::tool_exe().is_some() {
+        0 => {
+            if any_installed() {
+                ui.text(t!("Удалить Winy", "Remove Winy", ja: "Winy を削除", pt: "Remover a Winy", zh: "移除 Winy", es: "Quitar Winy", de: "Winy entfernen", fr: "Désinstaller Winy", tr: "Winy'u kaldır", tw: "移除 Winy", ko: "Winy 제거", uk: "Видалити Winy"), rollback_box(), 13.0, 400, if hot(ID_ROLLBACK) { TEXT } else { rgb(255, 138, 128) }, left);
+            }
+            if fresh() {
+                ui.text(t!("Попробовать 15 минут без установки", "Try for 15 minutes without installing", ja: "インストールせずに 15 分間試す", pt: "Testar por 15 minutos sem instalar", zh: "免安装试用 15 分钟", es: "Probar 15 minutos sin instalar", de: "15 Minuten ohne Installation testen", fr: "Essayer pendant 15 minutes sans installer", tr: "Yüklemeden 15 dakika dene", tw: "免安裝試用 15 分鐘", ko: "설치 없이 15분 동안 사용해 보기", uk: "Спробувати 15 хвилин без встановлення"), try_box(), 13.0, 600, link(ID_TRY), left);
+            } else if winy_common::shortcuts::tool_exe().is_some() {
                 ui.text(t!("Горячие клавиши…", "Shortcuts…", ja: "ショートカット…", pt: "Atalhos…", zh: "快捷键设置…", es: "Accesos directos.", tw: "快速鍵…", uk: "Гарячі клавіші…"), shortcuts_box(), 13.0, 600, link(ID_SHORTCUTS), left);
             }
         }
-        0 => ui.text(t!("Попробовать 15 минут без установки", "Try for 15 minutes without installing", ja: "インストールせずに 15 分間試す", pt: "Testar por 15 minutos sem instalar", zh: "免安装试用 15 分钟", es: "Probar 15 minutos sin instalar", de: "15 Minuten ohne Installation testen", fr: "Essayer pendant 15 minutes sans installer", tr: "Yüklemeden 15 dakika dene", tw: "免安裝試用 15 分鐘", ko: "설치 없이 15분 동안 사용해 보기", uk: "Спробувати 15 хвилин без встановлення"), wide_link_box(), 13.0, 600, link(ID_TRY), left),
         3 if show_default_link() => ui.text(t!("Сделать Блокнот Winy программой по умолчанию…", "Make Winy Notepad the default app…", ja: "Winy メモ帳を既定のアプリにする…", pt: "Definir o Bloco de Notas Winy como padrão…", zh: "将 Winy 记事本设为默认应用…", es: "Hacer de Winy Bloc de notas la app predeterminada…", de: "Winy Editor als Standard-App festlegen…", fr: "Faire de Winy Bloc-notes l’app par défaut…", tr: "Winy Not Defteri'ni varsayılan uygulama yap…", tw: "將 Winy 記事本設為預設應用程式…", uk: "Зробити Блокнот Winy програмою за замовчуванням…"), wide_link_box(), 13.0, 600, link(ID_DEFAULT_APPS), left),
         _ => {}
     }

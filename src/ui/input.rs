@@ -26,7 +26,7 @@ pub(crate) unsafe fn hit(hwnd: HWND, lp: isize) -> Option<usize> {
     if update::NEWER.lock().unwrap().is_some() && inside(update_box()) {
         return Some(ID_UPDATE);
     }
-    let n_inst = rows().any(|i| INSTALLED[i].load(Relaxed));
+    let (n_inst, fresh) = (any_installed(), fresh());
     match PAGE.get() {
         0 => {
             let upd = UPD_ONLY.get();
@@ -39,10 +39,10 @@ pub(crate) unsafe fn hit(hwnd: HWND, lp: isize) -> Option<usize> {
             if !upd && n_inst && inside(rollback_box()) {
                 return Some(ID_ROLLBACK);
             }
-            if !upd && n_inst && winy_common::shortcuts::tool_exe().is_some() && inside(shortcuts_box()) {
+            if !upd && !fresh && winy_common::shortcuts::tool_exe().is_some() && inside(shortcuts_box()) {
                 return Some(ID_SHORTCUTS);
             }
-            if !upd && !n_inst && inside(wide_link_box()) {
+            if !upd && fresh && inside(try_box()) {
                 return Some(ID_TRY);
             }
             if inside(back_box()) {

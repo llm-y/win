@@ -83,6 +83,26 @@ pub(crate) fn replaces_nothing(name: &str) -> bool {
     matches!(name, "wiztree" | "photoview" | "rust-settings")
 }
 
+/// Nobody has picked a component yet: nothing is installed, or only debloat, which install.ps1 puts there before it opens
+/// the window.
+pub(crate) fn untouched<'a>(mut installed: impl Iterator<Item = &'a str>) -> bool {
+    installed.all(|name| name == "debloat")
+}
+
+/// The hint on a component that is neither installed nor picked.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub(crate) enum Advice { Recommended, Optional, Advanced, Permanent }
+
+pub(crate) fn advice(name: &str) -> Advice {
+    match name {
+        "purge" => Advice::Permanent,
+        RUST_EXPLORER | "wintools" => Advice::Advanced, // the biggest change, and the newest programs
+        "debloat" => Advice::Recommended,
+        _ if replaces_nothing(name) => Advice::Recommended,
+        _ => Advice::Optional,
+    }
+}
+
 /// What the window has picked when it opens: what is installed, and on a system without Winy the tools that replace nothing.
 pub(crate) fn preselected(name: &str, installed: bool, fresh: bool) -> bool {
     installed || (fresh && replaces_nothing(name))
@@ -153,6 +173,27 @@ mod tests {
             assert!(preselected(name, false, true), "{name}");
             assert!(!preselected(name, false, false), "{name}"); // removed on purpose earlier: not picked again
         }
+    }
+
+    #[test]
+    fn telemetry_turned_off_by_the_script_leaves_the_first_choice_open() {
+        assert!(untouched([].into_iter()));
+        assert!(untouched(["debloat"].into_iter()));
+        assert!(!untouched(["debloat", "topbar"].into_iter()));
+        assert!(!untouched(["purge"].into_iter()));
+    }
+
+    #[test]
+    fn only_what_is_safe_to_start_with_is_recommended() {
+        for name in ["wiztree", "photoview", "rust-settings", "debloat"] {
+            assert_eq!(advice(name), Advice::Recommended, "{name}");
+        }
+        for name in ["rust-search", "rtaskmgr-win32", "topbar", "rust-shortcuts", "rust-explorer-app", "future-plugin"] {
+            assert_eq!(advice(name), Advice::Optional, "{name}");
+        }
+        assert_eq!(advice(RUST_EXPLORER), Advice::Advanced);
+        assert_eq!(advice("wintools"), Advice::Advanced);
+        assert_eq!(advice("purge"), Advice::Permanent);
     }
 
     #[test]
