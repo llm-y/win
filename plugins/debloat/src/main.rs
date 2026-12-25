@@ -69,7 +69,7 @@ fn main() {
 mod tests {
     use crate::{apply::*, catalog::*, probe::*, undo::*};
     use std::{env, fs, io, path::Path};
-    use winy_common::tweaks::{bg_regs, ntfs_regs, vbs_regs};
+    use winy_common::tweaks::{TELEMETRY_TASKS, bg_regs, ntfs_regs, vbs_regs};
 
     #[test]
     fn undo_treats_only_a_missing_journal_as_success() {
@@ -230,6 +230,26 @@ mod tests {
         let gone = upd_services().into_iter().map(|s| s.0).find(|s| !winy_common::svc::exists(s));
         if let Some(name) = gone {
             assert!(restore_entry(UndoEntry::Service { name, mode: "demand" }), "{name}");
+        }
+    }
+
+    #[test]
+    fn protection_and_updates_stay_on() {
+        for off in ["Windows Defender", "WindowsUpdate", "SmartScreen", "Firewall"] {
+            assert!(!regs().iter().any(|(k, v, _, _)| k.contains(off) || v.contains(off)), "{off}");
+        }
+        for svc in ["WinDefend", "wuauserv", "UsoSvc", "mpssvc", "wscsvc"] {
+            assert!(!services().iter().any(|s| s.0.eq_ignore_ascii_case(svc)), "{svc}");
+        }
+    }
+
+    #[test]
+    fn undo_knows_everything_the_base_group_changes() {
+        for (key, value, _, _) in regs() {
+            assert!(known(&UndoEntry::Registry { key, value, previous: "-" }), "{key} {value}");
+        }
+        for name in TELEMETRY_TASKS.iter().chain(REPORT_TASKS) {
+            assert!(known(&UndoEntry::EnableTask(name)), "{name}");
         }
     }
 

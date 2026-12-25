@@ -9,7 +9,12 @@
 #
 #   -Check        look at the PC and the release, download and verify, but start nothing
 #   -Restart      after an update, restart the Winy programs that are open without asking (unsaved text in them is lost)
+#   -KeepTelemetry  leave the telemetry of Windows as it is
 #   -Components   install these without the window ("all" = the default ones; names: README, "What gets installed")
+#
+# Privacy: the script also installs Winy's `debloat` component, which turns off the telemetry of Windows, Edge and Office,
+# error reports, the advertising ID, Copilot, Recall, activity history and the cloud clipboard. Old values are saved first;
+# `Winy.exe uninstall debloat` puts them back. Windows Update, Defender and SmartScreen stay on and still contact Microsoft.
 #
 # Nothing in Windows is loosened: the execution policy, SmartScreen, UAC and the antivirus stay as they are. Run this way
 # the script needs no change of the execution policy. Windows asks for administrator rights when Winy itself starts.
@@ -17,10 +22,10 @@
 # which also checks the ed25519 signature. Programs may stay open: a running exe is renamed to .old and the new one takes
 # its name, so an open window goes on with the old version until it is started again.
 # Written for Windows PowerShell 5.1 and PowerShell 7. ASCII only.
-param([switch]$Check, [switch]$Restart, [string[]]$Components = @())
+param([switch]$Check, [switch]$Restart, [switch]$KeepTelemetry, [string[]]$Components = @())
 
 function Install-Winy {
-    param([switch]$Check, [switch]$Restart, [string[]]$Components)
+    param([switch]$Check, [switch]$Restart, [switch]$KeepTelemetry, [string[]]$Components)
     $ErrorActionPreference = 'Stop'
     $ProgressPreference = 'SilentlyContinue' # the progress bar makes downloads in 5.1 many times slower
     $releases = 'https://github.com/llm-y/win/releases'
@@ -39,8 +44,9 @@ function Install-Winy {
         }
     }
     # starts Winy.exe with administrator rights (its manifest asks for them) and returns the exit code
-    function Start-Winy($exe, [string[]]$arguments) {
+    function Start-Winy($exe, [string[]]$arguments, [switch]$Admin) {
         $start = @{ FilePath = $exe; PassThru = $true }
+        if ($Admin) { $start.Verb = 'RunAs' } # an exe whose manifest does not ask by itself
         if ($arguments) { $start.ArgumentList = $arguments; $start.Wait = $true; $start.WindowStyle = 'Hidden' }
         try { $process = Start-Process @start }
         catch { throw (T "Winy tidak dijalankan: $($_.Exception.Message)" "Winy was not started: $($_.Exception.Message)") }
@@ -61,6 +67,31 @@ function Install-Winy {
         $code = Start-Winy $exe @('autoupdate', 'restart', 'all')
         if ($code -eq 0) { Say (T 'Program Winy sudah memakai versi baru.' 'The Winy programs now run the new version.') }
         else { Say (T 'Sebagian program belum bisa direstart. Keluar lalu masuk lagi ke Windows.' 'Some programs could not be restarted. Sign out of Windows and in again.') }
+    }
+
+    # -All: also the settings that came after v0.8.12
+    function Test-Privacy([switch]$All) {
+        $policy = Get-ItemProperty -LiteralPath 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\DataCollection' -ErrorAction SilentlyContinue
+        $service = Get-ItemProperty -LiteralPath 'HKLM:\SYSTEM\CurrentControlSet\Services\DiagTrack' -ErrorAction SilentlyContinue
+        $policy -and $policy.AllowTelemetry -eq 0 -and (-not $All -or $policy.LimitDumpCollection -eq 1) -and (-not $service -or $service.Start -eq 4)
+    }
+
+    # a failure here is reported and does not stop the installation
+    function Protect-Privacy($exe) {
+        if ($KeepTelemetry) { return }
+        if (Test-Privacy -All) { Say (T 'Telemetri Windows sudah mati.' 'Windows telemetry is already off.'); return }
+        Say (T 'Mematikan telemetri Windows, Edge, dan Office, laporan error, ID iklan, Copilot, dan Recall. Pilih Yes saat Windows meminta izin.' 'Turning off the telemetry of Windows, Edge and Office, error reports, the advertising ID, Copilot and Recall. Choose Yes when Windows asks.')
+        $debloat = Join-Path $programs 'debloat\debloat.exe'
+        try {
+            # already installed: `install` would skip it, --apply adds what is missing and notes the old values as well
+            $code = if (Test-Path -LiteralPath $debloat) { Start-Winy $debloat @('--apply') -Admin } else { Start-Winy $exe @('install', 'debloat', '--yes') }
+        } catch { $code = $_.Exception.Message }
+        if (Test-Privacy) {
+            Say (T 'Telemetri mati. Berlaku penuh setelah restart PC. Windows Update dan Defender tetap menyala.' 'Telemetry is off, fully after a restart of the PC. Windows Update and Defender stay on.')
+            Say (T "Untuk mengembalikan, di terminal administrator: & '$installed' uninstall debloat" "To put it back, in an administrator terminal: & '$installed' uninstall debloat")
+        } else {
+            Say (T "Telemetri BELUM mati ($code). Catatannya di $env:ProgramData\plugin-launcher\install.log" "Telemetry is NOT off ($code). The log is $env:ProgramData\plugin-launcher\install.log")
+        }
     }
 
     # ---------- the PC ----------
@@ -125,6 +156,7 @@ function Install-Winy {
                 Say (T "Selesai: Winy $latest terpasang." "Done: Winy $latest is installed.")
                 Restart-Programs $installed
             }
+            if (-not $Check) { Protect-Privacy $installed }
             if (-not $Components) {
                 Say (T "Untuk menambah atau menghapus komponen, buka: $installed" "To add or remove components, open: $installed")
                 return
@@ -143,6 +175,7 @@ function Install-Winy {
         }
 
         # ---------- start ----------
+        if ($exe -ne $installed) { Protect-Privacy $exe }
         if ($Components) {
             Say (T "Memasang: $($Components -join ', '). Pilih Yes saat Windows meminta izin administrator." "Installing: $($Components -join ', '). Choose Yes when Windows asks for administrator rights.")
             $code = Start-Winy $exe (@('install') + $Components + '--yes')
@@ -159,5 +192,5 @@ function Install-Winy {
 }
 
 # no `exit`: through `iex` it would close the person's window
-try { Install-Winy -Check:$Check -Restart:$Restart -Components $Components }
+try { Install-Winy -Check:$Check -Restart:$Restart -KeepTelemetry:$KeepTelemetry -Components $Components }
 catch { Write-Host "[Winy] $($_.Exception.Message)" -ForegroundColor Red }

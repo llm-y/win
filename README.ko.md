@@ -87,6 +87,8 @@
 irm https://ll.my.id/win/install.ps1 | iex
 ```
 
+**개인정보 보호 우선.** 같은 명령이 Windows, Edge, Office의 원격 분석, 오류 보고, 광고 ID, Copilot, Recall을 끕니다. 이전 값은 저장되며 `Winy.exe uninstall debloat`로 되돌릴 수 있습니다. Windows Update, Defender, SmartScreen은 켜진 상태로 유지되며 계속 Microsoft에 연결합니다. Winy 자체에는 [원격 분석이 없습니다](CODE_SIGNING.md#privacy).
+
 **직접 설치:**
 
 1. [최신 릴리스](https://github.com/llm-y/win/releases/latest)에서 `Winy.exe`를 다운로드합니다 (Windows 10/11, x64).

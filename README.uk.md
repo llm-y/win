@@ -90,6 +90,8 @@
 irm https://ll.my.id/win/install.ps1 | iex
 ```
 
+**Приватність передусім.** Та сама команда вимикає телеметрію Windows, Edge і Office, звіти про помилки, рекламний ідентифікатор, Copilot і Recall. Старі значення зберігаються, `Winy.exe uninstall debloat` поверне їх. Windows Update, Defender і SmartScreen лишаються увімкненими й далі зв’язуються з Microsoft. У самому Winy [телеметрії немає](CODE_SIGNING.md#privacy).
+
 **Вручну:**
 
 1. Завантажте `Winy.exe` з [останнього релізу](https://github.com/llm-y/win/releases/latest) (Windows 10/11, x64).

@@ -87,6 +87,8 @@
 irm https://ll.my.id/win/install.ps1 | iex
 ```
 
+**隱私優先。** 同一個指令會關閉 Windows、Edge 和 Office 的遙測、錯誤報告、廣告識別碼、Copilot 和 Recall。舊值會被儲存，執行 `Winy.exe uninstall debloat` 即可還原。Windows Update、Defender 和 SmartScreen 維持開啟，仍會連線到 Microsoft。Winy 本身[沒有遙測](CODE_SIGNING.md#privacy)。
+
 **手動安裝：**
 
 1. 從[最新版本](https://github.com/llm-y/win/releases/latest)下載 `Winy.exe`（Windows 10/11，x64）。

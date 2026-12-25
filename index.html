@@ -8,7 +8,7 @@
 <link rel="canonical" href="https://ll.my.id/win/">
 <link rel="icon" href="assets/winy.svg" type="image/svg+xml">
 <meta property="og:title" content="Winy">
-<meta property="og:description" content="Taskbar, pencarian file, File Explorer, dan Task Manager Windows, dibuat ulang dengan Rust.">
+<meta property="og:description" content="Taskbar, pencarian file, File Explorer, dan Task Manager Windows, dibuat ulang dengan Rust. Ringan dan mengutamakan privasi.">
 <meta property="og:url" content="https://ll.my.id/win/">
 <style>
 :root{--bg:#f7f8f7;--ink:#14211f;--dim:#53635f;--line:#d9e0de;--card:#fff;--brand:#0f766e;--on:#fff;--warn:#fff6dc;--warnline:#e2b93b;color-scheme:light dark}
@@ -61,11 +61,11 @@ footer{margin-top:72px;border-top:1px solid var(--line);padding:26px 0 44px;colo
 <div class="wrap">
 <header>
   <img src="assets/winy.svg" alt=""><b>Winy</b>
-  <nav><a href="#isi">Isi</a><a href="#pasang">Pasang</a><a href="#update">Update</a><a href="https://github.com/llm-y/win">GitHub</a></nav>
+  <nav><a href="#isi">Isi</a><a href="#pasang">Pasang</a><a href="#privasi">Privasi</a><a href="#update">Update</a><a href="https://github.com/llm-y/win">GitHub</a></nav>
 </header>
 <main>
-  <h1>Windows yang sama, tampilan yang lebih ringan.</h1>
-  <p class="lead">Winy mengganti taskbar, pencarian file, File Explorer, dan Task Manager dengan program kecil berbasis Rust. Pilih komponen yang Anda mau, sisanya tidak disentuh.</p>
+  <h1>Windows yang lebih ringan dan lebih privat.</h1>
+  <p class="lead">Winy mengganti taskbar, pencarian file, File Explorer, dan Task Manager dengan program kecil berbasis Rust. Pengiriman data diagnostik Windows ke Microsoft ikut dimatikan.</p>
   <div class="get">
     <a class="btn" href="https://github.com/llm-y/win/releases/latest">Unduh Winy</a>
     <span class="meta"><span id="ver">Rilis terbaru di GitHub</span>. Windows 10 dan 11, x64. Gratis.</span>
@@ -101,7 +101,7 @@ footer{margin-top:72px;border-top:1px solid var(--line);padding:26px 0 44px;colo
     <h2>Cara memasang</h2>
     <p>Buka PowerShell, tempel perintah ini, lalu tekan Enter:</p>
     <div class="cmd"><code id="cmd">irm https://ll.my.id/win/install.ps1 | iex</code><button type="button" id="copy">Salin</button></div>
-    <p>Perintah ini mengunduh rilis terbaru, mencocokkan SHA-256, lalu membuka Winy. Pilih <b>Yes</b> saat Windows meminta izin administrator. Isi skripnya bisa <a href="https://github.com/llm-y/win/blob/main/install.ps1">dibaca di GitHub</a>.</p>
+    <p>Perintah ini mengunduh rilis terbaru, mencocokkan SHA-256, mematikan telemetri Windows, lalu membuka Winy. Pilih <b>Yes</b> saat Windows meminta izin administrator. Isi skripnya bisa <a href="https://github.com/llm-y/win/blob/main/install.ps1">dibaca di GitHub</a>.</p>
     <p><b>Untuk update,</b> jalankan perintah yang sama lagi. Aplikasi Winy boleh tetap terbuka; setelah selesai Anda ditanya apakah mau me-restart-nya.</p>
     <h3 style="margin:26px 0 8px">Tanpa PowerShell</h3>
     <ol>
@@ -112,12 +112,26 @@ footer{margin-top:72px;border-top:1px solid var(--line);padding:26px 0 44px;colo
     <p style="margin-top:16px">Untuk menghapusnya, jalankan lagi dan pilih <b>Remove Winy</b>, atau lewat Aplikasi terinstal di Windows.</p>
   </section>
 
+  <section id="privasi">
+    <h2>Privasi</h2>
+    <p>Perintah PowerShell di atas mematikan hal-hal ini. Nilai lamanya disimpan dulu, jadi semuanya bisa dikembalikan.</p>
+    <dl>
+      <div><dt>Telemetri</dt><dd>Layanan dan tugas terjadwal yang mengirim data diagnostik Windows, plus diagnostik Edge dan Office.</dd></div>
+      <div><dt>Laporan error</dt><dd>Laporan saat program macet tidak dikirim.</dd></div>
+      <div><dt>Ketikan, tulisan tangan, suara</dt><dd>Tidak dikumpulkan atau dikirim untuk personalisasi.</dd></div>
+      <div><dt>Cloud dan AI</dt><dd>Riwayat aktivitas, sinkron clipboard, Copilot, dan rekaman layar Recall.</dd></div>
+      <div><dt>Iklan</dt><dd>ID iklan, saran di Start, dan hasil web di pencarian.</dd></div>
+      <div><dt>Tetap menyala</dt><dd>Windows Update, Defender, dan SmartScreen. Ketiganya masih menghubungi Microsoft, tetapi tanpa itu PC lebih mudah diserang.</dd></div>
+      <div><dt>Mengembalikan</dt><dd>Jalankan <code>Winy.exe uninstall debloat</code> dari terminal administrator di folder <code>%ProgramFiles%\Winy</code>.</dd></div>
+    </dl>
+  </section>
+
   <section id="update">
-    <h2>Update dan privasi</h2>
+    <h2>Update</h2>
     <dl>
       <div><dt>Sumber update</dt><dd>Hanya dari rilis <a href="https://github.com/llm-y/win/releases">llm-y/win</a>. Setiap update dicek tanda tangan ed25519 dan SHA-256 sebelum dipasang.</dd></div>
       <div><dt>Update otomatis</dt><dd>Aktif secara default, dicek setiap jam. Matikan dengan <code>Winy.exe autoupdate off</code> di folder <code>%ProgramFiles%\Winy</code>.</dd></div>
-      <div><dt>Telemetri</dt><dd>Tidak ada. Kapan Winy memakai jaringan tercatat di <a href="https://github.com/llm-y/win/blob/main/CODE_SIGNING.md#privacy">halaman privasi</a>.</dd></div>
+      <div><dt>Data dari Winy</dt><dd>Winy sendiri tidak punya telemetri. Kapan Winy memakai jaringan tercatat di <a href="https://github.com/llm-y/win/blob/main/CODE_SIGNING.md#privacy">halaman privasi</a>.</dd></div>
       <div><dt>Pindah dari versi lama</dt><dd>Hapus versi 0.8.10 atau yang lebih lama dulu sebelum memasang Winy. Keduanya mengubah bagian Windows yang sama.</dd></div>
     </dl>
   </section>

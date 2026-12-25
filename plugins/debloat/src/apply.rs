@@ -1,4 +1,4 @@
-use crate::catalog::{BLOCK, DEF_PROCS, Group, HOSTS_BEGIN, UPD_TASKS, WINGET_TASK, regs, services, upd_services};
+use crate::catalog::{BLOCK, DEF_PROCS, Group, HOSTS_BEGIN, REPORT_TASKS, UPD_TASKS, WINGET_TASK, regs, services, upd_services};
 use crate::probe::{
     Val, defender_exclusions, defender_paths, has_winget, hosts_block, hosts_path, ps, psq,
     read_hosts, reg_set, reg_val, run, start_mode, task_enabled, undo_path,
@@ -41,7 +41,7 @@ pub(crate) fn plan(g: Group) {
         println!("{}", tf!("  политика  {0:<34} {1}   ({2})", "  policy  {0:<34} {1}   ({2})", ja: "  ポリシー  {0:<34} {1}   ({2})", pt: "  política  {0:<34} {1}   ({2})", zh: "  策略    {0:<34} {1}   ({2})", es: "  directiva {0:<34} {1}   ({2})", de: "  Richtlinie {0:<34} {1}   ({2})", fr: "  stratégie  {0 :<34} {1}   ({2})", tr: "  ilke    {0:<34} {1}   ({2})", tw: "  原則    {0:<34} {1}   ({2})", uk: "  політика  {0:<34} {1}   ({2})", value, state, why));
     }
     let list = match g {
-        Group::Base => tasks(TELEMETRY_TASKS),
+        Group::Base => tasks(&[TELEMETRY_TASKS, REPORT_TASKS].concat()),
         Group::Updaters => tasks(UPD_TASKS),
         _ => vec![],
     };
@@ -247,7 +247,7 @@ pub(crate) fn apply(g: Group) -> Result<(), String> {
     let result = (|| Ok::<u32, String>(match g {
         Group::Base => {
             let failed = apply_services(&services(), &mut log)? + apply_regs(&regs(), &mut log)?;
-            apply_tasks(TELEMETRY_TASKS, &mut log)?; // a task this Windows refuses to disable is printed, but must not fail the install
+            apply_tasks(&[TELEMETRY_TASKS, REPORT_TASKS].concat(), &mut log)?; // a task this Windows refuses to disable is printed, but must not fail the install
             failed
         }
         Group::Updaters => apply_updaters(&mut log)?,

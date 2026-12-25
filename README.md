@@ -92,6 +92,8 @@
 irm https://ll.my.id/win/install.ps1 | iex
 ```
 
+**Privacy first.** The same command turns off the telemetry of Windows, Edge and Office, error reports, the advertising ID, Copilot and Recall. Old values are saved, and `Winy.exe uninstall debloat` puts them back. Windows Update, Defender and SmartScreen stay on and still contact Microsoft. Winy itself has [no telemetry](CODE_SIGNING.md#privacy).
+
 **By hand:**
 
 1. Download `Winy.exe` from the [latest release](https://github.com/llm-y/win/releases/latest) (Windows 10/11, x64).

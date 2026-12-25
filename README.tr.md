@@ -91,6 +91,8 @@
 irm https://ll.my.id/win/install.ps1 | iex
 ```
 
+**Önce gizlilik.** Aynı komut Windows, Edge ve Office telemetrisini, hata raporlarını, reklam kimliğini, Copilot’u ve Recall’u kapatır. Eski değerler kaydedilir; `Winy.exe uninstall debloat` bunları geri yükler. Windows Update, Defender ve SmartScreen açık kalır ve Microsoft’a bağlanmayı sürdürür. Winy’nin kendisinde [telemetri yoktur](CODE_SIGNING.md#privacy).
+
 **Elle:**
 
 1. [En son sürümden](https://github.com/llm-y/win/releases/latest) `Winy.exe` dosyasını indirin (Windows 10 veya 11, x64).

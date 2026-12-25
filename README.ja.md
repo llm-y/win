@@ -87,6 +87,8 @@
 irm https://ll.my.id/win/install.ps1 | iex
 ```
 
+**プライバシー優先。** 同じコマンドで Windows、Edge、Office のテレメトリ、エラー報告、広告 ID、Copilot、Recall をオフにします。元の値は保存され、`Winy.exe uninstall debloat` で戻せます。Windows Update、Defender、SmartScreen は有効のままで、引き続き Microsoft と通信します。Winy 自体に[テレメトリはありません](CODE_SIGNING.md#privacy)。
+
 **手動:**
 
 1. [最新リリース](https://github.com/llm-y/win/releases/latest)から `Winy.exe` をダウンロードします (Windows 10/11、x64)。

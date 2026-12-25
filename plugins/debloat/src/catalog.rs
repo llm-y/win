@@ -21,7 +21,7 @@ pub(crate) fn services() -> Vec<(&'static str, &'static str)> {
 
 // (key, value, DWORD data, what it does). A function, not a `const`: `t!` needs the language at run time.
 pub(crate) fn regs() -> Vec<(&'static str, &'static str, u32, &'static str)> {
-    vec![
+    let mut regs = vec![
         (r"HKLM\SOFTWARE\Policies\Microsoft\Windows\DataCollection", "AllowTelemetry", 0, t!("телеметрия на минимуме", "telemetry to the minimum", ja: "テレメトリを最小限に", pt: "telemetria no mínimo", zh: "遥测降到最低", es: "telemetría al mínimo", de: "Telemetrie auf das Minimum", fr: "Télémétrie réduite au minimum", tr: "telemetri en aza insin", tw: "遙測降至最低", uk: "телеметрія на мінімумі")),
         (r"HKLM\SOFTWARE\Policies\Microsoft\Windows\DataCollection", "DoNotShowFeedbackNotifications", 1, t!("без всплывающих запросов отзывов", "no feedback pop-ups", ja: "フィードバックのポップアップなし", pt: "sem pop-ups de comentários", zh: "不弹出反馈请求", es: "sin ventanas de comentarios", de: "keine Feedback-Popups", fr: "Aucune fenêtre contextuelle de commentaires", tr: "geri bildirim pencereleri açılmasın", tw: "不顯示意見反應彈出視窗", uk: "без спливних запитів відгуків")),
         (r"HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsCopilot", "TurnOffWindowsCopilot", 1, t!("Copilot выключен", "Copilot off", ja: "Copilot を無効化", pt: "Copilot desligado", zh: "关闭 Copilot", es: "Copilot apagado", de: "Copilot aus", fr: "Copilot désactivé", tr: "Copilot kapalı", tw: "關閉 Copilot", uk: "Copilot вимкнено")),
@@ -45,6 +45,46 @@ pub(crate) fn regs() -> Vec<(&'static str, &'static str, u32, &'static str)> {
         (r"HKCU\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager", "SubscribedContent-353694Enabled", 0, t!("без предложений в Параметрах", "no suggestions in Settings", ja: "設定のおすすめなし", pt: "sem sugestões nas Configurações", zh: "设置中无建议", es: "sin sugerencias en Configuración", de: "keine Vorschläge in den Einstellungen", fr: "Aucune suggestion dans Paramètres", tr: "Ayarlar'da öneri yok", tw: "設定中無建議", uk: "без пропозицій у Параметрах")),
         (r"HKCU\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager", "SubscribedContent-353696Enabled", 0, t!("без предложений в Параметрах", "no suggestions in Settings", ja: "設定のおすすめなし", pt: "sem sugestões nas Configurações", zh: "设置中无建议", es: "sin sugerencias en Configuración", de: "keine Vorschläge in den Einstellungen", fr: "Aucune suggestion dans Paramètres", tr: "Ayarlar'da öneri yok", tw: "設定中無建議", uk: "без пропозицій у Параметрах")),
         (r"HKCU\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager", "RotatingLockScreenOverlayEnabled", 0, t!("без рекламы на экране блокировки", "no ads on the lock screen", ja: "ロック画面の広告なし", pt: "sem anúncios na tela de bloqueio", zh: "锁屏界面无广告", es: "sin anuncios en la pantalla de bloqueo", de: "keine Werbung auf dem Sperrbildschirm", fr: "Aucune publicité sur l’écran de verrouillage", tr: "kilit ekranında reklam yok", tw: "鎖定畫面無廣告", uk: "без реклами на екрані блокування")),
+    ];
+    regs.extend(privacy_regs());
+    regs
+}
+
+/// What Windows, Edge and Office send to Microsoft beyond `AllowTelemetry` (which Home and Pro read as "required data only").
+/// Windows Update, Defender and SmartScreen also talk to Microsoft and stay on: without them the PC is easier to attack.
+fn privacy_regs() -> Vec<(&'static str, &'static str, u32, &'static str)> {
+    let diag = t!("меньше диагностических данных в Microsoft", "less diagnostic data sent to Microsoft", ja: "Microsoft に送る診断データを減らす", pt: "menos dados de diagnóstico enviados à Microsoft", zh: "减少发送给 Microsoft 的诊断数据", es: "menos datos de diagnóstico enviados a Microsoft", de: "weniger Diagnosedaten an Microsoft", fr: "Moins de données de diagnostic envoyées à Microsoft", tr: "Microsoft’a daha az tanılama verisi", tw: "減少傳送給 Microsoft 的診斷資料", uk: "менше діагностичних даних до Microsoft");
+    let apps = t!("список программ и их использование не отправляются", "the list of programs and their use is not sent", ja: "プログラムの一覧と使用状況を送らない", pt: "a lista de programas e o uso deles não são enviados", zh: "不发送程序列表及其使用情况", es: "no se envía la lista de programas ni su uso", de: "Programmliste und Nutzung werden nicht gesendet", fr: "La liste des programmes et leur utilisation ne sont pas envoyées", tr: "program listesi ve kullanımı gönderilmez", tw: "不傳送程式清單及其使用情況", uk: "список програм і їх використання не надсилаються");
+    let err = t!("отчёты об ошибках не отправляются", "error reports are not sent", ja: "エラー報告を送らない", pt: "relatórios de erros não são enviados", zh: "不发送错误报告", es: "no se envían informes de errores", de: "Fehlerberichte werden nicht gesendet", fr: "Les rapports d’erreurs ne sont pas envoyés", tr: "hata raporları gönderilmez", tw: "不傳送錯誤報告", uk: "звіти про помилки не надсилаються");
+    let cloud = t!("история действий и буфер обмена не уходят в облако", "activity history and the clipboard do not go to the cloud", ja: "アクティビティ履歴とクリップボードをクラウドに送らない", pt: "histórico de atividades e área de transferência não vão para a nuvem", zh: "活动历史和剪贴板不上传到云端", es: "el historial de actividad y el portapapeles no van a la nube", de: "Aktivitätsverlauf und Zwischenablage gehen nicht in die Cloud", fr: "L’historique des activités et le presse-papiers ne vont pas dans le cloud", tr: "etkinlik geçmişi ve pano buluta gitmez", tw: "活動歷程記錄和剪貼簿不上傳到雲端", uk: "історія дій і буфер обміну не йдуть у хмару");
+    let input = t!("ввод, рукописный текст и речь не отправляются", "typing, handwriting and speech are not sent", ja: "入力、手書き、音声のデータを送らない", pt: "digitação, escrita à mão e fala não são enviadas", zh: "不发送键入、手写和语音数据", es: "no se envían la escritura, la escritura a mano ni la voz", de: "Eingaben, Handschrift und Sprache werden nicht gesendet", fr: "La saisie, l’écriture manuscrite et la voix ne sont pas envoyées", tr: "yazma, el yazısı ve konuşma verileri gönderilmez", tw: "不傳送輸入、手寫和語音資料", uk: "введення, рукописний текст і мовлення не надсилаються");
+    let ads = t!("без рекламы по вашим данным", "no ads and tips based on your data", ja: "データに基づく広告やヒントなし", pt: "sem anúncios e dicas baseados nos seus dados", zh: "不根据你的数据显示广告和提示", es: "sin anuncios ni consejos basados en tus datos", de: "keine Werbung und Tipps anhand Ihrer Daten", fr: "Aucune publicité ni conseil fondés sur vos données", tr: "verilerinize dayalı reklam ve ipucu yok", tw: "不根據您的資料顯示廣告和提示", uk: "без реклами й порад на основі ваших даних");
+    let edge = t!("Edge не отправляет диагностику и историю для рекламы", "Edge sends no diagnostics and no history for ads", ja: "Edge は診断データと広告用の履歴を送らない", pt: "o Edge não envia diagnósticos nem histórico para anúncios", zh: "Edge 不发送诊断数据和用于广告的历史记录", es: "Edge no envía diagnósticos ni historial para anuncios", de: "Edge sendet keine Diagnosedaten und keinen Verlauf für Werbung", fr: "Edge n’envoie ni diagnostics ni historique pour la publicité", tr: "Edge tanılama ve reklam için geçmiş göndermez", tw: "Edge 不傳送診斷資料和用於廣告的歷程記錄", uk: "Edge не надсилає діагностику та історію для реклами");
+    let office = t!("Office не отправляет диагностику", "Office sends no diagnostics", ja: "Office は診断データを送らない", pt: "o Office não envia diagnósticos", zh: "Office 不发送诊断数据", es: "Office no envía diagnósticos", de: "Office sendet keine Diagnosedaten", fr: "Office n’envoie pas de diagnostics", tr: "Office tanılama göndermez", tw: "Office 不傳送診斷資料", uk: "Office не надсилає діагностику");
+    vec![
+        (r"HKLM\SOFTWARE\Policies\Microsoft\Windows\DataCollection", "AllowDeviceNameInTelemetry", 0, diag),
+        (r"HKLM\SOFTWARE\Policies\Microsoft\Windows\DataCollection", "LimitDiagnosticLogCollection", 1, diag),
+        (r"HKLM\SOFTWARE\Policies\Microsoft\Windows\DataCollection", "LimitDumpCollection", 1, diag),
+        (r"HKLM\SOFTWARE\Policies\Microsoft\SQMClient\Windows", "CEIPEnable", 0, diag),
+        (r"HKLM\SOFTWARE\Policies\Microsoft\Windows\AppCompat", "AITEnable", 0, apps),
+        (r"HKLM\SOFTWARE\Policies\Microsoft\Windows\AppCompat", "DisableInventory", 1, apps),
+        (r"HKLM\SOFTWARE\Policies\Microsoft\Windows\Windows Error Reporting", "Disabled", 1, err),
+        (r"HKLM\SOFTWARE\Policies\Microsoft\Windows\Windows Error Reporting", "DontSendAdditionalData", 1, err),
+        (r"HKLM\SOFTWARE\Policies\Microsoft\Windows\System", "UploadUserActivities", 0, cloud),
+        (r"HKLM\SOFTWARE\Policies\Microsoft\Windows\System", "AllowCrossDeviceClipboard", 0, cloud),
+        (r"HKLM\SOFTWARE\Policies\Microsoft\Windows\TabletPC", "PreventHandwritingDataSharing", 1, input),
+        (r"HKLM\SOFTWARE\Policies\Microsoft\Windows\HandwritingErrorReports", "PreventHandwritingErrorReports", 1, input),
+        (r"HKCU\Software\Microsoft\Input\TIPC", "Enabled", 0, input),
+        (r"HKCU\Software\Microsoft\InputPersonalization", "RestrictImplicitTextCollection", 1, input),
+        (r"HKCU\Software\Microsoft\InputPersonalization", "RestrictImplicitInkCollection", 1, input),
+        (r"HKCU\Software\Microsoft\InputPersonalization\TrainedDataStore", "HarvestContacts", 0, input),
+        (r"HKCU\Software\Microsoft\Speech_OneCore\Settings\OnlineSpeechPrivacy", "HasAccepted", 0, input),
+        (r"HKCU\Software\Microsoft\Windows\CurrentVersion\AdvertisingInfo", "Enabled", 0, ads),
+        (r"HKCU\Software\Microsoft\Windows\CurrentVersion\Privacy", "TailoredExperiencesWithDiagnosticDataEnabled", 0, ads),
+        (r"HKCU\Software\Microsoft\Siuf\Rules", "NumberOfSIUFInPeriod", 0, ads),
+        (r"HKLM\SOFTWARE\Policies\Microsoft\Edge", "DiagnosticData", 0, edge),
+        (r"HKLM\SOFTWARE\Policies\Microsoft\Edge", "PersonalizationReportingEnabled", 0, edge),
+        (r"HKCU\Software\Policies\Microsoft\office\common\clienttelemetry", "SendTelemetry", 3, office),
     ]
 }
 
@@ -64,6 +104,13 @@ pub(crate) fn upd_services() -> Vec<(&'static str, &'static str)> {
         ("ccleanerm", t!("Обновлятор CCleaner", "CCleaner updater", ja: "CCleaner のアップデーター", pt: "Atualizador do CCleaner", zh: "CCleaner 更新程序", es: "actualizador de CCleaner", de: "CCleaner-Updater", fr: "Programme de mise à jour de CCleaner", tr: "CCleaner güncelleyici", tw: "CCleaner 更新程式", uk: "Засіб оновлення CCleaner")),
     ]
 }
+
+/// Reporting tasks that debloat disables besides `TELEMETRY_TASKS` (purge deletes only those, for good).
+pub(crate) const REPORT_TASKS: &[&str] = &[
+    r"\Microsoft\Windows\Autochk\Proxy",
+    r"\Microsoft\Windows\DiskDiagnostic\Microsoft-Windows-DiskDiagnosticDataCollector",
+    r"\Microsoft\Office\OfficeTelemetryAgent",
+];
 
 /// Scheduled tasks whose path starts with one of these (case ignored).
 pub(crate) const UPD_TASKS: &[&str] = &[
