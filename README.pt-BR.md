@@ -81,6 +81,14 @@
 
 ## Instalação
 
+**Jeito rápido:** cole isto no PowerShell. O comando baixa a versão mais recente, confere o SHA-256 e abre o instalador; execute de novo depois para atualizar.
+
+```powershell
+irm https://ll.my.id/win/install.ps1 | iex
+```
+
+**Manualmente:**
+
 1. Baixe o `Winy.exe` da [última versão](https://github.com/llm-y/win/releases/latest) (Windows 10/11, x64).
 2. Execute-o como administrador.
 3. A janela é uma pequena área de trabalho: cada janela nela, e a barra de tarefas, é um componente. Clique nos que quiser e em **Instalar**. Em um sistema sem o Winy, a análise de disco, o visualizador de fotos e as Configurações já vêm escolhidos: não substituem nem removem nada no Windows. Clique em um componente instalado para removê-lo. Antes de substituir ou remover algo no Windows, o instalador diz o que vai mudar e pergunta. Eles são instalados na ordem certa; um que falhe ou seja ignorado não impede os outros, e no fim cada janela mostra o seu resultado.

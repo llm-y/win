@@ -86,6 +86,14 @@
 
 ## Install
 
+**Quick way:** paste this into PowerShell. It downloads the latest release, checks its SHA-256 and opens the installer; run it again later to update. Programs may stay open while it updates.
+
+```powershell
+irm https://ll.my.id/win/install.ps1 | iex
+```
+
+**By hand:**
+
 1. Download `Winy.exe` from the [latest release](https://github.com/llm-y/win/releases/latest) (Windows 10/11, x64).
 2. Run it as administrator.
 3. The window is a small desktop: every window on it, and the taskbar, is a component. Click the ones you want and press **Install**. **Coming from v0.8.10 or older?** Remove it first: both versions change the same parts of Windows. On a system without Winy, disk analysis, the photo viewer and Settings are already picked: they replace and remove nothing in Windows. Click an installed component to remove it. Before anything in Windows is replaced or removed, the installer says what will change and asks. Components are installed in the right order; one that fails or is skipped does not stop the others, and each window shows its own result at the end.

@@ -48,6 +48,11 @@ dl div{display:grid;grid-template-columns:240px 1fr;gap:20px;padding:16px 0;bord
 dt{font-weight:600}
 dd{margin:0;color:var(--dim)}
 code{font:15px/1.5 "Cascadia Mono",Consolas,monospace;background:var(--card);border:1px solid var(--line);border-radius:5px;padding:1px 6px;overflow-wrap:anywhere}
+.cmd{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 16px}
+.cmd code{padding:12px 16px;border-radius:10px;font-size:16px}
+.cmd button{font:inherit;font-size:15px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 16px;cursor:pointer}
+.cmd button:hover{border-color:var(--brand)}
+.cmd button:focus-visible{outline:3px solid var(--brand);outline-offset:3px}
 footer{margin-top:72px;border-top:1px solid var(--line);padding:26px 0 44px;color:var(--dim);font-size:15px}
 @media(max-width:720px){.tools,dl div{grid-template-columns:1fr}dl div{gap:4px}nav{margin-left:0;width:100%}h1{margin-top:20px}}
 </style>
@@ -94,6 +99,11 @@ footer{margin-top:72px;border-top:1px solid var(--line);padding:26px 0 44px;colo
 
   <section id="pasang">
     <h2>Cara memasang</h2>
+    <p>Buka PowerShell, tempel perintah ini, lalu tekan Enter:</p>
+    <div class="cmd"><code id="cmd">irm https://ll.my.id/win/install.ps1 | iex</code><button type="button" id="copy">Salin</button></div>
+    <p>Perintah ini mengunduh rilis terbaru, mencocokkan SHA-256, lalu membuka Winy. Pilih <b>Yes</b> saat Windows meminta izin administrator. Isi skripnya bisa <a href="https://github.com/llm-y/win/blob/main/install.ps1">dibaca di GitHub</a>.</p>
+    <p><b>Untuk update,</b> jalankan perintah yang sama lagi. Aplikasi Winy boleh tetap terbuka; setelah selesai Anda ditanya apakah mau me-restart-nya.</p>
+    <h3 style="margin:26px 0 8px">Tanpa PowerShell</h3>
     <ol>
       <li>Unduh <b>Winy.exe</b> dari <a href="https://github.com/llm-y/win/releases/latest">halaman rilis</a>.</li>
       <li>Jalankan sebagai administrator.</li>
@@ -117,6 +127,10 @@ footer{margin-top:72px;border-top:1px solid var(--line);padding:26px 0 44px;colo
 </footer>
 </div>
 <script>
+document.getElementById('copy').onclick=function(){
+  var b=this;
+  navigator.clipboard.writeText(document.getElementById('cmd').textContent).then(function(){b.textContent='Tersalin';setTimeout(function(){b.textContent='Salin'},2000)},function(){b.textContent='Pilih teksnya lalu salin'});
+};
 fetch('https://api.github.com/repos/llm-y/win/releases/latest').then(function(r){return r.ok?r.json():null}).then(function(d){
   if(d&&/^v[\d.]+$/.test(d.tag_name))document.getElementById('ver').textContent='Versi '+d.tag_name.slice(1);
 }).catch(function(){});

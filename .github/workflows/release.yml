@@ -7,7 +7,7 @@ name: release
 on:
   push:
     branches: [main]
-    paths-ignore: ["**.md", "docs/**", "index.html", "assets/winy.svg"]
+    paths-ignore: ["**.md", "docs/**", "index.html", "install.ps1", "assets/winy.svg"]
   workflow_dispatch:
 
 permissions: {}

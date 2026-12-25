@@ -85,6 +85,14 @@
 
 ## Kurulum
 
+**Kolay yol:** Bunu PowerShell’e yapıştırın. Komut son sürümü indirir, SHA-256 değerini doğrular ve yükleyiciyi açar; güncellemek için daha sonra yeniden çalıştırın.
+
+```powershell
+irm https://ll.my.id/win/install.ps1 | iex
+```
+
+**Elle:**
+
 1. [En son sürümden](https://github.com/llm-y/win/releases/latest) `Winy.exe` dosyasını indirin (Windows 10 veya 11, x64).
 2. Dosyayı yönetici olarak çalıştırın.
 3. Kurulum penceresi küçük bir masaüstüne benzer. Her pencere ve görev çubuğu birer bileşeni temsil eder. İstediklerinizi seçip **Yükle (Install)** düğmesine basın. Winy kurulu değilse disk analizi, fotoğraf görüntüleyici ve Ayarlar önceden seçilidir. Bunlar Windows’ta hiçbir şeyi değiştirmez veya kaldırmaz. Kurulu bir bileşeni kaldırmak için üzerine tıklayın. Kurulum programı Windows’ta bir öğeyi değiştirmeden veya kaldırmadan önce ne yapacağını açıklayıp onay ister. Bileşenler bağımlılık sırasına göre kurulur. Bir bileşenin atlanması veya kurulamaması diğerlerini etkilemez. İşlem sonunda her pencere kendi sonucunu gösterir.

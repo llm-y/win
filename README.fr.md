@@ -81,6 +81,14 @@
 
 ## Installation
 
+**Le plus simple :** collez ceci dans PowerShell. La commande télécharge la dernière version, vérifie son SHA-256 et ouvre l’installateur ; relancez-la plus tard pour mettre à jour.
+
+```powershell
+irm https://ll.my.id/win/install.ps1 | iex
+```
+
+**À la main :**
+
 1. Téléchargez `Winy.exe` depuis la [dernière version](https://github.com/llm-y/win/releases/latest) (Windows 10/11, x64).
 2. Exécutez-le en tant qu’administrateur.
 3. La fenêtre est un petit bureau : chaque fenêtre qui s’y trouve, ainsi que la barre des tâches, est un composant. Cliquez sur ceux que vous voulez, puis sur **Installer**. Sur un système sans Winy, l’analyse de disque, la visionneuse de photos et Paramètres sont déjà choisis : ils ne remplacent et ne suppriment rien dans Windows. Cliquez sur un composant installé pour le supprimer. Avant de remplacer ou de supprimer quoi que ce soit dans Windows, l’installeur indique ce qui va changer et demande confirmation. L’installation respecte l’ordre requis ; l’échec ou l’omission d’un composant n’empêche pas les autres, et chaque fenêtre affiche son résultat à la fin.
