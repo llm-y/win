@@ -193,7 +193,7 @@ pub(super) fn run() {
         load_pins();
         fly::init(GetModuleHandleW(null()));
         thread::spawn(winy_common::eco::auto_loop); // efficiency mode for background CPU hogs while the Game profile is on
-        thread::spawn(winy_common::mem::auto_loop); // standby purge when memory runs short, switched on from the task manager's Speed page
+        let _ = [winy_common::memsave::auto_loop, winy_common::mem::auto_loop].map(thread::spawn); // background programs give up memory first; standby purge when memory runs short, switched on from the task manager's Speed page
         let hi = GetModuleHandleW(null());
         let class = wide("topbar");
         let wc = WNDCLASSW { lpfnWndProc: Some(wndproc), hInstance: hi, hCursor: LoadCursorW(null_mut(), IDC_ARROW), lpszClassName: class.as_ptr(), ..zeroed() };

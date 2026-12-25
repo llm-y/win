@@ -2,12 +2,17 @@
 // purge --apply      REMOVE it, for good (admin). There is no undo: only a log of what went is kept
 // purge --ask        list, then ask to type YES before removing (what the topbar menu starts, in its own window)
 // purge --apply --progress   the same for the installer: "@step 4/37 name" lines, and it reads "skip" / "stop" on stdin
+// purge --resume     goes on with a removal that was cut off or that Windows did not answer (left.rs); else does nothing
 // purge --onedrive   (with --apply) also uninstall OneDrive      purge --edge   (with --apply) also try to uninstall Edge
 //
 // What Tiny11 cuts out of the image, done on a running system: bundled Store apps (installed and provisioned, so new
 // users do not get them back) and the telemetry scheduled tasks. Never touched: the Store, Settings, the shell hosts,
 // runtimes and everything in PROTECTED. Reinstalling an app means Store or winget; deleted tasks do not come back.
+mod junk;
+mod left;
 mod limited;
+use junk::is_junk;
+use left::Left;
 use limited::End;
 use std::{env, fs, io::Write, path::PathBuf, time::Duration};
 use winy_common::{t, tf, tweaks::TELEMETRY_TASKS};
@@ -16,41 +21,6 @@ use winy_common::{t, tf, tweaks::TELEMETRY_TASKS};
 const APP_TIME: Duration = Duration::from_secs(3 * 60);
 /// After this many apps in a row without an answer Windows' app service itself is stuck: the rest would wait as well.
 const GIVE_UP: usize = 2;
-
-/// Apps to remove: a package name starts with one of these (a name of 5+ letters without a dot also matches anywhere).
-const JUNK: &[&str] = &[
-    "Clipchamp.Clipchamp", "Microsoft.BingNews", "Microsoft.BingWeather", "Microsoft.BingSearch", "Microsoft.Copilot",
-    "Microsoft.Windows.Ai.Copilot.Provider", "Microsoft.549981C3F5F10", // Cortana
-    "Microsoft.GamingApp", "Microsoft.XboxGameOverlay", "Microsoft.XboxGamingOverlay", "Microsoft.XboxSpeechToTextOverlay", "Microsoft.Xbox.TCUI",
-    "Microsoft.GetHelp", "Microsoft.Getstarted", "Microsoft.MicrosoftOfficeHub", "Microsoft.Office.OneNote", "Microsoft.MicrosoftSolitaireCollection",
-    "Microsoft.People", "Microsoft.PowerAutomateDesktop", "Microsoft.Todos", "Microsoft.WindowsAlarms", "microsoft.windowscommunicationsapps",
-    "Microsoft.WindowsFeedbackHub", "Microsoft.WindowsMaps", "Microsoft.WindowsSoundRecorder", "Microsoft.YourPhone", "Microsoft.ZuneMusic",
-    "Microsoft.ZuneVideo", "MicrosoftCorporationII.MicrosoftFamily", "MicrosoftCorporationII.QuickAssist", "MicrosoftTeams", "MSTeams",
-    "Microsoft.OutlookForWindows", "Microsoft.Windows.DevHome", "MicrosoftWindows.Client.WebExperience", // Widgets
-    "Microsoft.SkypeApp", "Microsoft.MixedReality.Portal", "Microsoft.Microsoft3DViewer", "Microsoft.Print3D", "Microsoft.Wallet",
-    "SpotifyAB.SpotifyMusic", "Disney.", "Netflix", "TikTok", "Facebook", "Instagram", "LinkedIn", "Twitter", "AmazonVideo", "king.com.", "Duolingo",
-];
-
-/// Never removed, whatever JUNK says: removing these breaks Settings, Start, the Store, sign-in or other apps.
-const PROTECTED: &[&str] = &[
-    "Microsoft.WindowsStore", "Microsoft.StorePurchaseApp", "Microsoft.DesktopAppInstaller", "windows.immersivecontrolpanel",
-    "Microsoft.Windows.ShellExperienceHost", "Microsoft.Windows.StartMenuExperienceHost", "MicrosoftWindows.Client.", "Microsoft.Windows.",
-    "Microsoft.NET", "Microsoft.VCLibs", "Microsoft.UI.Xaml", "Microsoft.WindowsAppRuntime", "Microsoft.SecHealthUI", "Microsoft.AAD.BrokerPlugin",
-    "Microsoft.AccountsControl", "Microsoft.LockApp", "Microsoft.XboxIdentityProvider", "Microsoft.GamingServices", "Microsoft.WindowsTerminal",
-    "Microsoft.WindowsCalculator", "Microsoft.Paint", "Microsoft.ScreenSketch", "Microsoft.Windows.Photos", "Microsoft.WindowsNotepad",
-];
-
-fn starts(name: &str, list: &[&str]) -> bool {
-    let n = name.to_lowercase();
-    list.iter().any(|p| n.starts_with(&p.to_lowercase()))
-}
-
-/// Removable junk. "Microsoft.Windows." is protected as a whole, except the few items that are JUNK by their full name.
-fn is_junk(name: &str) -> bool {
-    let keep = starts(name, PROTECTED) && !starts(name, &["Microsoft.Windows.Ai.Copilot.Provider", "Microsoft.Windows.DevHome", "MicrosoftWindows.Client.WebExperience"]);
-    let n = name.to_lowercase();
-    !keep && JUNK.iter().any(|p| n.starts_with(&p.to_lowercase()) || (p.len() >= 5 && !p.contains('.') && n.contains(&p.to_lowercase())))
-}
 
 enum Item {
     Appx { full: String, name: String },
@@ -66,6 +36,16 @@ fn run(prog: &str, args: &[&str]) -> (bool, String) {
 
 fn ps(script: &str, limit: Duration) -> End {
     limited::run("powershell", &["-NoProfile", "-NonInteractive", "-Command", script], limit)
+}
+
+impl Item {
+    /// What left.rs calls it.
+    fn key(&self) -> String {
+        match self {
+            Item::Appx { name, .. } => format!("appx|{name}"),
+            Item::Prov { name, .. } => format!("prov|{name}"),
+        }
+    }
 }
 
 /// Removes one app; the reason of a failure is its output.
@@ -148,26 +128,62 @@ fn plan(od: bool, edge: bool) {
     }
 }
 
-fn apply(od: bool, edge: bool, progress: bool) -> Result<(), String> {
+/// What a run before this one has left, None = nothing.
+fn unfinished(removed: &str) -> Option<Left> {
+    if let Some(left) = Left::load() {
+        if left.tries < left::TRIES {
+            return Some(Left { tries: left.tries + 1, ..left });
+        }
+        Left { names: vec![], ..left }.save();
+        return None;
+    }
+    left::cut_off(removed, TELEMETRY_TASKS, TELEMETRY_TASKS.iter().any(|t| task_exists(t))).then(|| Left::all(1))
+}
+
+/// Two runs at once (the installer's window and the hourly task) would wait for each other. Goes with the process.
+fn only_one() -> Option<fs::File> {
+    use std::os::windows::fs::OpenOptionsExt;
+    fs::OpenOptions::new().create(true).write(true).truncate(true).share_mode(0).open(left::file("running.lock")?).ok()
+}
+
+fn apply(od: bool, edge: bool, progress: bool, resume: bool) -> Result<(), String> {
+    let lock = only_one();
+    if resume && lock.is_none() {
+        return Ok(()); // the other one goes on
+    }
     let dir = PathBuf::from(env::var("ProgramData").unwrap_or_else(|_| r"C:\ProgramData".into())).join("winy-purge");
     fs::create_dir_all(&dir).map_err(|e| tf!("{0}: {1} (нужны права администратора)", "{0}: {1} (run as admin)", ja: "{0}: {1} (管理者として実行してください)", pt: "{0}: {1} (execute como admin)", zh: "{0}: {1}（请以管理员身份运行）", es: "{0}: {1} (ejecuta como administrador)", de: "{0}: {1} (als Administrator ausführen)", fr: "{0} : {1} (exécutez en tant qu’administrateur)", tr: "{0}: {1} (yönetici olarak aç)", tw: "{0}: {1}（請以系統管理員身分執行）", uk: "{0}: {1} (потрібні права адміністратора)", dir.display(), e))?;
+    let removed = fs::read_to_string(dir.join("removed.txt")).unwrap_or_default();
+    let mut rest = if resume {
+        let Some(rest) = unfinished(&removed) else { return Ok(()) };
+        rest
+    } else {
+        Left::all(1)
+    };
+    rest.save(); // before Windows is asked for the list: that can hang as well
     let mut log = fs::OpenOptions::new().create(true).append(true).open(dir.join("removed.txt")).map_err(|e| e.to_string())?;
-    let mut left: Vec<String> = vec![]; // wanted gone, still there
+    let mut failed: Vec<String> = vec![]; // wanted gone, still there
     let mut did = |what: String, ok: bool| {
         println!("{}  {what}", if ok { t!("удалено", "removed", ja: "削除しました", pt: "removido", zh: "已移除", es: "quitado", de: "entfernt", fr: "supprimé", tr: "kaldırıldı", tw: "已移除", uk: "видалено") } else { t!("ОШИБКА ", "FAILED ", ja: "失敗   ", pt: "FALHOU ", zh: "失败   ", es: "FALLÓ", de: "FEHLER ", fr: "ÉCHEC ", tr: "BAŞARISIZ ", tw: "失敗   ", uk: "ПОМИЛКА ") });
         if ok {
             let _ = writeln!(log, "{what}");
         } else {
-            left.push(what);
+            failed.push(what);
         }
     };
-    if progress {
+    if progress && !resume {
         limited::listen();
     }
-    let items = found()?;
+    let no_list = resume && rest.is_all(); // the log is all there is: what it names is done
+    let items: Vec<Item> = found()?.into_iter().filter(|i| {
+        rest.wants(&i.key()) && !(no_list && matches!(i, Item::Appx { name, .. } if left::logged(&removed, name)))
+    }).collect();
+    rest.names = items.iter().map(Item::key).collect();
+    rest.save();
     let mut late = 0;
     for (k, i) in items.iter().enumerate() {
         if limited::stopped() {
+            rest.names.clear(); // the person's own decision: not tried again
             println!("{}", t!("Остановлено: остальные приложения остаются.", "Stopped: the other apps stay.", ja: "停止しました: 残りのアプリはそのまま残ります。", pt: "Parado: os outros apps ficam.", zh: "已停止：其余应用将保留。", es: "Detenido: las demás aplicaciones se quedan.", de: "Angehalten: Die übrigen Apps bleiben.", fr: "Arrêté : les autres applications restent.", tr: "Durduruldu: diğer uygulamalar kalıyor.", tw: "已停止：其餘應用程式會保留。", uk: "Зупинено: решта програм залишається."));
             break;
         }
@@ -180,7 +196,12 @@ fn apply(od: bool, edge: bool, progress: bool) -> Result<(), String> {
             Item::Prov { name, .. } => (name, tf!("подготовлено {name}", "provisioned {name}", ja: "プロビジョニング {name}", pt: "provisionado {name}", zh: "预置应用 {name}", es: "en imagen {name}", de: "bereitgestellt {name}", fr: "application préinstallée {name}", tr: "ön yüklü {name}", tw: "預載應用程式 {name}", uk: "підготовлено {name}")),
         };
         println!("{} {}/{} {name}", if progress { "@step" } else { ">" }, k + 1, items.len());
-        match remove(i) {
+        let end = remove(i);
+        if matches!(end, End::Done(true, _)) || end == End::Skipped {
+            rest.names.retain(|n| *n != i.key());
+            rest.save();
+        }
+        match end {
             End::Done(ok, why) => {
                 late = 0;
                 if !ok {
@@ -217,7 +238,17 @@ fn apply(od: bool, edge: bool, progress: bool) -> Result<(), String> {
         }
     }
     println!("{}", tf!("\nОтменить это нельзя. Журнал удалённого: {}", "\nThis cannot be undone. A log of what was removed: {}", ja: "\nこの操作は元に戻せません。削除したもののログ: {}", pt: "\nIsto não pode ser desfeito. Registro do que foi removido: {}", zh: "\n此操作无法撤销。已移除内容的日志：{}", es: "\nEsto no se puede deshacer. Registro de lo que se quitó: {}", de: "\nDas lässt sich nicht rückgängig machen. Protokoll der entfernten Elemente: {}", fr: "\nCette opération est irréversible. Journal des éléments supprimés : {}", tr: "\nBu işlem geri alınamaz. Kaldırılanların günlüğü: {}", tw: "\n此操作無法復原。已移除項目的記錄檔：{}", uk: "\nСкасувати це не можна. Журнал видаленого: {}", dir.join("removed.txt").display()));
-    if left.is_empty() { Ok(()) } else { Err(tf!("не удалено: {}. Перезагрузите компьютер, прежде чем пробовать снова.", "not removed: {}. Restart the PC before trying again.", ja: "削除できませんでした: {}。もう一度試す前に PC を再起動してください。", pt: "não removido: {}. Reinicie o PC antes de tentar de novo.", zh: "未移除：{}。请先重启电脑再重试。", es: "no se quitó: {}. Reinicia el PC antes de volver a intentarlo.", de: "nicht entfernt: {}. Starten Sie den PC neu, bevor Sie es erneut versuchen.", fr: "non supprimé : {}. Redémarrez le PC avant de réessayer.", tr: "kaldırılamadı: {}. Yeniden denemeden önce bilgisayarı yeniden başlatın.", tw: "未移除：{}。請先重新啟動電腦再重試。", uk: "не видалено: {}. Перезавантажте комп’ютер, перш ніж пробувати знову.", left.join(", "))) }
+    if limited::stopped() {
+        rest.names.clear();
+    }
+    rest.save();
+    if resume {
+        let names: Vec<&str> = rest.names.iter().filter_map(|n| n.split_once('|')).map(|n| n.1).collect();
+        println!("@left {}", names.join(", "));
+    } else if !rest.names.is_empty() {
+        println!("{}", t!("Winy сама попробует удалить остальное ещё раз в фоне.", "Winy tries to remove the rest again by itself, in the background.", ja: "残りは Winy がバックグラウンドで自動的に再試行します。", pt: "A Winy tenta remover o restante de novo sozinha, em segundo plano.", zh: "其余的 Winy 会在后台自动重试删除。", es: "Winy volverá a intentar quitar el resto por sí solo, en segundo plano.", de: "Winy versucht im Hintergrund selbst, den Rest zu entfernen.", fr: "Winy réessaiera seul de supprimer le reste, en arrière-plan.", tr: "Winy kalanları arka planda kendisi yeniden kaldırmayı dener.", tw: "其餘的 Winy 會在背景自動重試移除。", uk: "Winy сама спробує видалити решту ще раз у фоні.", ko: "나머지는 Winy가 백그라운드에서 자동으로 다시 제거합니다."));
+    }
+    if failed.is_empty() { Ok(()) } else { Err(tf!("не удалено: {}. Перезагрузите компьютер, прежде чем пробовать снова.", "not removed: {}. Restart the PC before trying again.", ja: "削除できませんでした: {}。もう一度試す前に PC を再起動してください。", pt: "não removido: {}. Reinicie o PC antes de tentar de novo.", zh: "未移除：{}。请先重启电脑再重试。", es: "no se quitó: {}. Reinicia el PC antes de volver a intentarlo.", de: "nicht entfernt: {}. Starten Sie den PC neu, bevor Sie es erneut versuchen.", fr: "non supprimé : {}. Redémarrez le PC avant de réessayer.", tr: "kaldırılamadı: {}. Yeniden denemeden önce bilgisayarı yeniden başlatın.", tw: "未移除：{}。請先重新啟動電腦再重試。", uk: "не видалено: {}. Перезавантажте комп’ютер, перш ніж пробувати знову.", failed.join(", "))) }
 }
 
 fn main() {
@@ -238,7 +269,7 @@ Esto QUITARÁ las aplicaciones anteriores PARA SIEMPRE; no se puede deshacer. Es
         let _ = std::io::stdout().flush();
         let mut line = String::new();
         let _ = std::io::stdin().read_line(&mut line);
-        let r = if line.trim() == "YES" { apply(has("--onedrive"), has("--edge"), has("--progress")) } else { println!("{}", t!("Ничего не удалено.", "Nothing removed.", ja: "何も削除されませんでした。", pt: "Nada foi removido.", zh: "未移除任何内容。", es: "No se quitó nada.", de: "Nichts entfernt.", fr: "Aucun élément supprimé.", tr: "Hiçbir şey kaldırılmadı.", tw: "未移除任何項目。", uk: "Нічого не видалено.")); Ok(()) };
+        let r = if line.trim() == "YES" { apply(has("--onedrive"), has("--edge"), has("--progress"), false) } else { println!("{}", t!("Ничего не удалено.", "Nothing removed.", ja: "何も削除されませんでした。", pt: "Nada foi removido.", zh: "未移除任何内容。", es: "No se quitó nada.", de: "Nichts entfernt.", fr: "Aucun élément supprimé.", tr: "Hiçbir şey kaldırılmadı.", tw: "未移除任何項目。", uk: "Нічого не видалено.")); Ok(()) };
         println!("{}", t!("
 Нажмите Enter, чтобы закрыть.", "
 Press Enter to close.", ja: "
@@ -250,8 +281,10 @@ Pulsa Enter para cerrar.", tw: "
 Натисніть Enter, щоб закрити."));
         let _ = std::io::stdin().read_line(&mut line);
         r
+    } else if has("--resume") {
+        apply(false, false, true, true)
     } else if has("--apply") {
-        apply(has("--onedrive"), has("--edge"), has("--progress"))
+        apply(has("--onedrive"), has("--edge"), has("--progress"), false)
     } else {
         plan(has("--onedrive"), has("--edge"));
         Ok(())

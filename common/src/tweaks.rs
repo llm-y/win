@@ -32,6 +32,24 @@ pub fn bg_regs() -> Vec<(&'static str, &'static str, u32, &'static str)> {
     ]
 }
 
+/// What holds most memory on a PC with 8 GB: browser tabs nobody looks at, and Widgets. Extensions, sites and open tabs stay.
+pub fn mem_regs() -> Vec<(&'static str, &'static str, u32, &'static str)> {
+    let edge = t!("вкладки Edge засыпают через 5 минут", "Edge tabs go to sleep after 5 minutes", ja: "Edge のタブは 5 分でスリープします", pt: "guias do Edge dormem após 5 minutos", zh: "Edge 标签页 5 分钟后休眠", es: "las pestañas de Edge se suspenden a los 5 minutos", de: "Edge-Tabs schlafen nach 5 Minuten", fr: "les onglets Edge se mettent en veille après 5 minutes", tr: "Edge sekmeleri 5 dakika sonra uykuya geçer", tw: "Edge 分頁在 5 分鐘後進入睡眠", uk: "вкладки Edge засинають через 5 хвилин", ko: "Edge 탭이 5분 후 절전 상태가 됨");
+    let light = t!("Edge без боковой панели и предзагрузки новой вкладки", "Edge without the sidebar and the preloaded new tab", ja: "Edge のサイドバーと新しいタブの事前読み込みなし", pt: "Edge sem barra lateral nem nova guia pré-carregada", zh: "Edge 不显示侧边栏，也不预加载新标签页", es: "Edge sin barra lateral ni nueva pestaña precargada", de: "Edge ohne Seitenleiste und vorgeladenen neuen Tab", fr: "Edge sans barre latérale ni nouvel onglet préchargé", tr: "Kenar çubuğu ve önceden yüklenen yeni sekme olmadan Edge", tw: "Edge 不顯示側邊欄，也不預先載入新分頁", uk: "Edge без бічної панелі й попередньо завантаженої вкладки", ko: "사이드바와 새 탭 미리 로드가 없는 Edge");
+    let chrome = t!("Chrome выгружает неактивные вкладки и не остаётся в фоне", "Chrome unloads inactive tabs and does not stay in the background", ja: "Chrome は非アクティブなタブを解放し、バックグラウンドに残りません", pt: "o Chrome descarrega guias inativas e não fica em segundo plano", zh: "Chrome 会释放不活动的标签页，且不在后台保留", es: "Chrome descarga las pestañas inactivas y no queda en segundo plano", de: "Chrome entlädt inaktive Tabs und bleibt nicht im Hintergrund", fr: "Chrome décharge les onglets inactifs et ne reste pas en arrière-plan", tr: "Chrome etkin olmayan sekmeleri boşaltır ve arka planda kalmaz", tw: "Chrome 會釋放非使用中的分頁，且不會留在背景", uk: "Chrome вивантажує неактивні вкладки й не лишається у фоні", ko: "Chrome이 비활성 탭을 내리고 백그라운드에 남지 않음");
+    let widgets = t!("виджеты Windows выключены", "Windows widgets off", ja: "Windows ウィジェットをオフ", pt: "widgets do Windows desativados", zh: "关闭 Windows 小组件", es: "widgets de Windows desactivados", de: "Windows-Widgets aus", fr: "widgets Windows désactivés", tr: "Windows pencere öğeleri kapalı", tw: "關閉 Windows 小工具", uk: "віджети Windows вимкнено", ko: "Windows 위젯 끔");
+    vec![
+        (r"HKLM\SOFTWARE\Policies\Microsoft\Edge", "SleepingTabsEnabled", 1, edge),
+        (r"HKLM\SOFTWARE\Policies\Microsoft\Edge", "SleepingTabsTimeout", 300, edge),
+        (r"HKLM\SOFTWARE\Policies\Microsoft\Edge", "HubsSidebarEnabled", 0, light),
+        (r"HKLM\SOFTWARE\Policies\Microsoft\Edge", "NewTabPagePrerenderEnabled", 0, light),
+        (r"HKLM\SOFTWARE\Policies\Google\Chrome", "HighEfficiencyModeEnabled", 1, chrome),
+        (r"HKLM\SOFTWARE\Policies\Google\Chrome", "MemorySaverModeSavings", 1, chrome),
+        (r"HKLM\SOFTWARE\Policies\Google\Chrome", "BackgroundModeEnabled", 0, chrome),
+        (r"HKLM\SOFTWARE\Policies\Microsoft\Dsh", "AllowNewsAndInterests", 0, widgets),
+    ]
+}
+
 pub fn vbs_regs() -> Vec<(&'static str, &'static str, u32, &'static str)> {
     vec![
         (r"HKLM\SYSTEM\CurrentControlSet\Control\DeviceGuard", "EnableVirtualizationBasedSecurity", 0, t!("безопасность на основе виртуализации выключена", "virtualization-based security off", ja: "仮想化ベースのセキュリティをオフ", pt: "segurança baseada em virtualização desligada", zh: "关闭基于虚拟化的安全性", es: "seguridad basada en virtualización desactivada", de: "virtualisierungsbasierte Sicherheit aus", fr: "Sécurité basée sur la virtualisation désactivée", tr: "sanallaştırma tabanlı güvenlik kapalı", tw: "關閉虛擬化型安全性", uk: "безпеку на основі віртуалізації вимкнено")),
@@ -45,6 +63,7 @@ pub fn already_set(group: &str) -> bool {
         "ntfs" => ntfs_regs(),
         "background" => bg_regs(),
         "vbs" => vbs_regs(),
+        "memory" => mem_regs(),
         _ => return false,
     };
     regs.iter().all(|(key, value, data, _)| reg::get_dword(&reg::user_path(key), value) == Some(*data))

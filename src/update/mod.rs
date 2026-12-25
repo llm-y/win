@@ -24,6 +24,7 @@ const WINY_LNK: &str = "Winy";
 mod apply;
 mod locks;
 mod settings;
+mod leftover;
 mod release_targets;
 mod tell;
 mod watch;

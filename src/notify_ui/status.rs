@@ -17,6 +17,9 @@ enum Step {
     Done { version: String, stale: Vec<&'static str> },
     Restarting,
     Failed { version: String, why: String },
+    /// A "Remove apps" that was cut off goes on: "3/12 Phone Link".
+    Apps(String),
+    AppsDone { left: String },
 }
 
 struct Popup {
@@ -41,6 +44,8 @@ fn told() -> Option<Step> {
         Phase::Download | Phase::Install => p.running(now_secs()).then_some(Step::Working { version: p.version, detail: p.detail, download: p.phase == Phase::Download }),
         Phase::Done => Some(done(&p.version)),
         Phase::Failed => Some(Step::Failed { version: p.version, why: p.detail }),
+        Phase::Apps => p.fresh(now_secs()).then_some(Step::Apps(p.detail)),
+        Phase::AppsDone => Some(Step::AppsDone { left: p.detail }),
     }
 }
 
@@ -63,7 +68,8 @@ pub(super) fn installed(version: &str) -> bool {
 /// Seconds the window stays in this step.
 fn stay(step: &Step) -> u64 {
     match step {
-        Step::Working { .. } | Step::Restarting => u64::MAX,
+        Step::Working { .. } | Step::Apps(_) | Step::Restarting => u64::MAX,
+        Step::AppsDone { .. } => 30,
         Step::Done { stale, .. } if stale.is_empty() => 20,
         Step::Done { .. } => 120,
         Step::Failed { .. } => 60,
@@ -74,7 +80,8 @@ fn stay(step: &Step) -> u64 {
 fn labels(step: &Step) -> (&'static str, &'static str) {
     let later = || t!("Позже", "Later", ja: "後で", pt: "Depois", zh: "稍后", es: "Más tarde", de: "Später", fr: "Plus tard", tr: "Daha sonra", tw: "稍後", uk: "Пізніше", ko: "나중에");
     match step {
-        Step::Working { .. } => ("", t!("Скрыть", "Hide", ja: "隠す", pt: "Ocultar", zh: "隐藏", es: "Ocultar", de: "Ausblenden", fr: "Masquer", tr: "Gizle", tw: "隱藏", uk: "Сховати", ko: "숨기기")),
+        Step::AppsDone { .. } => ("", "OK"),
+        Step::Working { .. } | Step::Apps(_) => ("", t!("Скрыть", "Hide", ja: "隠す", pt: "Ocultar", zh: "隐藏", es: "Ocultar", de: "Ausblenden", fr: "Masquer", tr: "Gizle", tw: "隱藏", uk: "Сховати", ko: "숨기기")),
         Step::Restarting => ("", ""),
         Step::Done { stale, .. } if stale.is_empty() => (t!("Что нового", "What's new", ja: "新機能", pt: "Novidades", zh: "新增内容", es: "Novedades", de: "Neuerungen", fr: "Nouveautés", tr: "Yenilikler", tw: "新增內容", uk: "Що нового", ko: "새로운 기능"), "OK"),
         Step::Done { .. } => (later(), t!("Перезапустить", "Restart them", ja: "再起動", pt: "Reiniciar", zh: "重启它们", es: "Reiniciar", de: "Neu starten", fr: "Redémarrer", tr: "Yeniden başlat", tw: "重新啟動", uk: "Перезапустити", ko: "다시 시작")),
@@ -98,6 +105,18 @@ fn texts(step: &Step) -> (String, String) {
                 t!("Всё уже работает на новой версии. Winy обновляется сама.", "Everything runs the new version. Winy updates by itself.", ja: "すべて新しいバージョンで動いています。Winy は自動で更新されます。", pt: "Tudo já usa a nova versão. A Winy se atualiza sozinha.", zh: "全部已使用新版本。Winy 会自动更新。", es: "Todo usa ya la nueva versión. Winy se actualiza solo.", de: "Alles läuft in der neuen Version. Winy aktualisiert sich selbst.", fr: "Tout utilise la nouvelle version. Winy se met à jour tout seul.", tr: "Her şey yeni sürümle çalışıyor. Winy kendini günceller.", tw: "全部已使用新版本。Winy 會自動更新。", uk: "Усе вже працює на новій версії. Winy оновлюється сама.", ko: "모두 새 버전으로 실행 중입니다. Winy는 스스로 업데이트됩니다.").to_string()
             } else {
                 tf!("Ещё старая версия: {}. Сохраните в них работу и перезапустите, или это случится при следующем входе.", "Still the old version: {}. Save your work in them and restart them, or it happens at the next sign-in.", ja: "まだ旧バージョン: {}。作業を保存して再起動してください。次回のサインイン時にも切り替わります。", pt: "Ainda na versão antiga: {}. Salve seu trabalho e reinicie, ou isso ocorre no próximo login.", zh: "仍为旧版本：{}。请保存工作后重启它们，否则将在下次登录时切换。", es: "Aún en la versión anterior: {}. Guarda tu trabajo y reinícialos, o se hará al volver a iniciar sesión.", de: "Noch alte Version: {}. Speichern Sie Ihre Arbeit und starten Sie neu, sonst geschieht es bei der nächsten Anmeldung.", fr: "Encore l’ancienne version : {}. Enregistrez votre travail et redémarrez-les, sinon ce sera fait à la prochaine connexion.", tr: "Hâlâ eski sürüm: {}. Çalışmanızı kaydedip yeniden başlatın; yoksa sonraki oturumda olur.", tw: "仍為舊版本：{}。請儲存工作後重新啟動，否則將在下次登入時切換。", uk: "Ще стара версія: {}. Збережіть роботу й перезапустіть, або це станеться під час наступного входу.", ko: "아직 이전 버전: {}. 작업을 저장하고 다시 시작하세요. 다음 로그인 때 자동으로 바뀝니다.", stale.join(", "))
+            },
+        ),
+        Step::Apps(at) => (
+            t!("Winy удаляет оставшиеся приложения", "Winy is removing the remaining apps", ja: "Winy が残りのアプリを削除しています", pt: "A Winy está removendo os apps restantes", zh: "Winy 正在删除剩余的应用", es: "Winy está quitando las aplicaciones restantes", de: "Winy entfernt die übrigen Apps", fr: "Winy supprime les applications restantes", tr: "Winy kalan uygulamaları kaldırıyor", tw: "Winy 正在移除其餘的應用程式", uk: "Winy видаляє решту програм", ko: "Winy가 남은 앱을 제거하는 중").into(),
+            tf!("{at}. Продолжение прерванного удаления, можно работать дальше.", "{at}. This continues a removal that was cut off. You can keep working.", ja: "{at}。中断された削除の続きです。作業を続けられます。", pt: "{at}. Continuação de uma remoção interrompida. Você pode continuar trabalhando.", zh: "{at}。正在继续之前中断的删除。您可以继续工作。", es: "{at}. Continúa una eliminación interrumpida. Puedes seguir trabajando.", de: "{at}. Eine unterbrochene Entfernung wird fortgesetzt. Sie können weiterarbeiten.", fr: "{at}. Reprise d’une suppression interrompue. Vous pouvez continuer à travailler.", tr: "{at}. Yarıda kalan kaldırma sürüyor. Çalışmaya devam edebilirsiniz.", tw: "{at}。正在繼續先前中斷的移除作業。您可以繼續工作。", uk: "{at}. Продовження перерваного видалення, можна працювати далі.", ko: "{at}. 중단된 제거를 이어서 진행합니다. 계속 작업하셔도 됩니다."),
+        ),
+        Step::AppsDone { left } => (
+            t!("Удаление приложений завершено", "Removing apps is finished", ja: "アプリの削除が終わりました", pt: "Remoção de apps concluída", zh: "应用删除已结束", es: "Eliminación de aplicaciones terminada", de: "Entfernen der Apps abgeschlossen", fr: "Suppression des applications terminée", tr: "Uygulama kaldırma bitti", tw: "應用程式移除已結束", uk: "Видалення програм завершено", ko: "앱 제거 완료").into(),
+            if left.is_empty() {
+                t!("Все выбранные приложения удалены.", "All the chosen apps are gone.", ja: "選択したアプリはすべて削除されました。", pt: "Todos os apps escolhidos foram removidos.", zh: "所选应用已全部删除。", es: "Se quitaron todas las aplicaciones elegidas.", de: "Alle gewählten Apps sind entfernt.", fr: "Toutes les applications choisies ont été supprimées.", tr: "Seçilen tüm uygulamalar kaldırıldı.", tw: "所選的應用程式已全部移除。", uk: "Усі вибрані програми видалено.", ko: "선택한 앱을 모두 제거했습니다.").into()
+            } else {
+                tf!("Windows не удалила: {left}. Winy попробует ещё несколько раз.", "Windows did not remove: {left}. Winy tries a few more times.", ja: "Windows が削除できなかったアプリ: {left}。Winy が何度か再試行します。", pt: "O Windows não removeu: {left}. A Winy tentará mais algumas vezes.", zh: "Windows 未能删除：{left}。Winy 会再尝试几次。", es: "Windows no quitó: {left}. Winy lo intentará algunas veces más.", de: "Nicht entfernt: {left}. Winy versucht es noch einige Male.", fr: "Windows n’a pas supprimé : {left}. Winy réessaiera quelques fois.", tr: "Windows kaldırmadı: {left}. Winy birkaç kez daha dener.", tw: "Windows 未能移除：{left}。Winy 會再嘗試幾次。", uk: "Windows не видалила: {left}. Winy спробує ще кілька разів.", ko: "Windows가 제거하지 못함: {left}. Winy가 몇 번 더 시도합니다.")
             },
         ),
         Step::Restarting => (t!("Перезапуск программ…", "Restarting the programs…", ja: "プログラムを再起動中…", pt: "Reiniciando os programas…", zh: "正在重启程序…", es: "Reiniciando los programas…", de: "Programme werden neu gestartet …", fr: "Redémarrage des programmes…", tr: "Programlar yeniden başlatılıyor…", tw: "正在重新啟動程式…", uk: "Перезапуск програм…", ko: "프로그램을 다시 시작하는 중…").into(), t!("Панель может исчезнуть на несколько секунд.", "The taskbar may be gone for a few seconds.", ja: "タスクバーが数秒間消えることがあります。", pt: "A barra pode sumir por alguns segundos.", zh: "任务栏可能会消失几秒钟。", es: "La barra puede desaparecer unos segundos.", de: "Die Taskleiste kann einige Sekunden verschwinden.", fr: "La barre peut disparaître quelques secondes.", tr: "Görev çubuğu birkaç saniye kaybolabilir.", tw: "工作列可能會消失幾秒鐘。", uk: "Панель може зникнути на кілька секунд.", ko: "작업 표시줄이 몇 초간 사라질 수 있습니다.").into()),
@@ -138,7 +157,7 @@ unsafe fn paint(hwnd: HWND) {
         n_round_fill(g, [1.0, 1.0, W - 1.0, H - 1.0], 0.0, s, rgb(26, 26, 26));
         let color = if matches!(p.step, Step::Failed { .. }) { BAD } else { ACCENT };
         // the line at the top: a sweep while something happens
-        let busy = matches!(p.step, Step::Working { .. } | Step::Restarting);
+        let busy = matches!(p.step, Step::Working { .. } | Step::Apps(_) | Step::Restarting);
         let (a, b) = if busy { let c = desk_clock(); ((-0.3 + 1.3 * c).max(0.0), (1.3 * c).min(1.0)) } else { (0.0, 1.0) };
         n_round_fill(g, [0.0, 0.0, W, 4.0], 0.0, s, rgb(62, 62, 62));
         n_round_fill(g, [W * a, 0.0, W * b, 4.0], 0.0, s, color);
@@ -181,7 +200,7 @@ fn go(step: Step) {
 unsafe fn tick(hwnd: HWND) {
     let Some((step, since)) = P.with_borrow(|p| p.as_ref().map(|p| (p.step.clone(), p.since))) else { return };
     match step {
-        Step::Working { .. } => match told() {
+        Step::Working { .. } | Step::Apps(_) => match told() {
             Some(next) => go(next),
             None => { DestroyWindow(hwnd); return }
         },

@@ -11,6 +11,10 @@ pub enum Phase {
     Install,
     Done,
     Failed,
+    /// "3/12 Phone Link": a "Remove apps" that was cut off goes on.
+    Apps,
+    /// The apps that did not go, "" = none.
+    AppsDone,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -28,7 +32,11 @@ const SILENT: u64 = 15 * 60;
 
 impl UpdateProgress {
     pub fn running(&self, now: u64) -> bool {
-        matches!(self.phase, Phase::Download | Phase::Install) && now.saturating_sub(self.at) < SILENT
+        matches!(self.phase, Phase::Download | Phase::Install) && self.fresh(now)
+    }
+
+    pub fn fresh(&self, now: u64) -> bool {
+        now.saturating_sub(self.at) < SILENT
     }
 
     fn text(&self) -> String {
@@ -37,6 +45,8 @@ impl UpdateProgress {
             Phase::Install => "install",
             Phase::Done => "done",
             Phase::Failed => "failed",
+            Phase::Apps => "apps",
+            Phase::AppsDone => "appsdone",
         };
         format!("phase={phase}\nversion={}\nat={}\ndetail={}\n", self.version, self.at, self.detail.replace(['\r', '\n'], " "))
     }
@@ -48,6 +58,8 @@ impl UpdateProgress {
             "install" => Phase::Install,
             "done" => Phase::Done,
             "failed" => Phase::Failed,
+            "apps" => Phase::Apps,
+            "appsdone" => Phase::AppsDone,
             _ => return None,
         };
         let version = get("version=").filter(|v| parse_ver(v).is_some())?.to_string();
@@ -148,7 +160,7 @@ mod tests {
 
     #[test]
     fn what_the_updater_writes_is_read_back() {
-        for phase in [Phase::Download, Phase::Install, Phase::Done, Phase::Failed] {
+        for phase in [Phase::Download, Phase::Install, Phase::Done, Phase::Failed, Phase::Apps, Phase::AppsDone] {
             assert_eq!(UpdateProgress::parse(&at(phase, 7).text()), Some(at(phase, 7)));
         }
         let two_lines = UpdateProgress { detail: "no\r\nphase=done".into(), ..at(Phase::Failed, 7) };
@@ -163,6 +175,7 @@ mod tests {
         assert!(at(Phase::Download, 1000).running(1000 + SILENT - 1));
         assert!(!at(Phase::Download, 1000).running(1000 + SILENT));
         assert!(!at(Phase::Done, 1000).running(1000));
+        assert!(!at(Phase::Apps, 1000).running(1000), "not an update");
     }
 
     #[test]

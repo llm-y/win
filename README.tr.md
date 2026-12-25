@@ -166,6 +166,7 @@ Ctrl+Shift+Esc ile Görev Yöneticisi açılır. Sistem dosyasına dokunulmadan 
 
 **Hız** sayfasında isteğe bağlı, geri alınabilen ayarlar bulunur.
 
+- Bellek tasarrufu 8 GB’lık bilgisayarlar içindir: etkin olmayan Edge ve Chrome sekmeleri uyur, pencere öğeleri kapanır, bellek azalınca önce arka plandaki programlar belleği bırakır.
 - Oyun ve İş profilleri arka plan hizmetlerini durdurabilir, başlatıcıları ve eşitleme uygulamalarını kapatıp yeniden başlatabilir. Oyun profili açıkken bir işlemci çekirdeğini meşgul eden arka plan programları verimlilik moduna alınır.
 - Beklemedeki bellek önbelleği hemen veya topbar çalışırken otomatik temizlenebilir.
 - Windows Başlat menüsü, Pencere Öğeleri ve Telefon Bağlantısı işlemleri engellenebilir. Üçüncü taraf güncelleyicilerin yerine haftada bir `winget upgrade` çalıştırılabilir.

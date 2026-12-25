@@ -43,6 +43,7 @@ parts of Windows. Each program is its own exe; none of them links to another. Th
    downloads only changed exes, and swaps each in by renaming the running one to `.old` (`src/update/`). The signing public key
    is `update-key.pub`. While it works it writes `%ProgramData%\Winy\update-progress.txt` (`src/update/tell.rs`, format in
    `common/src/install/progress.rs`); the status window (`src/notify_ui/status.rs`) and the bar's menu read it.
+   Afterwards it runs `purge.exe --resume` (`src/update/leftover.rs`): a "Remove apps" that was cut off goes on, for the apps on its list only.
 5. Programs find each other by path (`targets()` in `src/update/mod.rs` lists where each exe lives), by `winy-common` helpers
    (`launch`, `settings`, `style`) and by the settings under `%ProgramData%\Winy` and `%APPDATA%\Winy`.
 6. Language and style are global: the language file is read by every program and a "style changed" window message makes them repaint.

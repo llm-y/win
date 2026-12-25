@@ -11,7 +11,7 @@ use std::{
 };
 use winy_common::{
     t, tf,
-    tweaks::{TELEMETRY_TASKS, bg_regs, ntfs_regs, vbs_regs},
+    tweaks::{TELEMETRY_TASKS, bg_regs, mem_regs, ntfs_regs, vbs_regs},
 };
 
 pub(crate) fn plan(g: Group) {
@@ -22,6 +22,7 @@ pub(crate) fn plan(g: Group) {
         Group::Ntfs => (vec![], ntfs_regs()),
         Group::Background => (vec![], bg_regs()),
         Group::Vbs => (vec![], vbs_regs()),
+        Group::Memory => (vec![], mem_regs()),
         _ => (vec![], vec![]),
     };
     for (svc, why) in svcs {
@@ -256,6 +257,7 @@ pub(crate) fn apply(g: Group) -> Result<(), String> {
         Group::Dns => apply_dns(&mut log)?,
         Group::Background => apply_regs(&bg_regs(), &mut log)?,
         Group::Vbs => apply_regs(&vbs_regs(), &mut log)?,
+        Group::Memory => apply_regs(&mem_regs(), &mut log)?,
     }))();
     drop(log);
     // nothing was changed (all skipped, or an error before the first change): no undo file, so the group does not show as applied
