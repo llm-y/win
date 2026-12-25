@@ -9,6 +9,9 @@ pub(super) struct BtDev {
     pub name: String,
     pub mac: String,
     pub connected: bool,
+    /// A mouse, a keyboard...: it connects by itself, and Windows has no way to disconnect it.
+    pub input: bool,
+    pub glyph: &'static str,
 }
 
 pub(super) struct BtSnapshot {
@@ -166,7 +169,8 @@ pub(super) fn read_bt() -> BtSnapshot {
                 let mac = format_mac(info.Address.Anonymous.ullLong);
                 if !name.trim().is_empty() && seen.insert(mac.clone()) {
                     let connected = bt_dev_connected(info.fConnected != 0, &mac, &name, &active_audio);
-                    devs.push(BtDev { id: mac.clone(), name, mac, connected });
+                    let class = info.ulClassofDevice;
+                    devs.push(BtDev { glyph: crate::devbat::glyph(class, &name), id: mac.clone(), name, mac, connected, input: class >> 8 & 0x1F == 5 });
                 }
                 if BluetoothFindNextDevice(find, &mut info) == 0 {
                     break;
@@ -175,6 +179,13 @@ pub(super) fn read_bt() -> BtSnapshot {
             BluetoothFindDeviceClose(find);
         }
     }
+    let mut le = bt_le::read_le();
+    for d in &mut le {
+        if bt_dev_connected(false, &d.mac, &d.name, &active_audio) {
+            (d.connected, d.input) = (true, false); // LE Audio
+        }
+    }
+    bt_le::merge(&mut devs, le);
     devs.sort_by(|a, b| b.connected.cmp(&a.connected).then(a.name.to_lowercase().cmp(&b.name.to_lowercase())));
     devs.truncate(8);
     BtSnapshot { on: Some(true), devs }
@@ -279,7 +290,7 @@ mod tests {
     use super::{BtDev, bt_dev_connected, bt_rows_for, format_mac, is_bt_audio_topo, matches_bt_endpoint, read_bt};
 
     fn dev(id: &str, name: &str, connected: bool) -> BtDev {
-        BtDev { id: id.into(), name: name.into(), mac: "00112233AABB".into(), connected }
+        BtDev { id: id.into(), name: name.into(), mac: "00112233AABB".into(), connected, input: false, glyph: "" }
     }
 
     #[test]

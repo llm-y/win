@@ -18,7 +18,8 @@ pub(in crate::fly::draw) unsafe fn paint_bt(dc: HDC, k: Kind, w: i32, f_txt: HFO
     } else if !on {
         Some((t!("Выключен", "Turned off", ja: "オフ", pt: "Desligado", zh: "已关闭", es: "Apagado", de: "Ausgeschaltet", fr: "Désactivé", tr: "Kapatıldı", tw: "已關閉", uk: "Вимкнено").into(), pal().dim))
     } else {
-        None
+        let n = BT_DEVS.with_borrow(|d| d.iter().filter(|d| d.connected).count());
+        (n > 0).then(|| (tf!("Подключено устройств: {n}", "{n} connected", ja: "{n} 台が接続済み", pt: "{n} conectado(s)", zh: "已连接 {n} 个设备", es: "{n} conectado(s)", de: "{n} verbunden", fr: "{n} connecté(s)", tr: "{n} bağlı", tw: "已連線 {n} 個裝置", uk: "Підключено пристроїв: {n}", ko: "{n}개 연결됨"), pal().dim))
     };
     SelectObject(dc, f_title);
     match &sub {
@@ -55,6 +56,7 @@ pub(in crate::fly::draw) unsafe fn paint_bt(dc: HDC, k: Kind, w: i32, f_txt: HFO
     let busy_state = BT_BUSY.with_borrow(|b| b.clone());
     let age = now_ms().saturating_sub(T0.get()) as f32;
     let now = now_ms();
+    let batteries = crate::devbat::list();
     BT_DEVS.with_borrow(|devs| {
         if devs.is_empty() {
             SelectObject(dc, f_txt);
@@ -88,12 +90,12 @@ pub(in crate::fly::draw) unsafe fn paint_bt(dc: HDC, k: Kind, w: i32, f_txt: HFO
             } else if others.last() != Some(&i) {
                 fill(dc, RECT { left: rc.left + sc(48), top: rc.bottom - 1, right: rc.right - sc(14), bottom: rc.bottom }, mix(card, pal().text, 0.08), 0);
             }
-            let open = hot(Act::BtDev(i)) || (d.connected && hot(Act::BtOff(i)));
+            let open = !d.input && hot(Act::BtDev(i)) || (d.connected && hot(Act::BtOff(i)));
             g(Act::BtDev(i), RECT { left: rc.left + sc(4), top: rc.top + sc(4), right: rc.right - sc(4), bottom: rc.bottom - sc(4) }, card, mix(card, pal().text, 0.045), sc(10));
             let cy = (rc.top + rc.bottom) / 2;
             SelectObject(dc, f_glyph);
             let gc = if d.connected || dev_busy.is_some() { pal().accent } else { pal().text };
-            text(dc, "\u{E702}", RECT { left: rc.left + sc(12), right: rc.left + sc(42), ..rc }, ink(gc), DT_CENTER);
+            text(dc, d.glyph, RECT { left: rc.left + sc(12), right: rc.left + sc(42), ..rc }, ink(gc), DT_CENTER);
             let (st_text, st_col) = match dev_busy {
                 Some(true) => {
                     BUSY.set(true);
@@ -103,7 +105,11 @@ pub(in crate::fly::draw) unsafe fn paint_bt(dc: HDC, k: Kind, w: i32, f_txt: HFO
                     BUSY.set(true);
                     (format!("{}{}", t!("Отключение", "Disconnecting", ja: "切断中", pt: "Desconectando", zh: "正在断开", es: "Desconectando", de: "Wird getrennt", fr: "Déconnexion en cours", tr: "Bağlantı kesiliyor", tw: "正在中斷連線", uk: "Відключення"), &"...."[..(now / 400 % 4) as usize]), pal().dim)
                 }
-                None if d.connected => (t!("Подключено", "Connected", ja: "接続済み", pt: "Conectado", zh: "已连接", es: "Conectado", de: "Verbunden", fr: "Connecté", tr: "Bağlı", tw: "已連線", uk: "Підключено").into(), pal().dim),
+                None if d.connected => {
+                    let st = t!("Подключено", "Connected", ja: "接続済み", pt: "Conectado", zh: "已连接", es: "Conectado", de: "Verbunden", fr: "Connecté", tr: "Bağlı", tw: "已連線", uk: "Підключено");
+                    let battery = batteries.iter().find(|b| b.name == d.name);
+                    (battery.map_or(st.to_string(), |b| format!("{st} · {}%", b.pct)), pal().dim)
+                }
                 None => (t!("Сопряжено", "Paired", ja: "ペアリング済み", pt: "Pareado", zh: "已配对", es: "Emparejado", de: "Gekoppelt", fr: "Associé", tr: "Eşleştirildi", tw: "已配對", uk: "Сполучено").into(), pal().dim),
             };
             let right = rc.right - sc(118);

@@ -33,7 +33,7 @@ static DEVS: Mutex<Vec<Dev>> = Mutex::new(Vec::new());
 
 const BATTERY: DEVPROPKEY = DEVPROPKEY { fmtid: GUID::from_u128(0x104ea319_6ee2_4701_bd47_8ddbf425bbe5), pid: 2 }; // DEVPKEY_Bluetooth_Battery
 const BATTERY_UPDATED: DEVPROPKEY = DEVPROPKEY { fmtid: GUID::from_u128(0x104ea319_6ee2_4701_bd47_8ddbf425bbe5), pid: 7 }; // FILETIME of last battery update
-const CONNECTED: DEVPROPKEY = DEVPROPKEY { fmtid: GUID::from_u128(0x83da6326_97a6_4088_9453_a1923f573b29), pid: 15 }; // a paired device's node stays "present" while it is off
+pub(crate) const CONNECTED: DEVPROPKEY = DEVPROPKEY { fmtid: GUID::from_u128(0x83da6326_97a6_4088_9453_a1923f573b29), pid: 15 }; // a paired device's node stays "present" while it is off
 const BT_ADDR: DEVPROPKEY = DEVPROPKEY { fmtid: GUID::from_u128(0x2bd67d8b_8beb_48d5_87e0_6cda3428040a), pid: 1 }; // DEVPKEY_Bluetooth_DeviceAddress
 const CLASS: DEVPROPKEY = DEVPROPKEY { fmtid: GUID::from_u128(0x2bd67d8b_8beb_48d5_87e0_6cda3428040a), pid: 10 }; // DEVPKEY_Bluetooth_ClassOfDevice
 const CLASS_ALT: DEVPROPKEY = DEVPROPKEY { fmtid: GUID::from_u128(0x2bd67d8b_8beb_48d5_87e0_6cda3428040a), pid: 4 }; // ClassOfDevice on HFP/BTHENUM nodes
@@ -75,7 +75,7 @@ pub(crate) fn start() {
     });
 }
 
-unsafe fn prop(set: HDEVINFO, info: &SP_DEVINFO_DATA, key: &DEVPROPKEY) -> Option<Vec<u8>> {
+pub(crate) unsafe fn prop(set: HDEVINFO, info: &SP_DEVINFO_DATA, key: &DEVPROPKEY) -> Option<Vec<u8>> {
     let (mut ty, mut n, mut buf) = (0u32, 0u32, [0u8; 512]);
     let ok = unsafe { SetupDiGetDevicePropertyW(set, info, key, &mut ty, buf.as_mut_ptr(), buf.len() as u32, &mut n, 0) } != 0;
     ok.then(|| buf[..n as usize].to_vec())
@@ -189,15 +189,17 @@ fn resolve_bt_nodes(nodes: &[BtNode]) -> Vec<Dev> {
     out
 }
 
-fn utf16(b: &[u8]) -> String {
+pub(crate) fn utf16(b: &[u8]) -> String {
     let w: Vec<u16> = b.chunks_exact(2).map(|c| u16::from_le_bytes([c[0], c[1]])).take_while(|&c| c != 0).collect();
     String::from_utf16_lossy(&w)
 }
 
+pub(crate) const AUDIO: &str = "\u{E7F6}";
+
 /// The icon by the Bluetooth class of device, else by the name.
-fn glyph(cod: u32, name: &str) -> &'static str {
+pub(crate) fn glyph(cod: u32, name: &str) -> &'static str {
     let (major, minor) = ((cod >> 8) & 0x1f, (cod >> 2) & 0x3f);
-    let (mouse, keyboard, pad, audio) = ("\u{E962}", "\u{E765}", "\u{E7FC}", "\u{E7F6}");
+    let (mouse, keyboard, pad, audio) = ("\u{E962}", "\u{E765}", "\u{E7FC}", AUDIO);
     match (major, minor & 0x30, minor & 0x0f) {
         (4, _, _) => return audio,
         (5, 0x20, _) => return mouse,

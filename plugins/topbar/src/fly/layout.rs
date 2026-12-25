@@ -94,7 +94,7 @@ pub(super) fn rects(k: Kind) -> Vec<(RECT, Act)> {
             BT_DEVS.with_borrow(|devs| {
                 for (i, &(t, b)) in rows.iter().enumerate() {
                     v.push((r(12, t, w - 12, b), Act::BtDev(i)));
-                    if devs.get(i).is_some_and(|d| d.connected) {
+                    if devs.get(i).is_some_and(|d| d.connected && !d.input) {
                         v.push((r(w - 12 - 108, t + 14, w - 24, b - 14), Act::BtOff(i)));
                     }
                 }

@@ -5,6 +5,7 @@ mod start;
 mod start_pins_ui;
 mod radio;
 mod bt;
+mod bt_le;
 mod calendar;
 mod quick_time;
 mod tiles;

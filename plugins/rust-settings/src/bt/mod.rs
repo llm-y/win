@@ -7,7 +7,7 @@ use std::sync::{
 };
 use windows::{
     Devices::{
-        Bluetooth::BluetoothDevice,
+        Bluetooth::{BluetoothDevice, BluetoothLEDevice},
         Enumeration::DeviceInformation,
         Radios::{Radio, RadioKind, RadioState},
     },
@@ -68,19 +68,40 @@ pub fn refresh(done: impl FnOnce() + Send + 'static) {
     });
 }
 
+/// Classic devices and LE ones (most newer mice and keyboards) are two lists in Windows. Read at once: a search takes a while.
 fn list(paired: bool) -> Vec<Dev> {
-    let Ok(sel) = BluetoothDevice::GetDeviceSelectorFromPairingState(paired) else { return vec![] };
-    let Ok(all) = DeviceInformation::FindAllAsyncAqsFilter(&sel).and_then(|a| a.join()) else { return vec![] };
-    let mut out: Vec<Dev> = all
-        .into_iter()
-        .filter_map(|d| {
-            let (id, name) = (d.Id().ok()?.to_string(), d.Name().ok()?.to_string());
-            let connected = paired && BluetoothDevice::FromIdAsync(&HSTRING::from(&id)).and_then(|a| a.join()).and_then(|b| b.ConnectionStatus()).is_ok_and(|c| c.0 == 1);
-            (!name.trim().is_empty()).then_some(Dev { id, name, connected })
-        })
-        .collect();
+    let le = std::thread::spawn(move || list_of(paired, true));
+    let mut out = list_of(paired, false);
+    for d in le.join().unwrap_or_default() {
+        match out.iter_mut().find(|x| address(&x.id) == address(&d.id)) {
+            Some(x) => x.connected |= d.connected, // it speaks both: one device
+            None => out.push(d),
+        }
+    }
     out.sort_by(|a, b| b.connected.cmp(&a.connected).then(a.name.to_lowercase().cmp(&b.name.to_lowercase())));
     out
+}
+
+/// The device's own address in "BluetoothLE#BluetoothLE<the PC's>-d1:a2:b3:c4:d5:e6".
+fn address(id: &str) -> &str {
+    id.rsplit_once('-').map_or(id, |x| x.1)
+}
+
+fn list_of(paired: bool, le: bool) -> Vec<Dev> {
+    let sel = if le { BluetoothLEDevice::GetDeviceSelectorFromPairingState(paired) } else { BluetoothDevice::GetDeviceSelectorFromPairingState(paired) };
+    let Ok(sel) = sel else { return vec![] };
+    let Ok(all) = DeviceInformation::FindAllAsyncAqsFilter(&sel).and_then(|a| a.join()) else { return vec![] };
+    all.into_iter()
+        .filter_map(|d| {
+            let (id, name) = (d.Id().ok()?.to_string(), d.Name().ok()?.to_string());
+            let h = HSTRING::from(&id);
+            let status = || {
+                if le { BluetoothLEDevice::FromIdAsync(&h)?.join()?.ConnectionStatus() } else { BluetoothDevice::FromIdAsync(&h)?.join()?.ConnectionStatus() }
+            };
+            let connected = paired && status().is_ok_and(|c| c.0 == 1);
+            (!name.trim().is_empty()).then_some(Dev { id, name, connected })
+        })
+        .collect()
 }
 
 /// Windows answers `Ok(DeniedByUser)` and leaves the radio alone when its "let apps control device radios" privacy setting is
@@ -134,4 +155,14 @@ pub fn scan(done: impl FnOnce() + Send + 'static) {
 
 pub fn take_note() -> Option<String> {
     with(|s| std::mem::take(&mut s.note)).filter(|n| !n.is_empty())
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn both_lists_name_a_device_by_its_address() {
+        let of = super::address;
+        assert_eq!(of("Bluetooth#Bluetooth00:11:22:33:44:55-d1:a2:b3:c4:d5:e6"), of("BluetoothLE#BluetoothLE00:11:22:33:44:55-d1:a2:b3:c4:d5:e6"));
+        assert_ne!(of("Bluetooth#Bluetooth00:11:22:33:44:55-d1:a2:b3:c4:d5:e6"), of("Bluetooth#Bluetooth00:11:22:33:44:55-d1:a2:b3:c4:d5:e7"));
+    }
 }
