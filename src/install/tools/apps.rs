@@ -137,7 +137,7 @@ pub(crate) fn pu_install() -> Result<(), String> {
     // an update only replaces the exe: removing apps again would take the ones the person has reinstalled since
     if !update {
         // Windows refuses some apps on some builds (#296). What is gone is gone: a rollback would only take purge.exe away
-        soft("purge", out(&pu_dir().join("purge.exe").display().to_string(), &["--apply"]).map(|_| ()));
+        soft("purge", purge_apps(&pu_dir().join("purge.exe")));
     }
     Ok(())
 }

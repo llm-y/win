@@ -2,11 +2,13 @@ mod actions;
 mod art;
 mod boxes;
 mod desk;
+mod details;
 mod draw;
 mod input;
 mod lang;
 mod layout;
 mod paint;
+pub(crate) mod progress;
 mod state;
 
 pub(crate) use actions::*;

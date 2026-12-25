@@ -39,8 +39,8 @@ pub(crate) unsafe fn paint(hwnd: HWND) {
     desk::paint(&ui, hover);
 
     // confirmation dialog over the dimmed window
-    let dialog = DIALOG.with_borrow(|d| d.as_ref().map(|d| (d.title.clone(), d.text.clone(), d.ok.clone(), d.danger)));
-    if let Some((title, text, ok_label, danger)) = dialog {
+    let dialog = DIALOG.with_borrow(|d| d.as_ref().map(|d| (d.title.clone(), d.text.clone(), d.ok.clone(), d.danger, d.rest)));
+    if let Some((title, text, ok_label, danger, rest)) = dialog {
         ui.shape([0.0, 0.0, w, WIN_H + 1.0], 0.0, argb(0, 160));
         let (d, cancel, okb) = dialog_boxes(w);
         ui.round(d, 4.0, PANEL, BORDER);
@@ -53,6 +53,9 @@ pub(crate) unsafe fn paint(hwnd: HWND) {
         ui.text(&title, [tl, d[1] + 22.0, d[2] - 24.0, d[1] + 50.0], 16.0, 600, TEXT, DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS);
         ui.text(&text, [d[0] + 24.0, d[1] + 60.0, d[2] - 24.0, cancel[1] - 14.0], 12.5, 400, DIM, DT_LEFT | DT_WORDBREAK | DT_EDITCONTROL | DT_END_ELLIPSIS);
         button(&ui, cancel, t!("Отмена", "Cancel", ja: "キャンセル", pt: "Cancelar", zh: "取消", es: "Cancelar", de: "Abbrechen", fr: "Annuler", tr: "İptal", tw: "取消", uk: "Скасувати"), 1, hot(ID_CANCEL));
+        if rest {
+            button(&ui, rest_box(w), t!("Установить без удаления приложений", "Install without removing apps", ja: "アプリを削除せずにインストール", pt: "Instalar sem remover apps", zh: "安装但不移除应用", es: "Instalar sin quitar aplicaciones", de: "Installieren ohne Apps zu entfernen", fr: "Installer sans supprimer d’apps", tr: "Uygulama kaldırmadan yükle", tw: "安裝但不移除應用程式", uk: "Встановити без видалення програм"), 0, hot(ID_REST));
+        }
         button(&ui, okb, &ok_label, if danger { 2 } else { 0 }, hot(ID_OK));
     }
 
@@ -123,7 +126,7 @@ pub(crate) unsafe fn footer(ui: &Ui, s: &State, hover: Option<usize>) {
         };
         ui.shape([0.0, DESK_H, WIN_W, DESK_H + 5.0], 0.0, argb(rgb(52, 66, 82), 255));
         ui.shape([WIN_W * a, DESK_H, WIN_W * b, DESK_H + 5.0], 0.0, argb(ACCENT, 255));
-        return;
+        return details::buttons(ui, hover);
     }
     let lb = lang_box();
     let open = LANG_OPEN.get().is_some();

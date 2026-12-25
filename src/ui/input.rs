@@ -15,7 +15,11 @@ pub(crate) unsafe fn hit(hwnd: HWND, lp: isize) -> Option<usize> {
     }
     if DIALOG.with_borrow(|d| d.is_some()) {
         let (_, cancel, ok) = dialog_boxes(w);
-        return if inside(ok) { Some(ID_OK) } else if inside(cancel) { Some(ID_CANCEL) } else { None };
+        let rest = DIALOG.with_borrow(|d| d.as_ref().is_some_and(|d| d.rest)) && inside(rest_box(w));
+        return if inside(ok) { Some(ID_OK) } else if inside(cancel) { Some(ID_CANCEL) } else { rest.then_some(ID_REST) };
+    }
+    if let Some(h) = details::hit(inside) {
+        return h;
     }
     if BUSY.load(Relaxed) {
         return None;
@@ -87,7 +91,10 @@ pub(crate) unsafe fn click(hwnd: HWND, id: usize) {
     if id == ID_OK || id == ID_CANCEL {
         return close_dialog(hwnd, id == ID_OK);
     }
-    if BUSY.load(Relaxed) {
+    if id == ID_REST {
+        return keep_apps(hwnd);
+    }
+    if details::click(hwnd, id) || BUSY.load(Relaxed) {
         return;
     }
     let repaint = || InvalidateRect(hwnd, null(), 0);
@@ -124,6 +131,7 @@ pub(crate) unsafe fn click(hwnd: HWND, id: usize) {
             text: t!("Все компоненты будут удалены. Вернутся поиск Windows, стандартный диспетчер задач, панель задач и обычный Проводник.", "All components will be removed. Windows Search, the stock Task Manager, the taskbar and regular Explorer come back.", ja: "すべてのコンポーネントが削除されます。Windows 検索、標準のタスク マネージャー、タスクバー、通常のエクスプローラーが元に戻ります。", pt: "Todos os componentes serão removidos. A Pesquisa do Windows, o Gerenciador de Tarefas padrão, a barra de tarefas e o Explorer comum voltam.", zh: "所有组件都将被移除。Windows 搜索、系统自带的任务管理器、任务栏和常规资源管理器都会恢复。", es: "Se quitarán todos los componentes. Vuelven la Búsqueda de Windows, el Administrador de tareas original, la barra de tareas y el Explorador normal.", de: "Alle Komponenten werden entfernt. Die Windows-Suche, der Standard-Task-Manager, die Taskleiste und der normale Explorer kommen zurück.", fr: "Tous les composants seront supprimés. La recherche Windows, le Gestionnaire des tâches, la barre des tâches et l’Explorateur seront restaurés.", tr: "Tüm bileşenler kaldırılacak. Windows Arama, yerleşik Görev Yöneticisi, görev çubuğu ve normal Explorer geri gelecek.", tw: "所有元件都將被移除。Windows Search、系統內建的工作管理員、工作列與標準檔案總管將會還原。", uk: "Усі компоненти буде видалено. Повернуться пошук Windows, стандартний диспетчер завдань, панель завдань і звичайний Провідник.").into(),
             ok: t!("Удалить всё", "Remove all", ja: "すべて削除", pt: "Remover tudo", zh: "全部移除", es: "Quitar todo", de: "Alles entfernen", fr: "Tout supprimer", tr: "Hepsini kaldır", tw: "全部移除", uk: "Видалити все").into(),
             danger: true,
+            rest: false,
             act: Act::Rollback,
         }),
         (0, ID_BACK) => {
@@ -149,6 +157,7 @@ pub(crate) unsafe fn click(hwnd: HWND, id: usize) {
                 text: tf!("Будут обновлены из этой версии установщика: {}. Остальные компоненты не трогаются, настройки сохраняются.", "Updated from this installer: {}. The other components are left alone, settings are kept.", ja: "このインストーラーから更新: {}。他のコンポーネントは変更されず、設定は保持されます。", pt: "Atualizados a partir deste instalador: {}. Os outros componentes ficam como estão, as configurações são mantidas.", zh: "将用此安装程序更新：{}。其他组件保持不变，设置会保留。", es: "Actualizado desde este instalador: {}. Los demás componentes se dejan como están, la configuración se conserva.", tw: "將由此安裝程式更新：{}。其他元件保持不變，設定將會保留。", uk: "Буде оновлено з цієї версії інсталятора: {}. Інші компоненти залишаться без змін, налаштування збережуться.", names(&picked())),
                 ok: t!("Обновить", "Update", ja: "更新", pt: "Atualizar", zh: "更新", es: "Actualizar", tw: "更新", uk: "Оновити").into(),
                 danger: false,
+                rest: false,
                 act: Act::UpdatePicked,
             })
         }
@@ -204,7 +213,7 @@ pub(crate) unsafe fn click(hwnd: HWND, id: usize) {
             } else {
                 (t!("Применить изменения?", "Apply the changes?", ja: "変更を適用しますか?", pt: "Aplicar as alterações?", zh: "应用更改？", es: "¿Aplicar los cambios?", de: "Änderungen anwenden?", fr: "Appliquer les modifications ?", tr: "Değişiklikler uygulansın mı?", tw: "要套用變更嗎？", uk: "Застосувати зміни?"), t!("Применить", "Apply", ja: "適用", pt: "Aplicar", zh: "应用", es: "Aplicar", de: "Anwenden", fr: "Appliquer", tr: "Uygula", tw: "套用", uk: "Застосувати"), false)
             };
-            ask(hwnd, Dialog { title: title.into(), text, ok: ok.into(), danger, act: Act::InstallAll });
+            ask(hwnd, Dialog { title: title.into(), text, ok: ok.into(), danger, rest: purge && add.len() + rm.len() > 1, act: Act::InstallAll });
         }
         (3, ID_DEFAULT_APPS) => {
             // the installer runs elevated: explorer.exe opens Settings as the desktop user; one click there sets the default
@@ -247,6 +256,7 @@ pub(crate) unsafe extern "system" fn proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: 
             HOVER.set(None);
             InvalidateRect(hwnd, null(), 0);
         }
+        WM_MOUSEWHEEL => details::wheel(hwnd, (wp >> 16) as i16),
         WM_LBUTTONUP => {
             if let Some(i) = hit(hwnd, lp) {
                 click(hwnd, i);

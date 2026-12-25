@@ -13,6 +13,7 @@ pub(crate) struct Dialog {
     pub(crate) text: String,
     pub(crate) ok: String,
     pub(crate) danger: bool,
+    pub(crate) rest: bool, // offers to go on without purge
     pub(crate) act: Act,
 }
 thread_local! { pub(crate) static DIALOG: std::cell::RefCell<Option<Dialog>> = const { std::cell::RefCell::new(None) }; }
@@ -26,6 +27,8 @@ pub(crate) fn start(hwnd: HWND, which: usize, job: impl FnOnce() -> Result<Strin
     MSG.lock().unwrap().0.clear();
     HOVER.set(None);
     PAGE.set(2);
+    details::reset();
+    live_begin();
     unsafe {
         SetTimer(hwnd, 1, 40, None); // the progress page animates while it waits
         InvalidateRect(hwnd, null(), 0);
@@ -78,6 +81,7 @@ pub(crate) fn apply_steps(h: isize, steps: Vec<(usize, bool)>, update: bool) -> 
     let (mut added, mut removed, mut failed, mut warned) = (Vec::new(), Vec::new(), Vec::new(), false);
     for (i, install) in steps {
         JOB.store(i, Relaxed);
+        live_step(PLUGINS[i].title.get());
         unsafe { InvalidateRect(h as HWND, null(), 0) };
         let r = if install { install_plugin(i) } else { uninstall_plugin(i) };
         match r {
@@ -105,7 +109,7 @@ pub(crate) fn apply_steps(h: isize, steps: Vec<(usize, bool)>, update: bool) -> 
     if !failed.is_empty() {
         return Err(format!("{}.{}", failed.join("; "), if done.is_empty() { String::new() } else { format!(" {done}.") }));
     }
-    let note = if warned { t!(" Есть предупреждения (см. %ProgramData%\\plugin-launcher\\install.log).", " There are warnings (see %ProgramData%\\plugin-launcher\\install.log).", ja: " 警告があります (%ProgramData%\\plugin-launcher\\install.log を参照)。", pt: " Há avisos (veja %ProgramData%\\plugin-launcher\\install.log).", zh: " 有警告（见 %ProgramData%\\plugin-launcher\\install.log）。", es: " Hay advertencias (consulta %ProgramData%\\plugin-launcher\\install.log).", de: " Es gibt Warnungen (siehe %ProgramData%\\plugin-launcher\\install.log).", fr: " Il y a des avertissements (voir %ProgramData%\\plugin-launcher\\install.log).", tr: " Uyarılar var (bkz. %ProgramData%\\plugin-launcher\\install.log).", tw: " 發生警告（請參閱 %ProgramData%\\plugin-launcher\\install.log）。", uk: " Є попередження (див. %ProgramData%\\plugin-launcher\\install.log).") } else { "" };
+    let note = if warned { t!(" Есть предупреждения: нажмите «Подробности».", " There are warnings: press Details.", ja: " 警告があります: [詳細] を押してください。", pt: " Há avisos: clique em Detalhes.", zh: " 有警告：请点击“详细信息”。", es: " Hay advertencias: pulsa Detalles.", de: " Es gibt Warnungen: Klicken Sie auf Details.", fr: " Il y a des avertissements : cliquez sur Détails.", tr: " Uyarılar var: Ayrıntılar'a basın.", tw: " 有警告：請按「詳細資料」。", uk: " Є попередження: натисніть «Подробиці».") } else { "" };
     Ok(format!("{done}.{note}"))
 }
 
@@ -118,6 +122,16 @@ pub(crate) unsafe fn ask(hwnd: HWND, d: Dialog) {
     DIALOG.set(Some(d));
     HOVER.set(None);
     InvalidateRect(hwnd, null(), 0);
+}
+
+/// "Install without removing apps": purge is unpicked, the rest goes on.
+pub(crate) unsafe fn keep_apps(hwnd: HWND) {
+    if DIALOG.with_borrow(|d| d.as_ref().is_some_and(|d| d.rest)) {
+        for i in rows().filter(|&i| PLUGINS[i].name == "purge") {
+            SELECTED[i].store(false, Relaxed);
+        }
+        close_dialog(hwnd, true);
+    }
 }
 
 pub(crate) unsafe fn close_dialog(hwnd: HWND, run: bool) {

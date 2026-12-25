@@ -1,13 +1,21 @@
 // purge              show what would be removed (nothing is modified)
 // purge --apply      REMOVE it, for good (admin). There is no undo: only a log of what went is kept
 // purge --ask        list, then ask to type YES before removing (what the topbar menu starts, in its own window)
+// purge --apply --progress   the same for the installer: "@step 4/37 name" lines, and it reads "skip" / "stop" on stdin
 // purge --onedrive   (with --apply) also uninstall OneDrive      purge --edge   (with --apply) also try to uninstall Edge
 //
 // What Tiny11 cuts out of the image, done on a running system: bundled Store apps (installed and provisioned, so new
 // users do not get them back) and the telemetry scheduled tasks. Never touched: the Store, Settings, the shell hosts,
 // runtimes and everything in PROTECTED. Reinstalling an app means Store or winget; deleted tasks do not come back.
-use std::{env, fs, io::Write, path::PathBuf, process::Command};
+mod limited;
+use limited::End;
+use std::{env, fs, io::Write, path::PathBuf, time::Duration};
 use winy_common::{t, tf, tweaks::TELEMETRY_TASKS};
+
+/// One app gets this long. The installer's window names the limit (`APP_MINUTES` in src/ui/progress.rs).
+const APP_TIME: Duration = Duration::from_secs(3 * 60);
+/// After this many apps in a row without an answer Windows' app service itself is stuck: the rest would wait as well.
+const GIVE_UP: usize = 2;
 
 /// Apps to remove: a package name starts with one of these (a name of 5+ letters without a dot also matches anywhere).
 const JUNK: &[&str] = &[
@@ -50,14 +58,23 @@ enum Item {
 }
 
 fn run(prog: &str, args: &[&str]) -> (bool, String) {
-    match Command::new(prog).args(args).output() {
-        Ok(o) => (o.status.success(), String::from_utf8_lossy(&o.stdout).into_owned()),
-        Err(e) => (false, e.to_string()),
+    match limited::run(prog, args, Duration::from_secs(5 * 60)) {
+        End::Done(ok, out) => (ok, out),
+        End::Late | End::Skipped => (false, String::new()),
     }
 }
 
-fn ps(script: &str) -> (bool, String) {
-    run("powershell", &["-NoProfile", "-NonInteractive", "-Command", script])
+fn ps(script: &str, limit: Duration) -> End {
+    limited::run("powershell", &["-NoProfile", "-NonInteractive", "-Command", script], limit)
+}
+
+/// Removes one app; the reason of a failure is its output.
+fn remove(i: &Item) -> End {
+    let command = match i {
+        Item::Appx { full, .. } => format!("Remove-AppxPackage -Package '{full}' -AllUsers -ErrorAction Stop"),
+        Item::Prov { pkg, .. } => format!("Remove-AppxProvisionedPackage -Online -PackageName '{pkg}' -ErrorAction Stop | Out-Null"),
+    };
+    ps(&format!("try {{ {command} }} catch {{ $_.Exception.Message; exit 1 }}"), APP_TIME)
 }
 
 /// `appx|FullName|Name|NonRemovable` and `prov|PackageName|DisplayName` lines of the listing script.
@@ -79,7 +96,11 @@ fn parse(out: &str) -> Vec<Item> {
 }
 
 fn found() -> Result<Vec<Item>, String> {
-    let (ok, out) = ps(r#"Get-AppxPackage -AllUsers | ForEach-Object { "appx|$($_.PackageFullName)|$($_.Name)|$($_.NonRemovable)" }; Get-AppxProvisionedPackage -Online | ForEach-Object { "prov|$($_.PackageName)|$($_.DisplayName)" }"#);
+    let listing = ps(r#"Get-AppxPackage -AllUsers | ForEach-Object { "appx|$($_.PackageFullName)|$($_.Name)|$($_.NonRemovable)" }; Get-AppxProvisionedPackage -Online | ForEach-Object { "prov|$($_.PackageName)|$($_.DisplayName)" }"#, APP_TIME);
+    let (ok, out) = match listing {
+        End::Done(ok, out) => (ok, out),
+        End::Late | End::Skipped => (false, String::new()),
+    };
     if !ok && out.trim().is_empty() {
         return Err(t!("не удалось получить список приложений (нужны права администратора)", "cannot list apps (run as administrator)", ja: "アプリの一覧を取得できません (管理者として実行してください)", pt: "não foi possível listar os aplicativos (execute como administrador)", zh: "无法列出应用（请以管理员身份运行）", es: "no se pueden listar las aplicaciones (ejecuta como administrador)", de: "Apps können nicht aufgelistet werden (als Administrator ausführen)", fr: "impossible de lister les applications (exécutez en tant qu’administrateur)", tr: "uygulamalar listelenemedi (yönetici olarak aç)", tw: "無法列出應用程式（請以系統管理員身分執行）", uk: "не вдалося отримати список програм (потрібні права адміністратора)").into());
     }
@@ -127,26 +148,55 @@ fn plan(od: bool, edge: bool) {
     }
 }
 
-fn apply(od: bool, edge: bool) -> Result<(), String> {
+fn apply(od: bool, edge: bool, progress: bool) -> Result<(), String> {
     let dir = PathBuf::from(env::var("ProgramData").unwrap_or_else(|_| r"C:\ProgramData".into())).join("winy-purge");
     fs::create_dir_all(&dir).map_err(|e| tf!("{0}: {1} (нужны права администратора)", "{0}: {1} (run as admin)", ja: "{0}: {1} (管理者として実行してください)", pt: "{0}: {1} (execute como admin)", zh: "{0}: {1}（请以管理员身份运行）", es: "{0}: {1} (ejecuta como administrador)", de: "{0}: {1} (als Administrator ausführen)", fr: "{0} : {1} (exécutez en tant qu’administrateur)", tr: "{0}: {1} (yönetici olarak aç)", tw: "{0}: {1}（請以系統管理員身分執行）", uk: "{0}: {1} (потрібні права адміністратора)", dir.display(), e))?;
     let mut log = fs::OpenOptions::new().create(true).append(true).open(dir.join("removed.txt")).map_err(|e| e.to_string())?;
-    let mut failed = 0;
+    let mut left: Vec<String> = vec![]; // wanted gone, still there
     let mut did = |what: String, ok: bool| {
         println!("{}  {what}", if ok { t!("удалено", "removed", ja: "削除しました", pt: "removido", zh: "已移除", es: "quitado", de: "entfernt", fr: "supprimé", tr: "kaldırıldı", tw: "已移除", uk: "видалено") } else { t!("ОШИБКА ", "FAILED ", ja: "失敗   ", pt: "FALHOU ", zh: "失败   ", es: "FALLÓ", de: "FEHLER ", fr: "ÉCHEC ", tr: "BAŞARISIZ ", tw: "失敗   ", uk: "ПОМИЛКА ") });
         if ok {
             let _ = writeln!(log, "{what}");
         } else {
-            failed += 1;
+            left.push(what);
         }
     };
-    for i in found()? {
-        match i {
-            Item::Appx { full, name } => did(tf!("приложение {name}", "app {name}", ja: "アプリ {name}", pt: "app {name}", zh: "应用 {name}", es: "aplicación {name}", de: "App {name}", fr: "application {name}", tr: "uygulama {name}", tw: "應用程式 {name}", uk: "програма {name}"), ps(&format!("Remove-AppxPackage -Package '{full}' -AllUsers -ErrorAction Stop")).0),
-            Item::Prov { pkg, name } => did(tf!("подготовлено {name}", "provisioned {name}", ja: "プロビジョニング {name}", pt: "provisionado {name}", zh: "预置应用 {name}", es: "en imagen {name}", de: "bereitgestellt {name}", fr: "application préinstallée {name}", tr: "ön yüklü {name}", tw: "預載應用程式 {name}", uk: "підготовлено {name}"), ps(&format!("Remove-AppxProvisionedPackage -Online -PackageName '{pkg}' -ErrorAction Stop")).0),
+    if progress {
+        limited::listen();
+    }
+    let items = found()?;
+    let mut late = 0;
+    for (k, i) in items.iter().enumerate() {
+        if limited::stopped() {
+            println!("{}", t!("Остановлено: остальные приложения остаются.", "Stopped: the other apps stay.", ja: "停止しました: 残りのアプリはそのまま残ります。", pt: "Parado: os outros apps ficam.", zh: "已停止：其余应用将保留。", es: "Detenido: las demás aplicaciones se quedan.", de: "Angehalten: Die übrigen Apps bleiben.", fr: "Arrêté : les autres applications restent.", tr: "Durduruldu: diğer uygulamalar kalıyor.", tw: "已停止：其餘應用程式會保留。", uk: "Зупинено: решта програм залишається."));
+            break;
+        }
+        if late == GIVE_UP {
+            println!("{}", t!("Служба приложений Windows не отвечает: остальные приложения остаются.", "The app service of Windows does not answer: the other apps stay.", ja: "Windows のアプリ サービスが応答しません: 残りのアプリはそのまま残ります。", pt: "O serviço de apps do Windows não responde: os outros apps ficam.", zh: "Windows 应用服务没有响应：其余应用将保留。", es: "El servicio de aplicaciones de Windows no responde: las demás aplicaciones se quedan.", de: "Der App-Dienst von Windows antwortet nicht: Die übrigen Apps bleiben.", fr: "Le service d’applications de Windows ne répond pas : les autres applications restent.", tr: "Windows uygulama hizmeti yanıt vermiyor: diğer uygulamalar kalıyor.", tw: "Windows 應用程式服務沒有回應：其餘應用程式會保留。", uk: "Служба програм Windows не відповідає: решта програм залишається."));
+            break;
+        }
+        let (name, what) = match i {
+            Item::Appx { name, .. } => (name, tf!("приложение {name}", "app {name}", ja: "アプリ {name}", pt: "app {name}", zh: "应用 {name}", es: "aplicación {name}", de: "App {name}", fr: "application {name}", tr: "uygulama {name}", tw: "應用程式 {name}", uk: "програма {name}")),
+            Item::Prov { name, .. } => (name, tf!("подготовлено {name}", "provisioned {name}", ja: "プロビジョニング {name}", pt: "provisionado {name}", zh: "预置应用 {name}", es: "en imagen {name}", de: "bereitgestellt {name}", fr: "application préinstallée {name}", tr: "ön yüklü {name}", tw: "預載應用程式 {name}", uk: "підготовлено {name}")),
+        };
+        println!("{} {}/{} {name}", if progress { "@step" } else { ">" }, k + 1, items.len());
+        match remove(i) {
+            End::Done(ok, why) => {
+                late = 0;
+                if !ok {
+                    println!("  {}", why.lines().next().unwrap_or_default().trim());
+                }
+                did(what, ok);
+            }
+            End::Late => {
+                late += 1;
+                println!("{}", tf!("  Windows не ответила за {} мин: пропускаем", "  no answer from Windows in {} min: skipped", ja: "  Windows から {} 分間応答がないためスキップします", pt: "  o Windows não respondeu em {} min: pulado", zh: "  Windows 在 {} 分钟内没有响应：已跳过", es: "  Windows no respondió en {} min: se omite", de: "  keine Antwort von Windows in {} Min.: übersprungen", fr: "  pas de réponse de Windows en {} min : ignorée", tr: "  Windows {} dakika içinde yanıt vermedi: atlandı", tw: "  Windows 在 {} 分鐘內沒有回應：已略過", uk: "  Windows не відповіла за {} хв: пропускаємо", APP_TIME.as_secs() / 60));
+                did(what, false);
+            }
+            End::Skipped => println!("{}  {what}", t!("пропущено", "skipped", ja: "スキップしました", pt: "pulado", zh: "已跳过", es: "omitido", de: "übersprungen", fr: "ignoré", tr: "atlandı", tw: "已略過", uk: "пропущено")),
         }
     }
-    for t in TELEMETRY_TASKS.iter().filter(|t| task_exists(t)) {
+    for t in TELEMETRY_TASKS.iter().filter(|t| !limited::stopped() && task_exists(t)) {
         did(tf!("задача {t}", "task {t}", ja: "タスク {t}", pt: "tarefa {t}", zh: "任务 {t}", es: "tarea {t}", de: "Aufgabe {t}", fr: "tâche {t}", tr: "görev {t}", tw: "排程工作 {t}", uk: "завдання {t}"), run("schtasks.exe", &["/Delete", "/TN", t, "/F"]).0);
     }
     if od {
@@ -167,7 +217,7 @@ fn apply(od: bool, edge: bool) -> Result<(), String> {
         }
     }
     println!("{}", tf!("\nОтменить это нельзя. Журнал удалённого: {}", "\nThis cannot be undone. A log of what was removed: {}", ja: "\nこの操作は元に戻せません。削除したもののログ: {}", pt: "\nIsto não pode ser desfeito. Registro do que foi removido: {}", zh: "\n此操作无法撤销。已移除内容的日志：{}", es: "\nEsto no se puede deshacer. Registro de lo que se quitó: {}", de: "\nDas lässt sich nicht rückgängig machen. Protokoll der entfernten Elemente: {}", fr: "\nCette opération est irréversible. Journal des éléments supprimés : {}", tr: "\nBu işlem geri alınamaz. Kaldırılanların günlüğü: {}", tw: "\n此操作無法復原。已移除項目的記錄檔：{}", uk: "\nСкасувати це не можна. Журнал видаленого: {}", dir.join("removed.txt").display()));
-    if failed > 0 { Err(tf!("не удалось выполнить: {} (нужны права администратора)", "{} item(s) failed (run as administrator)", ja: "{} 件失敗しました (管理者として実行してください)", pt: "{} item(ns) falharam (execute como administrador)", zh: "{} 项失败（请以管理员身份运行）", es: "fallaron {} elemento(s) (ejecuta como administrador)", de: "{} Element(e) fehlgeschlagen (als Administrator ausführen)", fr: "{} élément(s) en échec (exécutez en tant qu’administrateur)", tr: "{} öğe başarısız (yönetici olarak aç)", tw: "{} 個項目失敗（請以系統管理員身分執行）", uk: "не вдалося виконати: {} (потрібні права адміністратора)", failed)) } else { Ok(()) }
+    if left.is_empty() { Ok(()) } else { Err(tf!("не удалено: {}. Перезагрузите компьютер, прежде чем пробовать снова.", "not removed: {}. Restart the PC before trying again.", ja: "削除できませんでした: {}。もう一度試す前に PC を再起動してください。", pt: "não removido: {}. Reinicie o PC antes de tentar de novo.", zh: "未移除：{}。请先重启电脑再重试。", es: "no se quitó: {}. Reinicia el PC antes de volver a intentarlo.", de: "nicht entfernt: {}. Starten Sie den PC neu, bevor Sie es erneut versuchen.", fr: "non supprimé : {}. Redémarrez le PC avant de réessayer.", tr: "kaldırılamadı: {}. Yeniden denemeden önce bilgisayarı yeniden başlatın.", tw: "未移除：{}。請先重新啟動電腦再重試。", uk: "не видалено: {}. Перезавантажте комп’ютер, перш ніж пробувати знову.", left.join(", "))) }
 }
 
 fn main() {
@@ -188,7 +238,7 @@ Esto QUITARÁ las aplicaciones anteriores PARA SIEMPRE; no se puede deshacer. Es
         let _ = std::io::stdout().flush();
         let mut line = String::new();
         let _ = std::io::stdin().read_line(&mut line);
-        let r = if line.trim() == "YES" { apply(has("--onedrive"), has("--edge")) } else { println!("{}", t!("Ничего не удалено.", "Nothing removed.", ja: "何も削除されませんでした。", pt: "Nada foi removido.", zh: "未移除任何内容。", es: "No se quitó nada.", de: "Nichts entfernt.", fr: "Aucun élément supprimé.", tr: "Hiçbir şey kaldırılmadı.", tw: "未移除任何項目。", uk: "Нічого не видалено.")); Ok(()) };
+        let r = if line.trim() == "YES" { apply(has("--onedrive"), has("--edge"), has("--progress")) } else { println!("{}", t!("Ничего не удалено.", "Nothing removed.", ja: "何も削除されませんでした。", pt: "Nada foi removido.", zh: "未移除任何内容。", es: "No se quitó nada.", de: "Nichts entfernt.", fr: "Aucun élément supprimé.", tr: "Hiçbir şey kaldırılmadı.", tw: "未移除任何項目。", uk: "Нічого не видалено.")); Ok(()) };
         println!("{}", t!("
 Нажмите Enter, чтобы закрыть.", "
 Press Enter to close.", ja: "
@@ -201,7 +251,7 @@ Pulsa Enter para cerrar.", tw: "
         let _ = std::io::stdin().read_line(&mut line);
         r
     } else if has("--apply") {
-        apply(has("--onedrive"), has("--edge"))
+        apply(has("--onedrive"), has("--edge"), has("--progress"))
     } else {
         plan(has("--onedrive"), has("--edge"));
         Ok(())

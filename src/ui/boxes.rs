@@ -93,6 +93,12 @@ pub(crate) fn dialog_boxes(w: f32) -> (Box4, Box4, Box4) {
     panel_boxes(w, (lines as f32 * 17.5 + 150.0).clamp(240.0, WIN_H - 16.0))
 }
 
+/// "Install without removing apps", left of the dialog's Cancel.
+pub(crate) fn rest_box(w: f32) -> Box4 {
+    let (d, cancel, _) = dialog_boxes(w);
+    [d[0] + 20.0, cancel[1], cancel[0] - 8.0, cancel[3]]
+}
+
 /// The settings panel (one switch) and its (unused, done) buttons: a dialog's, shorter.
 pub(crate) fn settings_boxes(w: f32) -> (Box4, Box4, Box4) {
     panel_boxes(w, 210.0)

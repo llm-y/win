@@ -3,6 +3,7 @@
 use crate::*;
 mod explorer;
 mod journal;
+mod live;
 mod put;
 mod search;
 mod session;
@@ -12,11 +13,12 @@ mod tools;
 mod topbar;
 mod trial;
 mod wintools_links;
-pub(crate) use {explorer::*, journal::*, put::*, search::*, session::*, sid::*, taskmgr::*, tools::*, topbar::*, trial::*};
+pub(crate) use {explorer::*, journal::*, live::*, put::*, search::*, session::*, sid::*, taskmgr::*, tools::*, topbar::*, trial::*};
 
 pub(crate) fn out(prog: &str, args: &[&str]) -> Result<String, String> {
     // reg.exe: HKCU means the signed-in user's, not the elevated account's (see session.rs)
     let owned: Vec<String> = if prog == "reg" { i18n::reg::user_args(args) } else { args.iter().map(|a| a.to_string()).collect() };
+    live_command(prog, &owned);
     let o = Command::new(winy_common::launch::system_program(prog)).args(&owned).creation_flags(0x0800_0000).output().map_err(|e| format!("{prog}: {e}"))?;
     if o.status.success() {
         Ok(String::from_utf8_lossy(&o.stdout).into_owned())
@@ -52,6 +54,7 @@ pub(crate) fn shortcut(lnk: &Path, target: &Path, args: &str) -> Result<(), Stri
 }
 
 pub(crate) fn log(s: &str) {
+    live_line(s);
     let d = program_data().join("plugin-launcher");
     // SYSTEM and admins append here: a folder another user made first must not stay theirs (a link in place of the log
     // would send the lines anywhere). A junction is removed, not followed: its target is somebody else's folder.
