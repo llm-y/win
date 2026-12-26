@@ -2,7 +2,7 @@
 # Only for programs with an ordinary window (rust-settings, rust-explorer, wintools, photoview, wiztree).
 # Never topbar or the installer: they change the desktop or need admin rights.
 #   shot-window.ps1 rust-settings out.png [arguments...]
-param([Parameter(Mandatory)][ValidateSet('rust-settings', 'rust-explorer', 'wintools', 'photoview', 'wiztree')][string]$Name,
+param([Parameter(Mandatory)][ValidateSet('rust-settings', 'rust-explorer', 'wintools', 'photoview', 'wiztree', 'winy-drop')][string]$Name,
     [Parameter(Mandatory)][string]$Png, [Parameter(ValueFromRemainingArguments)][string[]]$Rest)
 $ErrorActionPreference = 'Stop'
 Set-Location (Split-Path $PSScriptRoot)

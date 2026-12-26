@@ -18,6 +18,8 @@ pub fn start_name(stem: &str) -> &str {
 pub fn text(l: Lang, en: &str) -> Option<&'static str> {
     Some(match l {
         Lang::Es => match en {
+            "Sends files to a phone or another PC on the same network and receives them: no cloud, no account, encrypted. The phone needs the free app LocalSend." => "Envía archivos a un teléfono u otro PC de la misma red y los recibe: sin nube, sin cuenta y cifrado. El teléfono necesita la app gratuita LocalSend.",
+            "Windows Firewall opens port 53317 for Winy Drop only, and only for the local network. Others see this PC while the window is open. Removing it removes the rule." => "El Firewall de Windows abre el puerto 53317 solo para Winy Drop y solo en la red local. Otros ven este PC mientras la ventana está abierta. Al desinstalarlo se elimina la regla.",
             "Fast NTFS file search (Alt+Space). Replaces Windows Search: the WSearch service is disabled and SearchHost is blocked." => "Búsqueda rápida de archivos en NTFS (Alt+Espacio). Reemplaza la Búsqueda de Windows: el servicio WSearch se desactiva y SearchHost se bloquea.",
             "The Windows Search service (WSearch) will be DISABLED, SearchHost.exe blocked and the taskbar search box hidden: search in Start, Explorer and Outlook will stop working." => "El servicio Búsqueda de Windows (WSearch) se DESACTIVARÁ, SearchHost.exe se bloqueará y el cuadro de búsqueda de la barra de tareas se ocultará: dejará de funcionar la búsqueda en Inicio, el Explorador y Outlook.",
             "A task manager in Rust. Replaces the stock one: Ctrl+Shift+Esc and launching taskmgr.exe open it." => "Un administrador de tareas en Rust. Reemplaza al original: Ctrl+Shift+Esc y abrir taskmgr.exe lo abren a él.",
@@ -185,6 +187,8 @@ pub fn text(l: Lang, en: &str) -> Option<&'static str> {
             _ => return None,
         },
         Lang::De => match en {
+            "Sends files to a phone or another PC on the same network and receives them: no cloud, no account, encrypted. The phone needs the free app LocalSend." => "Sendet Dateien an ein Handy oder einen anderen PC im selben Netzwerk und empfängt sie: ohne Cloud, ohne Konto, verschlüsselt. Das Handy braucht die kostenlose App LocalSend.",
+            "Windows Firewall opens port 53317 for Winy Drop only, and only for the local network. Others see this PC while the window is open. Removing it removes the rule." => "Die Windows-Firewall öffnet Port 53317 nur für Winy Drop und nur im lokalen Netzwerk. Andere sehen diesen PC, solange das Fenster offen ist. Beim Entfernen verschwindet die Regel.",
             "Fast NTFS file search (Alt+Space). Replaces Windows Search: the WSearch service is disabled and SearchHost is blocked." => "Schnelle NTFS-Dateisuche (Alt+Space). Ersetzt die Windows-Suche: Der Dienst WSearch wird deaktiviert und SearchHost blockiert.",
             "The Windows Search service (WSearch) will be DISABLED, SearchHost.exe blocked and the taskbar search box hidden: search in Start, Explorer and Outlook will stop working." => "Der Windows-Suchdienst (WSearch) wird DEAKTIVIERT, SearchHost.exe blockiert und das Suchfeld der Taskleiste ausgeblendet: Die Suche im Startmenü, im Explorer und in Outlook funktioniert dann nicht mehr.",
             "A task manager in Rust. Replaces the stock one: Ctrl+Shift+Esc and launching taskmgr.exe open it." => "Ein Task-Manager in Rust. Ersetzt den Standard-Task-Manager: Strg+Umschalt+Esc und der Start von taskmgr.exe öffnen ihn.",
@@ -284,6 +288,8 @@ pub fn text(l: Lang, en: &str) -> Option<&'static str> {
             _ => return None,
         },
         Lang::Fr => match en {
+            "Sends files to a phone or another PC on the same network and receives them: no cloud, no account, encrypted. The phone needs the free app LocalSend." => "Envoie des fichiers vers un téléphone ou un autre PC du même réseau et les reçoit : sans cloud, sans compte, chiffré. Le téléphone a besoin de l’application gratuite LocalSend.",
+            "Windows Firewall opens port 53317 for Winy Drop only, and only for the local network. Others see this PC while the window is open. Removing it removes the rule." => "Le Pare-feu Windows ouvre le port 53317 pour Winy Drop seulement, et seulement sur le réseau local. Les autres voient ce PC tant que la fenêtre est ouverte. La désinstallation supprime la règle.",
             "Fast NTFS file search (Alt+Space). Replaces Windows Search: the WSearch service is disabled and SearchHost is blocked." => "Recherche rapide de fichiers NTFS (Alt+Espace). Remplace la recherche Windows : le service WSearch est désactivé et SearchHost est bloqué.",
             "The Windows Search service (WSearch) will be DISABLED, SearchHost.exe blocked and the taskbar search box hidden: search in Start, Explorer and Outlook will stop working." => "Le service Windows Search (WSearch) sera DÉSACTIVÉ, SearchHost.exe bloqué et la zone de recherche de la barre des tâches masquée : la recherche dans Démarrer, l’Explorateur et Outlook ne fonctionnera plus.",
             "A task manager in Rust. Replaces the stock one: Ctrl+Shift+Esc and launching taskmgr.exe open it." => "Un Gestionnaire des tâches en Rust. Remplace celui de Windows : Ctrl+Maj+Échap et taskmgr.exe l’ouvrent.",
@@ -338,6 +344,8 @@ pub fn text(l: Lang, en: &str) -> Option<&'static str> {
             _ => return None,
         },
         Lang::Tr => match en {
+            "Sends files to a phone or another PC on the same network and receives them: no cloud, no account, encrypted. The phone needs the free app LocalSend." => "Aynı ağdaki telefona veya başka bir bilgisayara dosya gönderir ve alır: bulut yok, hesap yok, şifreli. Telefonda ücretsiz LocalSend uygulaması gerekir.",
+            "Windows Firewall opens port 53317 for Winy Drop only, and only for the local network. Others see this PC while the window is open. Removing it removes the rule." => "Windows Güvenlik Duvarı 53317 numaralı bağlantı noktasını yalnızca Winy Drop için ve yalnızca yerel ağda açar. Pencere açıkken bu bilgisayar başkalarına görünür. Kaldırınca kural da silinir.",
             "rs-overlay task was not created: it starts via Run, with a Windows startup delay" => "rs-overlay görevi oluşturulmadı: Bu görev, “Çalıştır” üzerinden başlatılıyor ve Windows’un açılışında bir gecikme yaşanıyor",
             "Start menu shortcut 'Winy Explorer' was not created" => "Başlat menüsünde 'Winy Explorer' oluşturamadım",
             "overlay is not running now: it starts at the next logon" => "Arayüz şuan çalışmıyor:bir sonraki açışında belki gözükür",
@@ -455,6 +463,9 @@ pub fn text(l: Lang, en: &str) -> Option<&'static str> {
             _ => return None,
         },
         Lang::ZhTw => match en {
+            "Winy Drop" => "Winy Drop",
+            "Sends files to a phone or another PC on the same network and receives them: no cloud, no account, encrypted. The phone needs the free app LocalSend." => "在同一網路中與手機或另一台電腦互傳檔案：不需雲端與帳號，全程加密。手機需安裝免費應用程式 LocalSend。",
+            "Windows Firewall opens port 53317 for Winy Drop only, and only for the local network. Others see this PC while the window is open. Removing it removes the rule." => "Windows 防火牆只為 Winy Drop 開放 53317 連接埠，且僅限區域網路。視窗開啟時其他裝置才看得到這台電腦。移除時會一併刪除規則。",
             "Text file" => "文字檔",
             "Media file" => "媒體檔案",
             "Most recently used" => "最近使用",
@@ -673,6 +684,8 @@ pub fn text(l: Lang, en: &str) -> Option<&'static str> {
             _ => return None,
         },
         Lang::Ko => match en {
+            "Sends files to a phone or another PC on the same network and receives them: no cloud, no account, encrypted. The phone needs the free app LocalSend." => "같은 네트워크의 휴대폰이나 다른 PC와 파일을 주고받습니다. 클라우드와 계정이 필요 없고 암호화됩니다. 휴대폰에는 무료 앱 LocalSend가 필요합니다.",
+            "Windows Firewall opens port 53317 for Winy Drop only, and only for the local network. Others see this PC while the window is open. Removing it removes the rule." => "Windows 방화벽에서 Winy Drop에만, 로컬 네트워크에만 53317 포트를 엽니다. 창이 열려 있는 동안 다른 기기가 이 PC를 볼 수 있습니다. 제거하면 규칙도 삭제됩니다.",
             "Winy Notepad" => "Winy 메모장",
             "Winy Calculator" => "Winy 계산기",
             "Winy Registry Editor" => "Winy 레지스트리 편집기",
@@ -684,6 +697,8 @@ pub fn text(l: Lang, en: &str) -> Option<&'static str> {
             _ => return None,
         },
         Lang::Uk => match en {
+            "Sends files to a phone or another PC on the same network and receives them: no cloud, no account, encrypted. The phone needs the free app LocalSend." => "Надсилає файли на телефон або інший ПК у тій самій мережі та приймає їх: без хмари й облікового запису, із шифруванням. На телефоні потрібен безкоштовний застосунок LocalSend.",
+            "Windows Firewall opens port 53317 for Winy Drop only, and only for the local network. Others see this PC while the window is open. Removing it removes the rule." => "Брандмауер Windows відкриває порт 53317 лише для Winy Drop і лише в локальній мережі. Інші бачать цей ПК, поки відкрите вікно. Після видалення правило зникає.",
             "Text file" => "Текстовий файл",
             "Media file" => "Медіафайл",
             "Most recently used" => "Нещодавно використані",

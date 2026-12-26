@@ -37,7 +37,7 @@ Ne cochez pas tout d’un coup. Vous pourrez en ajouter plus tard en rouvrant Wi
 | Choix | Composants |
 |---|---|
 | **Commencez par** | Analyse du disque, visionneuse de photos et Paramètres. Ils ne remplacent rien dans Windows ; seul Win+I ouvre les Paramètres de Winy. |
-| **Facultatif** | Barre des tâches, Gestionnaire des tâches, recherche et gestionnaire de fichiers. En les retirant, ceux de Windows reviennent. |
+| **Facultatif** | Barre des tâches, Gestionnaire des tâches, recherche et gestionnaire de fichiers. En les retirant, ceux de Windows reviennent. Winy Drop échange des fichiers avec votre téléphone, équipé de l’application gratuite LocalSend. |
 | **Utilisateurs avancés** | Remplacer l’Explorateur comme bureau. |
 | **À éviter** | La suppression d’applications, sauf si vous êtes sûr. |
 

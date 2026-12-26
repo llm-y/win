@@ -17,6 +17,7 @@ One installer, `Winy.exe` (crate `plugin-launcher`), carries every program and i
 | `wiztree`, `photoview` | Disk map, photo viewer | `photoview` joins "Open with" |
 | `wintools` | Notepad, Calculator, Registry Editor, Event Viewer and more | Redirects those programs (IFEO) |
 | `rust-shortcuts` | Editor for the shortcuts of the Winy programs | Nothing |
+| `winy-drop` | Sends files to phones and PCs on the local network and receives them. Speaks the LocalSend protocol | Two firewall rules: port 53317, this program, local network only |
 | `debloat` | Turns off telemetry, error reports, Copilot, Recall, ads | Services, scheduled tasks, policies; undone on uninstall |
 | `purge` | Removes bundled apps | **Cannot be undone** |
 

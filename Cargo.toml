@@ -60,7 +60,7 @@ path = "src/install/explorer/folder_backup.rs"
 winy-common = { path = "common" }
 ed25519-dalek = "3.0.0" # signed update manifests (src/update)
 sha2 = "0.10.8"
-windows = { version = "0.62", features = ["Data_Xml_Dom", "UI_Notifications", "Win32_Foundation", "Win32_Networking_NetworkListManager", "Win32_System_Com", "Win32_System_Ole", "Win32_System_TaskScheduler", "Win32_System_Variant", "Win32_System_WinRT"] } # src/task.rs + src/update + src/notify_ui: scheduled tasks, connectivity check, native Windows toast without PowerShell
+windows = { version = "0.62", features = ["Data_Xml_Dom", "UI_Notifications", "Win32_Foundation", "Win32_NetworkManagement_WindowsFirewall", "Win32_Networking_NetworkListManager", "Win32_System_Com", "Win32_System_Ole", "Win32_System_TaskScheduler", "Win32_System_Variant", "Win32_System_WinRT"] } # src/task.rs + src/update + src/notify_ui: scheduled tasks, connectivity check, native Windows toast without PowerShell
 windows-sys = { version = "0.61.2", features = ["Win32_Foundation", "Win32_Graphics_Dwm", "Win32_Graphics_Gdi", "Win32_Graphics_GdiPlus", "Win32_Security", "Win32_System_Console", "Win32_System_DataExchange", "Win32_System_Diagnostics_ToolHelp", "Win32_System_LibraryLoader", "Win32_System_Memory", "Win32_System_Registry", "Win32_System_RemoteDesktop", "Win32_System_Services", "Win32_System_Threading", "Win32_UI_Input_KeyboardAndMouse", "Win32_UI_WindowsAndMessaging"] }
 
 [build-dependencies]
@@ -84,6 +84,7 @@ members = [
     "plugins/purge",
     "plugins/rust-settings",
     "plugins/rust-shortcuts",
+    "plugins/winy-drop",
     "plugins/wintools",
     "plugins/oxid-settings",
     "tools/winy-sign",

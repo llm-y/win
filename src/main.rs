@@ -11,12 +11,13 @@ use winy_common as i18n;
 mod cli;
 mod install;
 mod notify_ui;
+mod plugin;
 mod selection;
 mod task;
 mod ui;
 mod update;
 mod updater_ui;
-use {cli::*, install::*, selection::*, ui::*, update::*};
+use {cli::*, install::*, plugin::*, selection::*, ui::*, update::*};
 use std::{
     cell::Cell,
     env, fs,
@@ -61,32 +62,6 @@ const fn rgb(r: u8, g: u8, b: u8) -> u32 {
     r as u32 | (g as u32) << 8 | (b as u32) << 16
 }
 
-/// A text in all languages (ru, en, ja, pt, zh) for static tables: `.get()` picks the current one.
-#[derive(Clone, Copy)]
-struct Tr(&'static str, &'static str, &'static str, &'static str, &'static str);
-impl Tr {
-    fn get(&self) -> &'static str {
-        i18n::tables::extra(self.1, t!(self.0, self.1, ja: self.2, pt: self.3, zh: self.4))
-    }
-}
-
-struct Plugin {
-    name: &'static str,
-    desc: Tr,
-    warn: Tr, // shown in a confirmation box before install
-    installed: fn() -> bool,
-    actions: Option<(fn() -> Result<(), String>, fn() -> Result<(), String>)>, // (install, uninstall); None = stub
-    settings: bool, // shows a gear button that opens the plugin's settings panel
-    bulk: bool, // visible in the window and eligible for bulk install; false = command line only
-    glyph: &'static str, // Segoe MDL2 Assets icon
-    title: Tr,
-    group: u8, // the window's section: SHELL, REPLACE, APPS or CLEANUP
-}
-// the window's sections, top down
-const SHELL: u8 = 0; // the bar and the Explorer replacement
-const REPLACE: u8 = 1; // open in place of Windows programs
-const APPS: u8 = 2; // change nothing in Windows
-const CLEANUP: u8 = 3; // turn off or remove parts of Windows
 const PLUGINS: &[Plugin] = &[
     Plugin {
         name: "rust-search",
@@ -195,6 +170,18 @@ const PLUGINS: &[Plugin] = &[
         settings: false,
         bulk: false, // an extra: never part of "install everything"
         glyph: "\u{E8B7}", // folder
+    },
+    Plugin {
+        name: "winy-drop",
+        title: Tr("Передача файлов", "Winy Drop", "Winy Drop", "Winy Drop", "Winy Drop"),
+        group: APPS,
+        desc: Tr("Отправляет файлы на телефон или другой ПК в той же сети и принимает их: без облака и учётной записи, с шифрованием. На телефоне нужно бесплатное приложение LocalSend.", "Sends files to a phone or another PC on the same network and receives them: no cloud, no account, encrypted. The phone needs the free app LocalSend.", "同じネットワーク上のスマートフォンや別の PC とファイルを送受信します。クラウドもアカウントも不要で、暗号化されます。スマートフォンには無料アプリ LocalSend が必要です。", "Envia arquivos para o celular ou outro PC na mesma rede e os recebe: sem nuvem, sem conta, com criptografia. O celular precisa do app gratuito LocalSend.", "在同一网络中与手机或另一台电脑互传文件：无需云端和账户，全程加密。手机需安装免费应用 LocalSend。"),
+        warn: Tr("В брандмауэре Windows открывается порт 53317 только для Winy Drop и только для локальной сети. ПК виден другим, пока открыто окно. При удалении правило исчезает.", "Windows Firewall opens port 53317 for Winy Drop only, and only for the local network. Others see this PC while the window is open. Removing it removes the rule.", "Windows ファイアウォールで、Winy Drop だけにローカル ネットワーク限定でポート 53317 を開きます。ウィンドウを開いている間だけ、この PC が他のデバイスに表示されます。削除すると規則も消えます。", "O Firewall do Windows abre a porta 53317 só para o Winy Drop e só para a rede local. Outros veem este PC enquanto a janela está aberta. Ao remover, a regra some.", "Windows 防火墙仅为 Winy Drop 开放 53317 端口，且仅限本地网络。窗口打开时其他设备才能看到此电脑。卸载时会删除该规则。"),
+        installed: || wd_dir().join("winy-drop.exe").is_file(),
+        actions: Some((wd_install, wd_uninstall)),
+        settings: false,
+        bulk: false, // it opens a port: never part of "install everything"
+        glyph: "\u{E724}", // send
     },
     Plugin {
         name: "wintools",

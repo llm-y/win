@@ -37,7 +37,7 @@ Hepsini birden seçmeyin. Winy’yi yeniden açarak sonra ekleyebilirsiniz.
 | Seçim | Bileşenler |
 |---|---|
 | **Bunlarla başlayın** | Disk analizi, fotoğraf görüntüleyici ve Ayarlar. Windows’ta hiçbir şeyin yerini almazlar; yalnızca Win+I Winy Ayarlar’ı açar. |
-| **İsteğe bağlı** | Görev çubuğu, Görev Yöneticisi, dosya araması ve dosya yöneticisi. Kaldırınca Windows’unkiler geri gelir. |
+| **İsteğe bağlı** | Görev çubuğu, Görev Yöneticisi, dosya araması ve dosya yöneticisi. Kaldırınca Windows’unkiler geri gelir. Winy Drop, ücretsiz LocalSend uygulaması yüklü telefonunuzla dosya alışverişi yapar. |
 | **Deneyimli kullanıcılar** | Masaüstü olarak Explorer’ın yerini almak. |
 | **Kaçının** | Emin değilseniz uygulama kaldırma. |
 

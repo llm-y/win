@@ -188,6 +188,7 @@ pub(crate) fn leftovers(name: &str) -> bool {
         "rust-settings" => st_dir(),
         "rust-shortcuts" => ks_dir(),
         "rust-explorer-app" => files_dir(),
+        "winy-drop" => wd_dir(),
         "wintools" => wt_dir(), // Notepad and the rest are still redirected to the exe that is gone
         "purge" => pu_dir(),
         _ => return false,

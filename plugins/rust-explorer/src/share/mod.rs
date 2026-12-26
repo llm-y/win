@@ -3,7 +3,7 @@ mod config;
 mod system;
 
 pub use config::{CustomTarget, expand_placeholders, ext_matches, load_config};
-use config::{detect_localsend, detect_telegram, is_batch_target, open_config_file};
+use config::{detect_drop, detect_localsend, detect_telegram, is_batch_target, open_config_file};
 use system::show_system_share;
 
 use std::{path::PathBuf, process::Command, ptr};
@@ -23,6 +23,7 @@ pub enum ShareKind {
     SystemShare,
     Telegram(PathBuf),
     LocalSend(PathBuf),
+    Drop(PathBuf),
     Custom(CustomTarget),
     OpenConfig,
 }
@@ -54,6 +55,7 @@ pub fn build_entries(paths: &[PathBuf]) -> Vec<ShareEntry> {
         false,
     );
 
+    if let Some(d) = detect_drop() { push("\u{E724}", "Winy Drop".into(), ShareKind::Drop(d), false); }
     if !paths.is_empty() && paths.iter().all(|p| p.is_file()) {
         if let Some(tg) = detect_telegram() { push("\u{E724}", "Telegram".into(), ShareKind::Telegram(tg), false); }
     }
@@ -109,6 +111,10 @@ pub fn execute(h: HWND, id: u32, entries: &[ShareEntry], paths: &[PathBuf]) -> b
             let mut cmd = Command::new(exe);
             for p in paths { cmd.arg(p); }
             let _ = cmd.spawn();
+        }
+        ShareKind::Drop(exe) => {
+            let files: Vec<String> = paths.iter().map(|p| p.to_string_lossy().into_owned()).collect();
+            winy_common::launch::open_files_with(&exe.to_string_lossy(), "", &files);
         }
         ShareKind::Custom(target) => {
             let args = expand_placeholders(&target.args, paths, is_batch_target(&target.exe));

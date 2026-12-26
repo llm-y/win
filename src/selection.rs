@@ -188,7 +188,7 @@ mod tests {
         for name in ["wiztree", "photoview", "rust-settings", "debloat"] {
             assert_eq!(advice(name), Advice::Recommended, "{name}");
         }
-        for name in ["rust-search", "rtaskmgr-win32", "topbar", "rust-shortcuts", "rust-explorer-app", "future-plugin"] {
+        for name in ["rust-search", "rtaskmgr-win32", "topbar", "rust-shortcuts", "rust-explorer-app", "winy-drop", "future-plugin"] {
             assert_eq!(advice(name), Advice::Optional, "{name}");
         }
         assert_eq!(advice(RUST_EXPLORER), Advice::Advanced);

@@ -15,6 +15,7 @@ Winy has no telemetry, analytics or accounts. It connects to the network only as
 | You use the app store | GitHub for the app list and block list; the download address given in the app's manifest | to show and install community apps |
 | A mod that you installed asks for data | only the hosts named in the mod's `net:` permission | whatever the mod does |
 | You set an upload address for screenshots | that address only | to upload your screenshot. Nothing is sent without it |
+| The Winy Drop window is open | devices on your local network only (multicast `224.0.0.167` and port 53317) | they see this PC's name and can offer files. Files travel encrypted, straight between the two devices, after you accept. Nothing listens once the window is closed |
 | You turn on the weekly `winget upgrade` | the sources configured in winget | to update your apps |
 
 As with any web request, the servers above see your IP address. Their own privacy policies apply, for example [GitHub's](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).
