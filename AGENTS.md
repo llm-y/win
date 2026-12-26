@@ -1,6 +1,6 @@
 # Winy: notes for coding agents
 
-`plugin-launcher.exe` installs and removes plugins that replace parts of Windows. User docs: `README.md`, plans: `ROADMAP.md`.
+`plugin-launcher.exe` installs and removes plugins that replace parts of Windows. User docs: `README.md`, developer docs: `DEV.md`, plans: `ROADMAP.md`.
 
 ## Read first, by task
 
