@@ -1,6 +1,6 @@
 use super::codec::Enc;
 use super::ids::*;
-use super::{find, lang::LANGS, look, prefs, preview, split};
+use super::{chrome, find, lang::LANGS, look, prefs, preview, split};
 use crate::{draw::{self, Font}, gui::*, sci, theme};
 use std::cell::{Cell, RefCell};
 use std::path::PathBuf;
@@ -82,12 +82,15 @@ pub(super) fn titles() {
     }
     let d = doc();
     let title = format!("{}{} — {}", if modified(&d) { "*" } else { "" }, name(&d), "Winypad");
-    set_text(main_h(), &title);
+    // for the taskbar and Alt+Tab; not at every letter: Windows repaints the frame each time
+    if text(main_h()) != title {
+        set_text(main_h(), &title);
+    }
     preview::changed();
     status_redraw();
 }
 
-// tabs on top, then the menu row, the find bar when open, the text, the found places when listed, the status line
+// tabs on top, in the title bar (chrome.rs), then the menu row, the find bar when open, the text, the found places when listed, the status line
 pub(super) const STRIP: i32 = 42;
 pub(super) const ROW: i32 = 34;
 pub(super) const STATUS: i32 = 28;
@@ -104,7 +107,7 @@ pub(super) fn layout() {
     let docs = DOCS.with_borrow(Clone::clone);
     let (strip, row, status) = (px(STRIP), px(ROW), px(STATUS));
     let plus = px(36);
-    let width = ((cx - plus - px(16)) / docs.len().max(1) as i32).min(px(220));
+    let width = ((chrome::tabs_end(cx) - plus - px(16)) / docs.len().max(1) as i32).min(px(220));
     for (i, d) in docs.iter().enumerate() {
         place(d.tab as HWND, px(8) + i as i32 * width, px(8), width - px(2), strip - px(8));
     }
@@ -204,6 +207,7 @@ pub(super) fn paint(h: HWND) {
         let p = pal();
         draw::fill(dc, &r, p.bg);
         draw::fill(dc, &RECT { bottom: px(STRIP), ..r }, theme::strip());
+        chrome::paint(dc, r.right);
         let y = px(STRIP) + px(ROW);
         draw::fill(dc, &RECT { top: y, bottom: y + 1, ..r }, p.line);
         find::paint(dc, &r);

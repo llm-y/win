@@ -16,6 +16,7 @@ registry. Do not run those paths to try a change; test pure logic only. Every re
 | `theme/`, `anim.rs`, `draw.rs` | painting in the style from `common::style` (`theme/mod.rs`, `theme/paint.rs`); motion; hand-painted surfaces |
 | `sci/` | the text box: Scintilla from `vendor/scintilla/` (built by `build.rs`), its messages and helpers. Positions are UTF-8 bytes |
 | `notepad/` | the editor. `ids.rs` command numbers, `texts.rs` their words, `keys.rs` shortcuts, `menus.rs` where they stand, `commands.rs` what they do; `editing.rs` + `lines.rs` (pure) work on the text; `look.rs` colours and margins, `lang/` languages; `find/` bar, list, folder search; `split.rs` two panes; `prefs.rs` settings (`notepad.ini`); `window.rs` messages; `tabs.rs`, `same_file.rs`, `codec.rs`, `conflict.rs`, `print.rs`, `macros.rs`, `session*.rs` |
+| `notepad/chrome.rs` | the frame: the tabs stand in the title bar, the three buttons are painted here and answered as Windows' own |
 | `notepad/preview/` | the Markdown preview beside the text: `marks.rs` + `inline.rs` + `page.rs` (pure) turn it into RTF, `mod.rs` shows it in Windows' rich text box, loaded only when used. It fetches nothing: pictures are named, not shown. A link is found by its colour (`link_of`) |
 | `calc/` | standard, scientific, programmer, converter (`mod.rs`, `eval.rs`, `num.rs`: whole numbers kept exact, `ui.rs`) |
 | `regedit/`, `regsearch.rs`, `regperm.rs` | registry editor (`mod.rs`, `ops.rs`, `value.rs`, `multi.rs`), search, permissions |

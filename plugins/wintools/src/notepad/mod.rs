@@ -1,4 +1,5 @@
 //! Tabs of Scintilla boxes (`crate::sci`): colours for code, find and replace, macros, two panes. `commands.rs` is the way in.
+mod chrome;
 mod codec;
 mod commands;
 mod conflict;
@@ -72,6 +73,7 @@ pub fn run(path: Option<PathBuf>) {
     if owns {
         store::later(h);
     }
+    chrome::attach(h);
     run_with(h, keys::filter);
 }
 

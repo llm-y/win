@@ -1,5 +1,5 @@
 //! Notepad's window: what it does with each message.
-use super::{commands, editing, find, look, macros, menus, preview, split, store, texts};
+use super::{chrome, commands, editing, find, look, macros, menus, preview, split, store, texts};
 use super::same_file::{WM_SHOW_ME, open_request};
 use super::session::{enabled as session_enabled, on_session_sync, persist_session, schedule_save};
 use super::state::*;
@@ -107,6 +107,9 @@ fn dropped(drop: HDROP) {
 }
 
 pub(super) unsafe extern "system" fn proc(h: HWND, msg: u32, wp: WPARAM, lp: LPARAM) -> LRESULT {
+    if let Some(r) = unsafe { chrome::message(h, msg, wp, lp) } {
+        return r;
+    }
     match msg {
         WM_CREATE => create(h),
         WM_SIZE => layout(),
