@@ -110,7 +110,7 @@ unsafe fn notice(bar: HWND) {
     }
 }
 
-unsafe fn tell(bar: HWND, text: String) -> bool {
+pub(crate) unsafe fn tell(bar: HWND, text: String) -> bool {
     KillTimer(bar, 2);
     let shown = show_tip(text, tip_cx(&bar_layout(bar), CLOCK), false);
     if shown {

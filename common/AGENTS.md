@@ -17,7 +17,7 @@ Use it with `#[macro_use] extern crate winy_common;` at the crate root.
 
 | Path under `src/` | What |
 |---|---|
-| `lib.rs`, `i18n.rs` | crate root, i18n macros, `Lang` / `lang.txt` switching, `utf8_console`, shared small helpers |
+| `lib.rs`, `i18n.rs` | crate root, i18n macros, `Lang` / `lang.txt` switching, `utf8_console`, `parent_console`, shared small helpers |
 | `style/` | UI style (`style.txt`), cache, bar/palette/glass/themes/backdrop/fonts, Windows-looks colours, the 98 / 7 bevels and gloss (`mod.rs`, `storage.rs`, `cache.rs`, `bar.rs`, `palette.rs`, `glass.rs`, `themes.rs`, `backdrop.rs`, `corners.rs`, `fonts.rs`, `windows_looks.rs`, `classic.rs`). `style()` is what this program shows (`own.rs`: rust-explorer can have its own), `bar_style()` what the bar shows |
 | `shortcuts/` | centralized keyboard shortcut registry (`%APPDATA%\Winy\shortcuts.txt`), `get`/`cached`/`reload`, conflict checks (`mod.rs`, `catalog.rs`, `store.rs`). Guide: `docs/agents/shortcuts.md` |
 | `install/`, `store/` | Winy install/update/stale-copy helpers (`install/{mod,updates,stale}.rs`) and Store package index/install (`store/{mod,index,install}.rs`) |
@@ -33,6 +33,8 @@ Use it with `#[macro_use] extern crate winy_common;` at the crate root.
 | `msg.rs` | `msg::next`: GetMessageW for every message loop. Never write `GetMessageW(..) > 0`: a UAC prompt can fail one call and end the program (#1533) |
 | `frames.rs` | `frames::next(h, id)`: one `WM_TIMER` after the next screen frame. Use it for animation instead of a 15 / 16 ms `SetTimer` |
 | `sensors.rs` | who used the camera, microphone and location, from Windows' own record; first uses |
+| `autoruns/` (`mod`, `command`, `sources`, `tasks`), `signature.rs` | everything that starts by itself and what is new in it; who signed a file, offline, Windows' catalogs included (feature `autoruns`) |
+| `known.rs` | "seen before" lists and on/off files in `%APPDATA%\Winy` |
 | `upload_guard.rs` | public upload sites: the user's list, when a window title calls for a warning, the browser block |
 | `quiet.rs` | the "Do not disturb" switch shared by the bar and the notification centre |
 | `crash.rs` | `log_panics(name)`, first in `main`: writes a panic to `%LOCALAPPDATA%\Winy\<name>-crash.log` |
@@ -47,4 +49,4 @@ Use it with `#[macro_use] extern crate winy_common;` at the crate root.
 - Keep modules free of window and program state: they are used by several exes.
 - Logic with no Windows call stays pure and gets a test in the same file.
 - A program reads its arguments with `launch::args()`: `std::env::args()` panics on a file name with half a surrogate pair.
-- A new public module is added to `src/lib.rs`; a Cargo feature is used only when a dependency is heavy (`audio`, `dwrite`, `apps`, `radios`).
+- A new public module is added to `src/lib.rs`; a Cargo feature is used only when a dependency is heavy (`audio`, `autoruns`, `dwrite`, `apps`, `radios`).

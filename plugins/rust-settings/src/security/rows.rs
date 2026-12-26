@@ -143,6 +143,7 @@ pub(crate) fn rows() -> Vec<Row> {
             ]
         }
         SecView::Sensors => sensors::rows(),
+        SecView::Autoruns => autoruns::rows(),
         SecView::History => {
             let mut rows = vec![
                 Row::Item(t!("Открыть полный журнал защиты…", "Open full protection history…", ja: "完全な保護の履歴を開く…", pt: "Abrir histórico completo…", zh: "打开完整保护历史记录…", es: "Abrir historial completo…", de: "Vollständigen Schutzverlauf öffnen …", fr: "Ouvrir l’historique complet…", tr: "Tam koruma geçmişini aç…", tw: "開啟完整保護歷程記錄…", ko: "전체 보호 기록 열기…", uk: "Відкрити повний журнал захисту…").into(), open_win.into(), Cmd::DefenderUri("windowsdefender://history")),

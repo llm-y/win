@@ -134,7 +134,7 @@ pub(crate) enum Op {
     MemoryIntegrity,
     UploadWarn,  // the upload guard, see security/uploads.rs
     UploadBlock,
-    SensorWarn, // see security/sensors.rs
+    SensorWarn, AutorunWarn, // see security/sensors.rs and autoruns.rs
     UploadAdd, // asks for a site
 }
 
@@ -150,10 +150,10 @@ pub(crate) enum Cmd {
     WinyUpdate,
     /// Apply a detected Winy update in-place inside Settings (asks UAC when clicked).
     WinyApply(String),
-    /// Restart one stale updated component in-place from Settings.
+    /// Restart one stale updated component, or all, in-place from Settings.
     WinyRestart(&'static str),
-    /// Restart all stale updated components in-place from Settings.
     WinyRestartAll,
+    AutorunManage, AutorunAll, // Task Manager's Startup page; shows or hides Windows' own
     WinyOpen, // the window that adds and removes components
     /// The uninstall command and the program's icon (file, index).
     Uninstall(String, Option<(String, i32)>),

@@ -24,7 +24,7 @@ documented Win32 or WinRT calls only: no `reg.exe`, no shell, no strings run as 
 | `audio.rs` | volume, mute, device lists (uses `winy-common` feature `audio`) |
 | `net.rs`, `wifi/` (`mod`, `profile`), `hotspot.rs`, `bt/` (`mod`, `device`) | adapters, WLAN API and XML profiles, mobile hotspot, Bluetooth radios/pairing/audio |
 | `power.rs`, `power_mode.rs`, `disk.rs` | battery, power plan, lid/timeout actions; power mode row; drive info and free space |
-| `security/` (`mod`, `control`, `dns`, `browser_rules`, `uploads`, `sensors`, `ops`, `wmi`, `defender`, `status`, `cards`, `icons`, `paint`, `rows`), `wu.rs` | Security Center, encrypted DNS for the PC, browser policies and who set them, the upload guard, who used the camera and microphone, WMI/Defender CLI, security page cards/painting/rows; Windows Update Agent |
+| `security/` (`mod`, `control`, `dns`, `browser_rules`, `uploads`, `sensors`, `autoruns`, `ops`, `wmi`, `defender`, `status`, `cards`, `icons`, `paint`, `rows`), `wu.rs` | Security Center, encrypted DNS for the PC, browser policies and who set them, the upload guard, who used the camera and microphone, what starts by itself and who signed it, WMI/Defender CLI, security page cards/painting/rows; Windows Update Agent |
 | `wall.rs` | a solid color as the wallpaper; keeping a picture as the wallpaper |
 | `live/` (`mod`, `engine`) | local video wallpapers and Wallpaper Engine Workshop integration (played by `plugins/rs-wallpaper`) |
 | `ext/` (`mod`, `proxy_vpn`, `cleanup`, `night`, `apps`), `menu.rs` | proxy, VPN, disk cleanup, night light, installed apps; right-click menu extensions |

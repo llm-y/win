@@ -80,6 +80,7 @@ pub(crate) const WIN_EMOJI: u32 = WM_APP + 23; // not 22: that is START_CHANGED 
 pub(crate) const EXPLORER_GONE: u32 = WM_APP + 24; // posted by watch_explorer: the process of explorer's taskbar ended
 pub(crate) const SENSORS: u32 = WM_APP + 91; // posted by sensors::watch: camera or microphone use changed
 pub(crate) const SENSOR_CLICK: u32 = WM_APP + 92; // a click on its dot, as a tray icon's callback (lp the mouse message)
+pub(crate) const AUTORUNS: u32 = WM_APP + 93; // posted by autoruns::watch: something new starts by itself
 pub(crate) const CLOSE_HOST: u32 = WM_APP + 27; // sent by close_bar: wp 0 = release host for Explorer, 1 = restore after rollback
 pub(crate) const HOST_TIMER: usize = 48; // tray host gone with explorer: is the new explorer the shell yet (host_back)
 pub(crate) const SNIP: u32 = WM_APP + 13; // posted by the keyboard hook: PrtSc / Win+Shift+S with no explorer to handle them

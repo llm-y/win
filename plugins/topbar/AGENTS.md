@@ -98,6 +98,7 @@ The taskbar replacement. `main.rs` declares modules, Win+X tables, and `main`, w
 | `tray/order.rs` | tray icon clicks, bar vs overflow ordering, and persisted overflow order. |
 | `tray/proc.rs` | tray host window procedure, appbar queries, and icon bounds. |
 | `tray_icon.rs` | The rule for a tray icon update (NIF_ICON), kept free of Windows types so it can be tested on any host. |
+| `autoruns.rs` | the notice when something new starts by itself (`common::autoruns`) |
 | `sensors.rs` | the dot in the tray while the camera or microphone is in use, the notice of a first use (`common::sensors`) |
 | `upload_guard.rs` | the notice before a file goes to a public site; the rule and the list are in `common::upload_guard` |
 | `week.rs` | the week number of a date by the region's rule (pure, tested) |

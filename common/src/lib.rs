@@ -50,6 +50,11 @@ pub mod content;
 pub mod extract;
 pub mod search;
 pub mod sensors;
+pub mod known;
+#[cfg(feature = "autoruns")]
+pub mod autoruns;
+#[cfg(feature = "autoruns")]
+pub mod signature;
 pub mod settings;
 pub mod shortcuts;
 pub mod startup;

@@ -133,12 +133,18 @@ pub(super) fn cards() -> Vec<CardInfo> {
             badge: Badge::None, // the list cannot promise that all is well
             target: CardTarget::View(SecView::Sensors),
         },
+        CardInfo {
+            title: title_of(SecView::Autoruns),
+            sub: autoruns::summary(),
+            badge: Badge::None,
+            target: CardTarget::View(SecView::Autoruns),
+        },
     ]
 }
 
 pub(super) const CARD_TOP: i32 = HEAD + 20;
 pub(super) const CARD_H: i32 = 176;
-pub(super) const CARDS_N: usize = 9;
+pub(super) const CARDS_N: usize = 10;
 pub(super) const CARD_GAP: i32 = 14;
 
 pub(super) fn grid_cols(area_logical: i32) -> usize {

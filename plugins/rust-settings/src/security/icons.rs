@@ -206,6 +206,11 @@ pub(super) unsafe fn draw_card_art(dc: HDC, r: RECT, idx: usize, badge: Badge, i
                     GdipDrawPath(g, pen, pf);
                     GdipDeletePath(pf);
                 }
+                9 => {
+                    // Starts by itself: a circle with the play sign
+                    stroke_arc(g, pen, ax(12.0), ay(12.0), 8.6 * k, 0.0, 360.0, true);
+                    stroke_poly(g, pen, &[(ax(9.8), ay(8.2)), (ax(16.0), ay(12.0)), (ax(9.8), ay(15.8))], true);
+                }
                 8 => {
                     // Camera: body, lens and the hump of the viewfinder
                     stroke_round_box(g, pen, ax(3.0), ay(7.0), 18.0 * k, 12.6 * k, 4.0 * k);

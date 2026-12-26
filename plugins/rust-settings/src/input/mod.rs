@@ -129,6 +129,7 @@ pub(super) unsafe fn display_or_mute(_hwnd: HWND, op: Op) {
         Op::FwDomain | Op::FwPrivate | Op::FwPublic | Op::SmartScreen | Op::Pua | Op::EdgeSmartScreen | Op::EdgePua | Op::Cfa | Op::MemoryIntegrity => security::toggle(op),
         Op::UploadWarn => security::upload_warn(),
         Op::SensorWarn => security::sensor_warn(),
+        Op::AutorunWarn => security::autorun_warn(),
         Op::UploadBlock => security::upload_block(),
         Op::UploadAdd => unsafe { open_prompt(_hwnd, Prompt::UploadSite) },
         Op::HotName => unsafe { open_prompt(_hwnd, Prompt::HotName) },
