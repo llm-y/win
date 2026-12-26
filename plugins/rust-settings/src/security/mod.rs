@@ -292,7 +292,7 @@ mod tests {
             for dpi in [96, 120, 144, 192] {
                 let (cw, ch) = (w * dpi / 96, 620 * dpi / 96);
                 let (cl, cr) = col(cw, dpi);
-                let rects: Vec<RECT> = (0..8).map(|i| card_rect(i, cw, dpi, 0)).collect();
+                let rects: Vec<RECT> = (0..CARDS_N).map(|i| card_rect(i, cw, dpi, 0)).collect();
                 assert_eq!(rects.iter().filter(|r| r.top == rects[0].top).count(), cols, "at {w}");
                 for (i, a) in rects.iter().enumerate() {
                     assert!(a.left >= cl && a.right <= cr && a.top >= HEAD * dpi / 96 && a.bottom > a.top, "card {i} off the column at {w}, dpi {dpi}");
@@ -304,7 +304,7 @@ mod tests {
                 }
                 assert_eq!(card_at(cw, dpi, 0, SIDE * dpi / 96 - 4, rects[0].top + 10), None);
                 assert_eq!(card_at(cw, dpi, 0, rects[0].left + 10, 40), None);
-                assert_eq!(home_max_scroll(cw, ch, dpi) > 0, cols < 4);
+                assert_eq!(home_max_scroll(cw, ch, dpi) > 0, rects[CARDS_N - 1].bottom > ch, "the last card must be reachable at {w}, dpi {dpi}");
             }
         }
     }
