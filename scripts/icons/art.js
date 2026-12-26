@@ -5,7 +5,7 @@
     "regedit": "#0EA5E9", "events": "#F59E0B", "devices": "#6366F1", "disks": "#14B8A6",
     "player": "#EC4899", "notify": "#F97316", "reshell": "#3B82F6", "chrome-rs": "#EF4444",
     "debloat": "#22C55E", "oxid-settings": "#F97316", "purge": "#E11D48", "rs-du": "#06B6D4",
-    "rs-shell": "#8B5CF6", "rtaskmgr": "#10B981", "rust-search": "#3B82F6", "pdf": "#DC2626", "clock": "#0D9488", "recorder": "#E11D48"
+    "rs-shell": "#8B5CF6", "rtaskmgr": "#10B981", "rust-search": "#3B82F6", "pdf": "#DC2626", "clock": "#0D9488", "recorder": "#E11D48", "paint": "#7C3AED"
   };
   function hexToRgb(h) {
     const n = parseInt(h.slice(1), 16);
@@ -504,6 +504,7 @@
         <path d="M15.5 43.8V34.2h3.84a2.88 2.88 0 0 1 0 5.76H15.5M25.1 34.2v9.6h2.4a4.32 4.8 0 0 0 0 -9.6ZM35.18 43.8V34.2h5.76M35.18 39.0h4.8" fill="none" stroke="#FFFFFF" stroke-width="2.6"/>`);
       if (id === "recorder") return wrapA(u, `<circle cx="32" cy="32" r="25" fill="url(#a1_${u})" stroke="{{rim}}" stroke-width="1"/>
         <rect x="25" y="11" width="14" height="26" rx="7" fill="url(#a2_${u})"/><path d="M18.5 30a13.5 13.5 0 0 0 27 0M32 43.5v8.5M24.5 52h15" fill="none" stroke="{{ink}}" stroke-width="3.4" stroke-linecap="round"/>`);
+      if (id === "paint") return wrapA(u, `<path d="M32 9C18.5 9 8 18.8 8 31.5S18.5 54 30 54c3.400 0 5-2 5-4.300 0-3.200-3.200-4-3.200-7 0-2.600 2-4.700 5-4.700h6.400C50.5 38 56 33 56 26.5 56 16.5 45.5 9 32 9Z" fill="url(#a1_${u})" stroke="{{rim}}" stroke-width="1"/><circle cx="19" cy="31" r="4" fill="#F43F5E"/><circle cx="24.5" cy="20.5" r="4" fill="#F59E0B"/><circle cx="36" cy="17.5" r="4" fill="#22C55E"/><circle cx="46" cy="24.5" r="4" fill="#38BDF8"/>`);
       if (id === "clock") return wrapA(u, `<circle cx="32" cy="32" r="24" fill="url(#a2_${u})"/>
         <circle cx="32" cy="32" r="19" fill="url(#a1_${u})" stroke="{{rim}}" stroke-width="1"/>
         <path d="M32 16v3.5M32 48v-3.5M16 32h3.5M48 32h-3.5" stroke="{{ink}}" stroke-width="2.2" stroke-linecap="round"/><path d="M32 20V32l8 5" fill="none" stroke="{{ink}}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>`);
@@ -549,6 +550,7 @@
         <rect x="12" y="30" width="40" height="16" rx="4" fill="url(#ba_${u})"/>
         <path d="M19.3 42.2V33.8h3.36a2.52 2.52 0 0 1 0 5.04H19.3M27.7 33.8v8.4h2.1a3.78 4.2 0 0 0 0 -8.4ZM36.52 42.2V33.8h5.04M36.52 38.0h4.2" fill="none" stroke="#FFFFFF" stroke-width="2.4"/>`);
       if (id === "recorder") return wrapB(u, `<rect x="25" y="11" width="14" height="26" rx="7" fill="url(#ba_${u})"/><path d="M18.5 30a13.5 13.5 0 0 0 27 0M32 43.5v8.5M24.5 52h15" fill="none" stroke="{{ink}}" stroke-width="3.4" stroke-linecap="round"/>`);
+      if (id === "paint") return wrapB(u, `<path d="M32 9C18.5 9 8 18.8 8 31.5S18.5 54 30 54c3.400 0 5-2 5-4.300 0-3.200-3.200-4-3.200-7 0-2.600 2-4.700 5-4.700h6.400C50.5 38 56 33 56 26.5 56 16.5 45.5 9 32 9Z" fill="url(#ba_${u})"/><circle cx="19" cy="31" r="4" fill="#F43F5E"/><circle cx="24.5" cy="20.5" r="4" fill="#F59E0B"/><circle cx="36" cy="17.5" r="4" fill="#22C55E"/><circle cx="46" cy="24.5" r="4" fill="#38BDF8"/>`);
       if (id === "clock") return wrapB(u, `<circle cx="32" cy="32" r="20" fill="{{paper}}" stroke="url(#ba_${u})" stroke-width="4"/>
         <path d="M32 17v3.5M32 47v-3.5M17 32h3.5M47 32h-3.5" stroke="{{ink}}" stroke-width="2" stroke-linecap="round"/><path d="M32 21V32l7 4.5" fill="none" stroke="{{ink}}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`);
       if (id === "notepad") return wrapB(u, `<rect x="17" y="14" width="30" height="36" rx="5" fill="{{paper}}" stroke="{{rim}}" stroke-width="1"/>
@@ -597,6 +599,7 @@
         <path d="M17.0 43.0V32.5h4.2a3.1500000000000004 3.1500000000000004 0 0 1 0 6.300000000000001H17M27.5 32.5v10.5h2.625a4.7250000000000005 5.25 0 0 0 0 -10.5ZM38.53 43.0V32.5h6.300000000000001M38.53 37.75h5.25" fill="none" stroke="#FFFFFF" stroke-width="2.8"/>`);
       if (id === "recorder") return wrapC(u, `<polygon points="20,7 44,7 57,20 57,44 44,57 20,57 7,44 7,20" fill="url(#c1_${u})"/>
         <rect x="25" y="11" width="14" height="26" rx="7" fill="{{paper}}"/><path d="M18.5 30a13.5 13.5 0 0 0 27 0M32 43.5v8.5M24.5 52h15" fill="none" stroke="{{paper}}" stroke-width="3.4" stroke-linecap="round"/>`);
+      if (id === "paint") return wrapC(u, `<polygon points="20,7 44,7 57,20 57,44 44,57 20,57 7,44 7,20" fill="url(#c1_${u})"/><g transform="translate(6 6) scale(.81)"><path d="M32 9C18.5 9 8 18.8 8 31.5S18.5 54 30 54c3.400 0 5-2 5-4.300 0-3.200-3.200-4-3.200-7 0-2.600 2-4.700 5-4.700h6.400C50.5 38 56 33 56 26.5 56 16.5 45.5 9 32 9Z" fill="{{paper}}"/><circle cx="19" cy="31" r="4" fill="#F43F5E"/><circle cx="24.5" cy="20.5" r="4" fill="#F59E0B"/><circle cx="36" cy="17.5" r="4" fill="#22C55E"/><circle cx="46" cy="24.5" r="4" fill="#38BDF8"/></g>`);
       if (id === "clock") return wrapC(u, `<polygon points="20,7 44,7 57,20 57,44 44,57 20,57 7,44 7,20" fill="url(#c1_${u})"/>
         <circle cx="32" cy="32" r="18.5" fill="{{paper}}" stroke="{{rim}}" stroke-width="1.2"/>
         <path d="M32 16.5v3.5M32 47.5v-3.5M16.5 32h3.5M47.5 32h-3.5" stroke="{{ink}}" stroke-width="2.2" stroke-linecap="round"/><path d="M32 20.5V32l8 5" fill="none" stroke="{{ink}}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>`);

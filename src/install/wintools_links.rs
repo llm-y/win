@@ -1,7 +1,7 @@
 use winy_common::{Lang, tables};
 
 /// (Russian name, English name, tool); the position + 1 is the icon in wintools.exe.
-pub(crate) const WT_LINKS: [(&str, &str, &str); 11] = [
+pub(crate) const WT_LINKS: [(&str, &str, &str); 12] = [
     ("Winypad", "Winypad", "notepad"),
     ("Калькулятор Winy", "Winy Calculator", "calc"),
     ("Редактор реестра Winy", "Winy Registry Editor", "regedit"),
@@ -13,6 +13,7 @@ pub(crate) const WT_LINKS: [(&str, &str, &str); 11] = [
     ("Winy PDF", "Winy PDF", "pdf"),
     ("Часы Winy", "Winy Clock", "clock"),
     ("Диктофон Winy", "Winy Recorder", "recorder"),
+    ("Winy Paint", "Winy Paint", "paint"),
 ];
 
 /// What the shortcut of Winypad was called up to v0.8.25, in each language.
@@ -68,7 +69,7 @@ mod tests {
                 let name = tables::text(lang, en).unwrap_or(fallback);
                 assert!(candidates.contains(&name), "{tool}: {lang:?} {name}");
                 assert!(name.contains("Winy") && !name.contains(['/', '\\', ':', '*', '?', '"', '<', '>', '|']));
-                if !matches!(lang, Lang::Ru | Lang::En) && !["Winypad", "Winy PDF"].contains(&en) { // a name of its own, the same everywhere
+                if !matches!(lang, Lang::Ru | Lang::En) && !["Winypad", "Winy PDF", "Winy Paint"].contains(&en) { // a name of its own, the same everywhere
                     assert!(tables::text(lang, en).is_some(), "{tool}: {lang:?} missing");
                 }
                 lang = lang.next();

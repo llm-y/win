@@ -1,5 +1,5 @@
 #![windows_subsystem = "windows"]
-// wintools <notepad|calc|regedit|events|devices|disks|player|pdf|clock|recorder|notify> [args]
+// wintools <notepad|calc|regedit|events|devices|disks|player|pdf|clock|recorder|paint|notify> [args]
 // Small replacements of the Windows accessories, one exe. Nothing of Windows is replaced or hooked.
 mod anim;
 mod calc;
@@ -11,6 +11,7 @@ mod events;
 mod gui;
 mod notepad;
 mod notify;
+mod paint;
 mod pdf;
 mod player;
 mod recorder;
@@ -23,7 +24,7 @@ mod sheet;
 mod theme;
 
 /// Order = icon resource ids 1.. in app.rc.
-const TOOLS: [&str; 11] = ["notepad", "calc", "regedit", "events", "devices", "disks", "player", "notify", "pdf", "clock", "recorder"];
+const TOOLS: [&str; 12] = ["notepad", "calc", "regedit", "events", "devices", "disks", "player", "notify", "pdf", "clock", "recorder", "paint"];
 
 fn main() {
     let mut args = std::env::args_os().skip(1);
@@ -60,7 +61,8 @@ fn main() {
         "disks" => disks::run(),
         "player" => player::run(file),
         "pdf" => pdf::run(file),
+        "paint" => paint::run(file),
         "notify" => notify::run(&rest.iter().map(|a| a.to_string_lossy().into_owned()).collect::<Vec<_>>()),
-        _ => gui::info(std::ptr::null_mut(), winy_common::t!("wintools notepad | calc | regedit | events | devices | disks | player | pdf | clock | recorder | notify <title> <text>", "wintools notepad | calc | regedit | events | devices | disks | player | pdf | clock | recorder | notify <title> <text>", tw: "用法：wintools notepad | calc | regedit | events | devices | disks | player | pdf | clock | recorder | notify <標題> <內容>", uk: "wintools notepad | calc | regedit | events | devices | disks | player | pdf | clock | recorder | notify <заголовок> <текст>", es: "wintools notepad | calc | regedit | events | devices | disks | player | pdf | clock | recorder | notify <título> <texto>")),
+        _ => gui::info(std::ptr::null_mut(), winy_common::t!("wintools notepad | calc | regedit | events | devices | disks | player | pdf | clock | recorder | paint | notify <title> <text>", "wintools notepad | calc | regedit | events | devices | disks | player | pdf | clock | recorder | paint | notify <title> <text>", tw: "用法：wintools notepad | calc | regedit | events | devices | disks | player | pdf | clock | recorder | paint | notify <標題> <內容>", uk: "wintools notepad | calc | regedit | events | devices | disks | player | pdf | clock | recorder | paint | notify <заголовок> <текст>", es: "wintools notepad | calc | regedit | events | devices | disks | player | pdf | clock | recorder | paint | notify <título> <texto>")),
     }
 }
