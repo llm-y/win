@@ -126,6 +126,12 @@ pub(crate) fn toggle(op: Op) {
         Op::MemoryIntegrity => {
             if let Some(on) = hvci_on() {
                 let target = !on;
+                // Windows' own page looks for drivers that would not load afterwards; writing the value here would skip that
+                if target && hvci_running() != Some(true) {
+                    open_uri(null_mut(), "windowsdefender://coreisolation/");
+                    note(t!("Включите там: Windows проверит, совместимы ли драйверы", "Turn it on there: Windows checks that your drivers are compatible", ja: "そこでオンにしてください。Windows がドライバーの互換性を確認します", pt: "Ative-a lá: o Windows verifica se os drivers são compatíveis", zh: "请在那里开启：Windows 会检查驱动程序是否兼容", es: "Actívala allí: Windows comprueba que los controladores sean compatibles", de: "Dort einschalten: Windows prüft, ob die Treiber kompatibel sind", fr: "Activez-la là : Windows vérifie la compatibilité des pilotes", tr: "Orada açın: Windows sürücülerin uyumlu olduğunu denetler", tw: "請在那裡開啟：Windows 會檢查驅動程式是否相容", ko: "거기에서 켜세요. Windows가 드라이버 호환성을 확인합니다", uk: "Увімкніть там: Windows перевірить сумісність драйверів").into());
+                    return;
+                }
                 let msg = if hvci_needs_restart(Some(target), hvci_running()) {
                     t!("Применено — требуется перезагрузка", "Applied — restart required", ja: "適用しました — 再起動が必要です", pt: "Aplicado — reinicialização necessária", zh: "已应用 — 需要重启", es: "Aplicado — es necesario reiniciar", de: "Übernommen — Neustart erforderlich", fr: "Appliqué — redémarrage requis", tr: "Uygulandı — yeniden başlatma gerekiyor", tw: "已套用 — 需要重新啟動", ko: "적용됨 — 다시 시작 필요", uk: "Застосовано — потрібне перезавантаження").into()
                 } else {

@@ -64,7 +64,8 @@ pub(super) fn cards() -> Vec<CardInfo> {
     };
     let hvci_restart = hvci_needs_restart(hvci_on(), hvci_running());
     let sec_boot = sys::dword(HKEY_LOCAL_MACHINE, r"SYSTEM\CurrentControlSet\Control\SecureBoot\State", "UEFISecureBootEnabled") == Some(1);
-    let dev_badge = if hvci_restart || hvci_on() == Some(false) { Badge::Warn } else if sec_boot { Badge::Ok } else { Badge::None };
+    // Memory integrity being off is no fault: old graphics and sound drivers do not load with it
+    let dev_badge = if hvci_restart { Badge::Warn } else if sec_boot && hvci_on() == Some(true) { Badge::Ok } else { Badge::None };
     let dev_sub = if hvci_restart {
         t!("Требуется перезагрузка для целостности памяти.", "Restart required for Memory integrity.", ja: "メモリ整合性の変更には再起動が必要です。", pt: "Reinicialização necessária para Integridade da memória.", zh: "内存完整性更改需要重启。", es: "Se requiere reiniciar para Integridad de memoria.", de: "Neustart für Speicherintegrität erforderlich.", fr: "Redémarrage requis pour l’intégrité de la mémoire.", tr: "Bellek bütünlüğü için yeniden başlatma gerekiyor.", tw: "記憶體完整性需要重新啟動。", ko: "메모리 무결성을 위해 다시 시작이 필요합니다.", uk: "Для цілісності пам'яті потрібне перезавантаження.")
     } else {
