@@ -152,7 +152,7 @@ fn go(step: Step) {
 /// Turns the spinner. Four times a second: the updater may have gone on, or the window has been up long enough.
 unsafe fn tick(hwnd: HWND) {
     let turn = P.with_borrow_mut(|p| p.as_mut().map_or(0, |p| { p.ticks = p.ticks.wrapping_add(1); p.ticks }));
-    if turn % 4 != 0 {
+    if turn & 3 != 0 {
         if P.with_borrow(|p| p.as_ref().is_some_and(|p| card(&p.step).icon == Icon::Busy)) {
             InvalidateRect(hwnd, null(), 0);
         }
