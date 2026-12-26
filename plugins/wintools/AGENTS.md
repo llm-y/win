@@ -13,8 +13,9 @@ registry. Do not run those paths to try a change; test pure logic only. Every re
 |---|---|
 | `main.rs` | argument dispatch; tool order = icon resource ids in `app.rc` |
 | `gui/` | the Win32 wrappers every tool uses: window, controls (`controls.rs`), dialogs (`dialogs.rs`) |
-| `theme/`, `anim.rs`, `draw.rs`, `look_order.rs` | painting in the style from `common::style` (`theme/mod.rs`, `theme/paint.rs`); motion; hand-painted surfaces; RichEdit look order |
-| `notepad/`, `richedit.rs` | tabbed RichEdit editor (`mod.rs`, `actions.rs`, `codec.rs`, `conflict.rs`, `state.rs`, `tabs.rs`) and the declarations `windows-sys` lacks |
+| `theme/`, `anim.rs`, `draw.rs` | painting in the style from `common::style` (`theme/mod.rs`, `theme/paint.rs`); motion; hand-painted surfaces |
+| `sci/` | the text box: Scintilla from `vendor/scintilla/` (built by `build.rs`), its messages and helpers. Positions are UTF-8 bytes |
+| `notepad/` | the editor. `ids.rs` command numbers, `texts.rs` their words, `keys.rs` shortcuts, `menus.rs` where they stand, `commands.rs` what they do; `editing.rs` + `lines.rs` (pure) work on the text; `look.rs` colours and margins, `lang/` languages; `find/` bar, list, folder search; `split.rs` two panes; `prefs.rs` settings (`notepad.ini`); `window.rs` messages; `tabs.rs`, `same_file.rs`, `codec.rs`, `conflict.rs`, `print.rs`, `macros.rs`, `session*.rs` |
 | `calc/` | standard, scientific, programmer, converter (`mod.rs`, `eval.rs`, `num.rs`: whole numbers kept exact, `ui.rs`) |
 | `regedit/`, `regsearch.rs`, `regperm.rs` | registry editor (`mod.rs`, `ops.rs`, `value.rs`, `multi.rs`), search, permissions |
 | `events.rs` | event log viewer |
@@ -22,3 +23,6 @@ registry. Do not run those paths to try a change; test pure logic only. Every re
 | `player/` | audio and video through Media Foundation (MFPlay): `mod.rs`, `gdip.rs`, `icons.rs`, `layout.rs`, `media.rs`, `paint.rs`, `playlist.rs`, `state.rs`, `wndproc.rs` |
 | `notify/` | `notify <title> <text> [--open <file or link>]` card and history (`mod.rs`, `centre.rs`, `history.rs`, `toast.rs`) |
 | `redirect.rs` | standing in for Windows programs (IFEO) |
+
+In Notepad use `edit()` for the box in use (the right pane counts) and `doc().edit` for the tab's own box, which carries the
+"edited" mark. A new command needs an id, its words, a place in `menus.rs` and an arm in `commands.rs`; the test in `menus.rs` finds a missing word.

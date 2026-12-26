@@ -1,4 +1,5 @@
 use super::{ctl, px, send, w};
+use windows_sys::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows_sys::Win32::{
     Foundation::*,
     UI::{Controls::*, WindowsAndMessaging::*},
@@ -81,3 +82,21 @@ pub fn expand(h: HWND, item: HTREEITEM) {
     send(h, TVM_EXPAND, TVE_EXPAND as usize, item);
 }
 
+/// The text that appears when the mouse rests on a control.
+pub fn tip(on: HWND, s: &str) {
+    unsafe {
+        let owner = GetAncestor(on, GA_ROOT);
+        let h = CreateWindowExW(WS_EX_TOPMOST, w("tooltips_class32").as_ptr(), std::ptr::null(), WS_POPUP | TTS_ALWAYSTIP | TTS_NOPREFIX, 0, 0, 0, 0, owner, std::ptr::null_mut(), GetModuleHandleW(std::ptr::null()), std::ptr::null());
+        let mut text = w(s);
+        let mut i: TTTOOLINFOW = std::mem::zeroed();
+        i.cbSize = size_of::<TTTOOLINFOW>() as u32;
+        i.uFlags = TTF_IDISHWND | TTF_SUBCLASS;
+        i.hwnd = owner;
+        i.uId = on as usize;
+        i.lpszText = text.as_mut_ptr();
+        send(h, TTM_ADDTOOLW, 0, &i as *const _ as isize);
+        if !winy_common::style::style().light() {
+            SetWindowTheme(h, w("DarkMode_Explorer").as_ptr(), std::ptr::null());
+        }
+    }
+}

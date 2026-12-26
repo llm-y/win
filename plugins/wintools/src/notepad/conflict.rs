@@ -1,6 +1,7 @@
 use super::codec::decode;
 use super::state::{CUR, DOCS, Doc, main_h, name, titles};
-use crate::{draw::{self, Font}, gui::*, richedit::*, theme};
+use super::{find, lang, look, split};
+use crate::{draw, gui::*, sci, theme};
 use std::cell::{Cell, RefCell};
 use windows_sys::Win32::Graphics::Gdi::*;
 use winy_common::style::pal;
@@ -107,16 +108,23 @@ pub(super) fn external_choice(owner: HWND, name: &str) -> Choice {
 
 /// Puts the file's current bytes into the tab and clears the edited state. true = the tab matches the disk again.
 pub(super) fn reload(d: &mut Doc, bytes: Vec<u8>) -> bool {
-    let Some((s, enc)) = decode(&bytes) else {
+    let text = decode(&bytes);
+    put_in(d, text, bytes)
+}
+
+/// The same with the bytes already read as text; None = they are none.
+pub(super) fn put_in(d: &mut Doc, text: Option<(String, super::codec::Enc)>, bytes: Vec<u8>) -> bool {
+    let Some((s, enc)) = text else {
         info(main_h(), &tf!("{}: это не текстовый файл", "{}: not a text file", tw: "{}: 這不是文字檔案", uk: "{}: це не текстовий файл", es: "{}: no es un archivo de texto", name(d)));
         return false;
     };
     let e = d.edit as HWND;
-    let lf = s.contains('\n') && !s.contains("\r\n");
-    set_text(e, &s);
-    send(e, EM_EMPTYUNDOBUFFER, 0, 0);
-    send(e, EM_SETMODIFY, 0, 0);
-    (d.enc, d.lf, d.disk, d.text_id, d.base_id) = (enc, lf, Some(bytes.into()), 0, 0);
+    let line = send(e, sci::msgs::SCI_GETFIRSTVISIBLELINE, 0, 0);
+    sci::load(e, &s);
+    send(e, sci::msgs::SCI_SETFIRSTVISIBLELINE, line as usize, 0);
+    split::mirror();
+    find::refresh();
+    (d.enc, d.disk, d.text_id, d.base_id) = (enc, Some(bytes.into()), 0, 0);
     let updated = d.clone();
     DOCS.with_borrow_mut(|all| all[CUR.get()] = updated);
     titles();
@@ -203,18 +211,17 @@ pub(super) fn compare_view(owner: HWND, file: &str, disk: &str, editor: &str) {
         body.push_str(&format!("{sign} {line}\r\n"));
     }
     let title = tf!("Сравнение — {file}", "Compare — {file}", tw: "比較 — {file}", uk: "Порівняння — {file}", es: "Comparar — {file}");
-    read_only_view(owner, &title, &body);
+    read_only_view(owner, &title, &body, true);
 }
 
 /// A scrollable view, deliberately outside DOCS and with no save or edit commands.
-pub(super) fn read_only_view(owner: HWND, title: &str, body: &str) {
+pub(super) fn read_only_view(owner: HWND, title: &str, body: &str, diff: bool) {
     let h = window("wintools-read-only", title, 760, 540, read_only_proc, WS_POPUP | WS_CAPTION | WS_SYSMENU, WS_EX_DLGMODALFRAME);
-    let e = ctl(h, "RICHEDIT50W", "", WS_VSCROLL | WS_HSCROLL | WS_TABSTOP | (ES_MULTILINE | ES_READONLY | ES_AUTOVSCROLL | ES_AUTOHSCROLL) as u32, WS_EX_CLIENTEDGE, 100);
-    send(e, EM_SETTEXTMODE, TM_PLAINTEXT as usize, 0);
-    let font = Font(crate::gui::font("Consolas", 10));
-    send(e, WM_SETFONT, font.0 as usize, 1);
-    crate::theme::colour(e);
-    set_text(e, body);
+    let e = sci::create(h, 100);
+    look::prepare(e);
+    sci::load(e, body);
+    look::set_lang(e, if diff { lang::LANGS.iter().position(|l| l.lexer == "diff").unwrap_or(0) } else { 0 });
+    send(e, sci::msgs::SCI_SETREADONLY, 1, 0);
     let close = ctl(h, "BUTTON", t!("Закрыть", "Close", tw: "關閉", uk: "Закрити", es: "Cerrar"), WS_TABSTOP | BS_DEFPUSHBUTTON as u32, 0, IDOK as usize);
     let (cx, cy) = client(h);
     place(e, px(10), px(10), cx - px(20), cy - px(56));

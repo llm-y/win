@@ -2,7 +2,8 @@ use super::codec::{MAX, decode};
 use super::session_store::{Payload, SaveTab, base_file, clear_session_in, enabled_in, load_session_in, save_session_in, set_enabled_in, tab_file};
 use super::state::*;
 use super::tabs::{new_tab, switch};
-use crate::gui::*;
+use super::{lang, look};
+use crate::{gui::*, sci};
 use std::fs;
 use std::path::PathBuf;
 use windows_sys::Win32::Foundation::{CloseHandle, ERROR_ALREADY_EXISTS, GetLastError, HANDLE, WAIT_ABANDONED, WAIT_OBJECT_0};
@@ -28,7 +29,7 @@ impl Drop for SessionIoLock {
 }
 
 fn dir_hash(dir: &std::path::Path) -> u64 {
-    super::tabs::norm_key(&dir.to_string_lossy())
+    super::same_file::norm_key(&dir.to_string_lossy())
         .bytes()
         .fold(0xcbf2_9ce4_8422_2325, |h, b| (h ^ u64::from(b)).wrapping_mul(0x0100_0000_01b3))
 }
@@ -93,14 +94,14 @@ pub(super) fn persist_session() -> bool {
     let mut next_ids = Vec::with_capacity(docs.len());
     let tabs: Vec<SaveTab> = docs.iter().map(|d| {
         let e = d.edit as HWND;
-        let is_mod = modified(e);
+        let is_mod = modified(d);
         let (text, text_id) = if !(is_mod || d.path.is_none()) {
             (Payload::Absent, 0)
         } else if d.text_id != 0 && tab_file(&dir, d.text_id).is_file() {
             (Payload::Reuse(d.text_id), d.text_id)
         } else {
             let id = alloc_payload_id();
-            (Payload::Write(id, text(e).replace("\r\n", "\n").replace('\r', "\n")), id)
+            (Payload::Write(id, sci::text(e)), id)
         };
         let (disk, base_id) = match (is_mod && d.path.is_some(), d.disk.as_deref()) {
             (true, Some(_)) if d.base_id != 0 && base_file(&dir, d.base_id).is_file() => (Payload::Reuse(d.base_id), d.base_id),
@@ -111,7 +112,7 @@ pub(super) fn persist_session() -> bool {
             _ => (Payload::Absent, 0),
         };
         next_ids.push((d.edit, text_id, base_id));
-        SaveTab { path: d.path.clone(), enc: d.enc, lf: d.lf, modified: is_mod, text, disk }
+        SaveTab { path: d.path.clone(), enc: d.enc, lf: sci::eol(e) == "\n", modified: is_mod, text, disk }
     }).collect();
     if save_session_in(&dir, CUR.get().min(tabs.len() - 1), &tabs).is_err() {
         return false;
@@ -178,13 +179,23 @@ pub(super) fn on_session_sync(on: bool) {
 
 fn push_restored_tab(text: &str, is_mod: bool, path: Option<PathBuf>, enc: super::codec::Enc, lf: bool, disk: Option<Vec<u8>>, text_id: u64, base_id: u64) {
     new_tab();
-    let e = edit();
-    set_text(e, text);
-    send(e, EM_EMPTYUNDOBUFFER, 0, 0);
-    send(e, EM_SETMODIFY, is_mod as usize, 0);
+    let e = doc().edit as HWND;
+    // sessions written before 0.8.26 hold bare LF whatever the file had
+    if !lf && !text.contains('\r') {
+        sci::load(e, &text.replace('\n', "\r\n"));
+    } else {
+        sci::load(e, text);
+        if lf {
+            send(e, sci::msgs::SCI_SETEOLMODE, 2, 0);
+        }
+    }
+    if is_mod {
+        sci::set_dirty(e);
+    }
+    look::set_lang(e, lang::detect(path.as_deref(), text));
     DOCS.with_borrow_mut(|all| {
         let d = &mut all[CUR.get()];
-        (d.path, d.enc, d.lf, d.disk, d.text_id, d.base_id) = (path, enc, lf, disk.map(Into::into), text_id, base_id);
+        (d.path, d.enc, d.disk, d.text_id, d.base_id) = (path, enc, disk.map(Into::into), text_id, base_id);
     });
 }
 

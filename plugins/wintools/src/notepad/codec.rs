@@ -1,7 +1,7 @@
 use std::path::Path;
 use windows_sys::Win32::Globalization::{CP_ACP, MultiByteToWideChar, WideCharToMultiByte};
 
-pub(super) const MAX: u64 = 50 << 20;
+pub(super) const MAX: u64 = 200 << 20;
 
 /// How the file was stored; saving keeps it, so opening and saving changes nothing else.
 #[derive(Clone, Copy, PartialEq, Debug)]
@@ -11,6 +11,20 @@ pub enum Enc {
     Utf16Le,
     Utf16Be,
     Ansi,
+}
+
+impl Enc {
+    pub(super) const ALL: [Enc; 5] = [Enc::Utf8, Enc::Utf8Bom, Enc::Utf16Le, Enc::Utf16Be, Enc::Ansi];
+
+    pub(super) fn name(self) -> &'static str {
+        match self {
+            Enc::Utf8 => "UTF-8",
+            Enc::Utf8Bom => "UTF-8 BOM",
+            Enc::Utf16Le => "UTF-16 LE",
+            Enc::Utf16Be => "UTF-16 BE",
+            Enc::Ansi => "ANSI",
+        }
+    }
 }
 
 pub(super) fn ansi_to_string(b: &[u8]) -> String {
@@ -77,48 +91,6 @@ pub fn encode(s: &str, e: Enc) -> Option<Vec<u8>> {
         Enc::Utf16Be => [0xFE, 0xFF].into_iter().chain(s.encode_utf16().flat_map(u16::to_be_bytes)).collect(),
         Enc::Ansi => string_to_ansi(s)?,
     })
-}
-
-/// Case-insensitive replacement of every match; returns the new text and how many there were.
-pub fn replace_all(text: &str, needle: &str, with: &str) -> (String, usize) {
-    let low = |c: char| c.to_lowercase().next().unwrap_or(c);
-    let n: Vec<char> = needle.chars().map(low).collect();
-    if n.is_empty() {
-        return (text.to_owned(), 0);
-    }
-
-    // KMP fallback lengths let repeated prefixes reuse comparisons without buffering the document.
-    let mut prefix = vec![0; n.len()];
-    let mut matched = 0;
-    for i in 1..n.len() {
-        while matched > 0 && n[i] != n[matched] {
-            matched = prefix[matched - 1];
-        }
-        matched += usize::from(n[i] == n[matched]);
-        prefix[i] = matched;
-    }
-
-    let (mut out, mut copied, mut count) = (String::with_capacity(text.len()), 0, 0);
-    matched = 0;
-    for (i, c) in text.char_indices() {
-        let folded = low(c);
-        while matched > 0 && folded != n[matched] {
-            matched = prefix[matched - 1];
-        }
-        matched += usize::from(folded == n[matched]);
-        if matched == n.len() {
-            let end = i + c.len_utf8();
-            // Case variants can differ in byte length. Walk back only over this non-overlapping match.
-            let (start, _) = text[..end].char_indices().nth_back(n.len() - 1).unwrap();
-            out.push_str(&text[copied..start]);
-            out.push_str(with);
-            copied = end;
-            count += 1;
-            matched = 0;
-        }
-    }
-    out.push_str(&text[copied..]);
-    (out, count)
 }
 
 /// Writes beside the target and swaps it in: a failed write leaves the old file whole. An existing file keeps its

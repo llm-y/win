@@ -1,33 +1,47 @@
-//! Tabs of RichEdit controls in plain-text mode: many-step undo and redo, find and replace, zoom, font and printing.
-mod actions;
+//! Tabs of Scintilla boxes (`crate::sci`): colours for code, find and replace, macros, two panes. `commands.rs` is the way in.
 mod codec;
+mod commands;
 mod conflict;
+mod editing;
+mod find;
+mod ids;
+mod keys;
+mod lang;
+mod lines;
+mod look;
+mod macros;
+mod menus;
+mod prefs;
 mod print;
+mod same_file;
 mod session;
 mod session_store;
+mod split;
 mod state;
 mod tabs;
+mod texts;
+mod window;
 
 pub use codec::{decode, write_atomic};
+pub use look::apply as recolour;
 
-use actions::proc;
+use crate::gui::*;
+use same_file::{hand_over, tab_of};
 use session::{enabled as session_enabled, restore_session};
 use state::{DOCS, OWNS_SESSION, RESTORING, titles};
-use tabs::{hand_over, new_tab, open, switch, tab_of};
-use crate::gui::*;
-use windows_sys::Win32::System::LibraryLoader::LoadLibraryW;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
+use tabs::{new_tab, open, switch};
+use window::proc;
 
 pub fn run(path: Option<PathBuf>) {
     // the file is already open in a running notepad: that window comes forward on its tab, no second copy of it (#685)
     if path.as_deref().is_some_and(hand_over) {
         return;
     }
-    unsafe { LoadLibraryW(w("Msftedit.dll").as_ptr()) };
     let _session_lock = session::claim_session_owner();
     let owns = _session_lock.is_some();
     OWNS_SESSION.set(owns);
-    let h = window("wintools-notepad", "", 860, 600, proc, MAIN, 0);
+    let h = window("wintools-notepad", "", 980, 680, proc, MAIN, 0);
     let restored = owns && session_enabled() && restore_session();
     if !restored {
         // Keep a failed restore's session.tsv untouched until the user edits, opens or saves.
@@ -47,26 +61,23 @@ pub fn run(path: Option<PathBuf>) {
             }
             DOCS.with_borrow_mut(|d| {
                 let i = state::CUR.get();
-                d[i].path = Some(p);
+                d[i].path = Some(p.clone());
             });
+            look::set_lang(state::doc().edit as HWND, lang::detect(Some(Path::new(&p)), ""));
             titles();
         }
     }
-    let ctrl = |k: u16, id| (true, k, id);
-    crate::gui::run(h, &[
-        ctrl(b'N' as u16, 1), ctrl(b'O' as u16, 2), ctrl(b'S' as u16, 3), ctrl(b'F' as u16, 6), (false, VK_F3, 7), ctrl(b'A' as u16, 8), ctrl(b'P' as u16, 9),
-        ctrl(b'W' as u16, 10), ctrl(b'H' as u16, 13), ctrl(b'Y' as u16, 12), ctrl(VK_OEM_PLUS, 15), ctrl(VK_OEM_MINUS, 16), ctrl(b'0' as u16, 17), ctrl(VK_TAB, 18),
-    ]);
+    run_with(h, keys::filter);
 }
 
 
 #[cfg(test)]
 mod tests {
-    use super::codec::{Enc, decode, encode, nul_preview, replace_all};
+    use super::codec::{Enc, decode, encode, nul_preview};
     use super::conflict::{Change, diff};
     use super::state::Doc;
     use std::path::PathBuf;
-    use super::tabs::{norm_key, same_key};
+    use super::same_file::{norm_key, same_key};
 
     #[test]
     fn every_encoding_survives_a_round_trip() {
@@ -109,7 +120,7 @@ mod tests {
     #[test]
     fn cloning_a_tab_shares_its_disk_bytes_instead_of_copying_them() {
         let bytes = vec![b'x'; 1 << 20];
-        let d = Doc { edit: 0, tab: 0, path: None, enc: Enc::Utf8, lf: false, disk: Some(bytes.clone().into()), text_id: 0, base_id: 0 };
+        let d = Doc { edit: 0, tab: 0, path: None, enc: Enc::Utf8, disk: Some(bytes.clone().into()), text_id: 0, base_id: 0 };
         let copy = d.clone();
         assert!(std::rc::Rc::ptr_eq(d.disk.as_ref().unwrap(), copy.disk.as_ref().unwrap()));
         assert_eq!(copy.disk.as_deref(), Some(bytes.as_slice()));
@@ -135,19 +146,5 @@ mod tests {
         assert_eq!(show("same", "same"), ["  same"]);
         assert_eq!(show("a\nb", "a"), ["  a", "- b"]);
         assert_eq!(diff(&"x\n".repeat(3000), &"y\n".repeat(3000)), None);
-    }
-
-    #[test]
-    fn replace_reuses_partial_matches_and_keeps_original_byte_boundaries() {
-        assert_eq!(replace_all("aaabaaaab", "aab", "X"), ("aXaaX".to_string(), 2));
-        assert_eq!(replace_all("🙂Kİki!", "ki", "x"), ("🙂xx!".to_string(), 2));
-        assert_eq!(replace_all("aBaBa", "aba", ""), ("Ba".to_string(), 1));
-    }
-
-    #[test]
-    fn replaces_every_match_in_any_case() {
-        assert_eq!(replace_all("Да да дА!", "да", "нет"), ("нет нет нет!".to_string(), 3));
-        assert_eq!(replace_all("aaa", "aa", "b"), ("ba".to_string(), 1));
-        assert_eq!(replace_all("abc", "", "x"), ("abc".to_string(), 0));
     }
 }

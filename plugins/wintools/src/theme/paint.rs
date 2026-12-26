@@ -79,7 +79,10 @@ pub(super) fn draw_button(c: &NMCUSTOMDRAW) -> Option<LRESULT> {
             let base = if kind == KIND_FLAT_STRIP { strip() } else { p.bg };
             fill(c.hdc, &c.rc, base);
             let t = if pressed { 1.0 } else { level };
-            if t > 0.0 {
+            // a switch that is on stays lit
+            if active {
+                draw::round(c.hdc, &c.rc, radius, mix(base, p.accent, 0.3 + t * 0.1), None);
+            } else if t > 0.0 {
                 draw::round(c.hdc, &c.rc, radius, mix(base, p.hover, t), None);
             }
             label(c.hdc, &caption, c.rc, p.text, DT_CENTER | DT_NOPREFIX);

@@ -147,6 +147,18 @@ pub fn apply_icon(h: HWND) {
 
 /// Shows the window and pumps messages. `keys`: (Ctrl held, virtual key, command id) sent to the window as WM_COMMAND.
 pub fn run(main: HWND, keys: &[(bool, u16, usize)]) {
+    run_with(main, |m| {
+        let ctrl = unsafe { GetKeyState(VK_CONTROL as i32) < 0 && GetKeyState(VK_MENU as i32) >= 0 }; // AltGr is Ctrl+Alt: it types letters
+        let key = (m.message == WM_KEYDOWN).then(|| keys.iter().find(|k| k.0 == ctrl && k.1 as usize == m.wParam)).flatten();
+        key.is_some_and(|k| {
+            send(main, WM_COMMAND, k.2, 0);
+            true
+        })
+    });
+}
+
+/// The same with the tool's own look at each message of the window: true = it is done with.
+pub fn run_with(main: HWND, filter: impl Fn(&MSG) -> bool) {
     set_identity(main);
     theme::attach(main);
     crate::anim::open(main);
@@ -154,12 +166,8 @@ pub fn run(main: HWND, keys: &[(bool, u16, usize)]) {
         ShowWindow(main, SW_SHOW);
         let mut m: MSG = std::mem::zeroed();
         while winy_common::msg::next(&mut m) {
-            let ctrl = GetKeyState(VK_CONTROL as i32) < 0 && GetKeyState(VK_MENU as i32) >= 0; // AltGr is Ctrl+Alt: it types letters
-            if m.message == WM_KEYDOWN && GetAncestor(m.hwnd, GA_ROOT) == main {
-                if let Some(k) = keys.iter().find(|k| k.0 == ctrl && k.1 as usize == m.wParam) {
-                    send(main, WM_COMMAND, k.2, 0);
-                    continue;
-                }
+            if GetAncestor(m.hwnd, GA_ROOT) == main && filter(&m) {
+                continue;
             }
             TranslateMessage(&m);
             DispatchMessageW(&m);

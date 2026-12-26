@@ -8,7 +8,6 @@ mod draw;
 mod disks;
 mod events;
 mod gui;
-mod look_order;
 mod notepad;
 mod notify;
 mod player;
@@ -16,7 +15,7 @@ mod redirect;
 mod regedit;
 mod regperm;
 mod regsearch;
-mod richedit;
+mod sci;
 mod theme;
 
 /// Order = icon resource ids 1.. in app.rc.
