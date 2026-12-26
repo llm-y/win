@@ -17,9 +17,10 @@ foreach ($r in $runs) {
     $sel = $r[1]
     cargo clippy --locked @sel --all-targets -- -D warnings; $c = $LASTEXITCODE
     if ($c) { $failed = @('clippy') } else {
-        # all of them, not only up to the first package that fails
-        cargo test --locked @sel --no-fail-fast | Tee-Object -Variable log; $c = $LASTEXITCODE
-        $failed = @($log | Select-String '^test .* FAILED$|panicked at ' -Context 0, 3 | ForEach-Object { (@($_.Line) + $_.Context.PostContext) -join ' | ' })
+        # all of them, not only up to the first package that fails; cmd joins the streams: a test program that crashes is named in
+        # the second one, which PowerShell 5 would take for an error of its own
+        cmd /c "cargo test --locked $sel --no-fail-fast 2>&1" | Tee-Object -Variable log; $c = $LASTEXITCODE
+        $failed = @($log | Select-String '^test .* FAILED$|panicked at |^error|exit code: ' -Context 0, 3 | ForEach-Object { (@($_.Line) + $_.Context.PostContext) -join ' | ' })
     }
     # on GitHub the log is only for those who sign in, an annotation is for everyone
     if ($c -and $env:GITHUB_ACTIONS) { Write-Host "::error title=check::$(($failed | Select-Object -First 40) -replace '%', '%25' -join '%0A')" }

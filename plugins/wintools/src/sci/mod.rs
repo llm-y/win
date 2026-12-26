@@ -46,12 +46,14 @@ pub struct Note {
 
 unsafe extern "C" {
     fn Scintilla_RegisterClasses(module: *mut c_void) -> i32;
+    fn winy_ready();
     fn winy_lexer(name: *const u8, len: usize) -> *mut c_void;
 }
 
 pub fn create(parent: HWND, id: usize) -> HWND {
     static ONCE: std::sync::Once = std::sync::Once::new();
     ONCE.call_once(|| unsafe {
+        winy_ready();
         Scintilla_RegisterClasses(GetModuleHandleW(std::ptr::null()));
     });
     let e = ctl(parent, CLASS, "", WS_VSCROLL | WS_HSCROLL | WS_CLIPCHILDREN, 0, id);
@@ -180,6 +182,20 @@ pub fn set_dirty(e: HWND) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The search in folders has a box in a thread of its own.
+    #[test]
+    fn boxes_in_several_threads_look_up_letter_cases_at_once() {
+        let work = || {
+            let e = create(HWND_MESSAGE, 1);
+            load(e, &"Ж ä Σ ".repeat(200));
+            send(e, SCI_SETSEL, 0, len(e));
+            send(e, SCI_UPPERCASE, 0, 0);
+            assert!(text(e).starts_with("Ж Ä Σ"));
+            unsafe { DestroyWindow(e) };
+        };
+        std::thread::scope(|s| (0..8).for_each(|_| _ = s.spawn(work)));
+    }
 
     #[test]
     fn line_ends_follow_the_first_one() {
