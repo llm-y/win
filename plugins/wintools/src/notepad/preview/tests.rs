@@ -46,7 +46,7 @@ fn words_come_out_without_their_marks() {
 
 #[test]
 fn styles_are_groups_that_end() {
-    assert!(rtf("**b**").contains("{\\b b}") && rtf("*i*").contains("{\\i i}") && rtf("~~s~~").contains("{\\strike s}"));
+    assert!(rtf("**b**").contains("{\\b b}") && rtf("*i*").contains("{\\i i}") && !rtf("|a|\n|-|\n\nb").contains("\\b a\\cell") && rtf("~~s~~").contains("{\\strike s}"));
     assert!(rtf("# H").contains("\\fs42") && rtf("### H").contains("\\fs27"));
     for md in ["**a *b", "> - [ ] **x**\n> ```\n> {", "|a|b|\n|-|-|\n|{|}|", "[a](b", "`"] {
         let r = rtf(md).replace("\\\\", "").replace("\\{", "").replace("\\}", "");

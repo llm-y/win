@@ -41,7 +41,7 @@ pub(super) fn render(md: &str, sheet: &Sheet) -> (String, Vec<String>) {
         colours.push_str(&format!("\\red{}\\green{}\\blue{};", c & 255, c >> 8 & 255, c >> 16 & 255));
     }
     let head = "{\\rtf1\\ansi\\ansicpg1252\\deff0\\uc1{\\fonttbl{\\f0\\fswiss Segoe UI;}{\\f1\\fmodern Consolas;}}";
-    (format!("{head}{{\\colortbl;{colours}}}\\viewkind4\n{}}}", p.out.rtf), p.out.links)
+    (format!("{head}{{\\colortbl;{colours}}}\\viewkind4\\plain\n{}}}", p.out.rtf), p.out.links)
 }
 
 fn names(lines: &[&str]) -> Vec<(String, String)> {
@@ -222,8 +222,9 @@ impl Page {
         for (n, r) in [&head].into_iter().chain(&rows).enumerate() {
             let shade = if n == 0 { "\\clcbpat3" } else { "" };
             self.row(ind, &widths, &format!("{edge}{shade}"), |o, i| {
-                o.raw(&format!("{}\\f0\\fs{size}\\cf{TEXT}{} ", how[i], if n == 0 { "\\b" } else { "\\b0" }));
+                o.raw(&format!("{}{{\\f0\\fs{size}\\cf{TEXT}{} ", how[i], if n == 0 { "\\b" } else { "" }));
                 o.inline(r.get(i).map_or("", String::as_str));
+                o.raw("}");
             });
         }
         self.gap();
