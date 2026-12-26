@@ -1,6 +1,7 @@
 //! Proxy, VPN, disk cleanup, Night Light, and installed programs helpers.
 
 mod apps;
+pub(crate) mod background;
 mod cleanup;
 mod night;
 mod proxy_vpn;

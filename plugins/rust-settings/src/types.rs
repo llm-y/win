@@ -158,6 +158,7 @@ pub(crate) enum Cmd {
     WinyOpen, // the window that adds and removes components
     /// The uninstall command and the program's icon (file, index).
     Uninstall(String, Option<(String, i32)>),
+    RemoveBackground(&'static str, String), // see ext/background.rs
     BtPair(String),
     BtDevice(String), // a paired device: click connects, right click offers to remove it
     BtScan,
@@ -203,7 +204,6 @@ pub(crate) enum Cmd {
     RemoveExclusion(String),
     UploadSite(String), // takes a site off the upload guard after a second click
 }
-
 
 pub(crate) struct Page {
     pub(crate) title: String,

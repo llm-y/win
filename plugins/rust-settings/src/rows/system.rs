@@ -141,7 +141,10 @@ pub(crate) fn dynamic(page: usize, apps: &mut Option<Vec<ext::App>>) -> Option<V
             let Some(list) = apps else {
                 return Some(vec![Row::Header(t!("Загрузка…", "Loading…", ja: "読み込み中…", pt: "Carregando…", zh: "正在加载…", es: "Cargando…", de: "Wird geladen …", fr: "Chargement…", tr: "Yükleniyor…", tw: "載入中…", ko: "불러오는 중…", uk: "Завантаження…").into())]);
             };
-            Some(APP.with_borrow(|a| apps_rows(list, &a.app_query, BY_DATE.load(std::sync::atomic::Ordering::Relaxed))))
+            let (query, by_date) = (APP.with_borrow(|a| a.app_query.clone()), BY_DATE.load(std::sync::atomic::Ordering::Relaxed));
+            let mut rows = if query.is_empty() { ext::background::rows(list) } else { vec![] };
+            rows.extend(apps_rows(list, &query, by_date));
+            Some(rows)
         }
         WU_PAGE => Some(wu_rows()),
         DEFAULT_APPS_PAGE => Some(default_apps::rows()),
