@@ -39,6 +39,10 @@ console handles as its std handles. `Command` hands them to every child, and eac
 (os error 6). Clear them once (`detach_console` in `ReShell/src/main.rs`), or give each `Command` null stdio (`quiet` in rs-shell).
 Do not drop the error with `let _ =`: log it, or the failure is silent.
 
+A program that a logon task or the bar starts must not be a console exe: Windows opens a black window for it before its first line
+runs, and people take that for a virus. Give it `windows_subsystem = "windows"`; if it also has command line switches, call
+`winy_common::parent_console()` before they print.
+
 ## Never run what hides or replaces the shell
 
 `topbar` hides the taskbar, `rs` replaces Windows Search, `rust-explorer --desktop` takes over the desktop, and `rust-explorer` as the

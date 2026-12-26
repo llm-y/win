@@ -11,6 +11,8 @@
 // shortcuts: Win+D only minimizes ordinary top-level windows (no per-monitor / virtual-desktop logic),
 // Run .exe entries are started directly via winy_common::launch::new_instance (CreateProcessW / ShellExecuteW; Task Manager's disabled list in StartupApproved is honoured; no
 // RunOnce, no startup-delay rules), topbar's "open" still shells out to explorer.exe for /select; upgrade when those matter.
+// No console: Windows opened a black window for it at every sign-in (the logon task gives a console exe one of its own)
+#![cfg_attr(not(test), windows_subsystem = "windows")]
 mod autostart;
 mod lnk;
 mod overlay;
@@ -43,6 +45,9 @@ fn reg(args: &[&str]) -> Option<String> {
 
 fn main() {
     let a: Vec<String> = winy_common::launch::args().skip(1).collect();
+    if !matches!(a.first().map(String::as_str), None | Some("--overlay")) {
+        winy_common::parent_console(); // the switches below answer in the terminal
+    }
     let code = match a.iter().map(String::as_str).collect::<Vec<_>>().as_slice() {
         [] => { if !bootstrap() { run_shell(); } 0 }
         ["--overlay"] => { overlay(); 0 }

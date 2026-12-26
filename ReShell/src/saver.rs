@@ -1,7 +1,8 @@
 //! Replacement for SuperSaver.ps1: 60 Hz, Power Saver-based scheme, launchers closed.
-use std::{fs, path::PathBuf, process::Command};
+use std::{fs, os::windows::process::CommandExt, path::PathBuf, process::Command};
 use windows_sys::Win32::Graphics::Gdi::*;
 
+const NO_WINDOW: u32 = 0x0800_0000;
 const NAME: &str = "SuperSaver";
 const SAVER: &str = "a1841308-3541-4fab-bc81-f71556f20b4a"; // built-in Power Saver
 const BALANCED: &str = "381b4222-f694-41f0-9685-ff5bb260df2e";
@@ -31,7 +32,7 @@ fn set_hz(hz: u32) -> bool {
 }
 
 fn powercfg(args: &[&str]) -> String {
-    Command::new("powercfg").args(args).output().map(|o| String::from_utf8_lossy(&o.stdout).into_owned()).unwrap_or_default()
+    Command::new("powercfg").args(args).creation_flags(NO_WINDOW).output().map(|o| String::from_utf8_lossy(&o.stdout).into_owned()).unwrap_or_default()
 }
 
 /// GUID of our scheme from `powercfg /l`, if it exists.
@@ -63,7 +64,7 @@ pub fn run(on: bool) -> i32 {
     let mut kill = Command::new("taskkill");
     kill.arg("/F");
     for n in LAUNCHERS { kill.args(["/IM", &format!("{n}.exe")]); }
-    let _ = kill.output(); // not running -> error exit, ignored on purpose
+    let _ = kill.creation_flags(NO_WINDOW).output(); // not running -> error exit, ignored on purpose
 
     let g = match existing.or_else(|| guid_in(&powercfg(&["/duplicatescheme", SAVER]))) {
         Some(g) => g,

@@ -1,10 +1,15 @@
+// No console: Windows opened a black window for it at every sign-in (the logon task gives a console exe one of its own)
+#![cfg_attr(not(test), windows_subsystem = "windows")]
 mod saver;
 mod watchdog;
 
 fn main() {
     let a: Vec<String> = winy_common::launch::args().skip(1).collect();
     let code = match a.iter().map(String::as_str).collect::<Vec<_>>().as_slice() {
-        ["saver", m @ ("on" | "off")] => saver::run(*m == "on"),
+        ["saver", m @ ("on" | "off")] => {
+            winy_common::parent_console();
+            saver::run(*m == "on")
+        }
         ["hotkeys"] | [] => {
             // one watchdog per session: the copy in Program Files and the one in the user folder must not both run
             unsafe {
@@ -13,11 +18,12 @@ fn main() {
                 CreateMutexW(std::ptr::null(), 0, name.as_ptr());
                 if GetLastError() == ERROR_ALREADY_EXISTS { std::process::exit(0); }
             }
-            detach_console(); // console exe, but the watchdog needs no window
+            detach_console(); // started from a terminal it would go with it
             watchdog::run(); // brings the taskbar back if topbar dies (global Win+ hotkeys live in topbar's elevated hook)
             0
         }
         _ => {
+            winy_common::parent_console();
             eprintln!("{}", winy_common::t!("usage: reshell saver on|off | hotkeys (default)", "usage: reshell saver on|off | hotkeys (default)", tw: "用法：reshell saver on|off | hotkeys（預設）", uk: "використання: reshell saver on|off | hotkeys (типово)", es: "uso: reshell saver on|off | hotkeys (predeterminado)"));
             2
         }
@@ -32,7 +38,7 @@ fn data_dir() -> std::path::PathBuf {
     dir
 }
 
-/// Leaves the console reshell was started with (the logon task and `launch::program` give a console exe one of its own).
+/// Leaves the console reshell was started with, if any.
 /// FreeConsole closes the console's handles but leaves them set as the std handles, and `Command` hands the std handles to
 /// every child: each start failed with "The handle is invalid" (os error 6), so the watchdog never brought anything back.
 /// With no std handles a child simply gets none.
