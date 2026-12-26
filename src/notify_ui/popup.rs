@@ -1,17 +1,14 @@
+use super::card::{Card, Icon, Part, W};
 use super::toast::{label_not_now, label_update_now, launch_update, notify_body, notify_title};
 use crate::*;
 
-const NW: f32 = 368.0;
-const NH: f32 = 128.0;
-
-const ID_NOT_NOW: usize = 1;
-const ID_UPDATE_NOW: usize = 2;
 const TIMER_DISMISS: usize = 1;
+const STAY: u32 = 20_000;
 
 struct NotifyData {
     version: String,
     scale: f32,
-    hover: Option<usize>,
+    hover: Option<Part>,
 }
 
 thread_local! {
@@ -25,16 +22,16 @@ pub(super) fn spx(s: f32, v: f32) -> i32 {
     (v * s).round() as i32
 }
 
-fn btn_not_now() -> Box4 { [NW - 224.0, NH - 44.0, NW - 122.0, NH - 14.0] }
-fn btn_update_now() -> Box4 { [NW - 114.0, NH - 44.0, NW - 14.0, NH - 14.0] }
+fn card(version: &str) -> Card {
+    Card { icon: Icon::New, title: notify_title(version), body: notify_body().to_string(), link: false, left: label_not_now(), right: label_update_now() }
+}
 
-fn hit(x: i32, y: i32, s: f32) -> Option<usize> {
-    let lx = x as f32 / s;
-    let ly = y as f32 / s;
-    let inside = |b: Box4| lx >= b[0] && lx < b[2] && ly >= b[1] && ly < b[3];
-    if inside(btn_not_now()) { Some(ID_NOT_NOW) }
-    else if inside(btn_update_now()) { Some(ID_UPDATE_NOW) }
-    else { None }
+fn hit(lp: LPARAM) -> Option<Part> {
+    ND.with_borrow(|d| {
+        let n = d.as_ref()?;
+        let c = card(&n.version);
+        c.hit(lp, n.scale, unsafe { c.height(n.scale) })
+    })
 }
 
 pub(super) unsafe fn n_round_fill(g: *mut GpGraphics, b: Box4, rad: f32, s: f32, color: u32) {
@@ -75,123 +72,49 @@ pub(super) unsafe fn n_text(dc: HDC, text: &str, b: Box4, s: f32, size: f32, wt:
     DeleteObject(f);
 }
 
-unsafe fn paint(hwnd: HWND) {
-    let mut ps: PAINTSTRUCT = zeroed();
-    let dc = BeginPaint(hwnd, &mut ps);
-    let mut rc = RECT::default();
-    GetClientRect(hwnd, &mut rc);
-    let (cw, ch) = (rc.right, rc.bottom);
-    if cw <= 0 || ch <= 0 {
-        EndPaint(hwnd, &ps);
-        return;
-    }
-    let mem = CreateCompatibleDC(dc);
-    let bmp = CreateCompatibleBitmap(dc, cw, ch);
-    let old = SelectObject(mem, bmp);
-    let mut g = null_mut::<GpGraphics>();
-    GdipCreateFromHDC(mem, &mut g);
-    GdipSetSmoothingMode(g, SmoothingModeAntiAlias);
-
-    let (ver, s, hover) = ND.with_borrow(|d| d.as_ref().map(|n| (n.version.clone(), n.scale, n.hover)).unwrap_or_default());
-
-    let bg = CreateSolidBrush(rgb(26, 26, 26));
-    FillRect(mem, &rc, bg);
-    DeleteObject(bg);
-    let brd = CreateSolidBrush(BORDER);
-    FrameRect(mem, &rc, brd);
-    DeleteObject(brd);
-    let acc = CreateSolidBrush(ACCENT);
-    FillRect(mem, &RECT { left: 0, top: 0, right: cw, bottom: spx(s, 3.0) }, acc);
-    DeleteObject(acc);
-
-    n_round_fill(g, [16.0, 20.0, 26.0, 30.0], 5.0, s, ACCENT);
-    let title = notify_title(&ver);
-    n_text(mem, &title, [34.0, 14.0, NW - 16.0, 38.0], s, 14.0, 600, TEXT, DT_LEFT | DT_SINGLELINE | DT_VCENTER | DT_END_ELLIPSIS);
-    n_text(mem, notify_body(), [16.0, 42.0, NW - 16.0, 74.0], s, 11.8, 400, DIM, DT_LEFT | DT_WORDBREAK);
-
-    let nn = btn_not_now();
-    let nn_bg = if hover == Some(ID_NOT_NOW) { lerp(PANEL, TEXT, 0.10) } else { PANEL };
-    n_round_box(g, nn, 6.0, s, nn_bg, BORDER);
-    n_text(mem, label_not_now(), nn, s, 12.0, 600, TEXT, DT_CENTER | DT_SINGLELINE | DT_VCENTER);
-
-    let un = btn_update_now();
-    let un_bg = if hover == Some(ID_UPDATE_NOW) { lerp(ACCENT, TEXT, 0.14) } else { ACCENT };
-    n_round_box(g, un, 6.0, s, un_bg, un_bg);
-    n_text(mem, label_update_now(), un, s, 12.0, 600, rgb(18, 18, 18), DT_CENTER | DT_SINGLELINE | DT_VCENTER);
-
-    GdipDeleteGraphics(g);
-    BitBlt(dc, 0, 0, cw, ch, mem, 0, 0, SRCCOPY);
-    SelectObject(mem, old);
-    DeleteObject(bmp);
-    DeleteDC(mem);
-    EndPaint(hwnd, &ps);
-}
-
 unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) -> LRESULT {
     match msg {
-        WM_PAINT => { paint(hwnd); 0 }
-        WM_TIMER => {
-            if wp == TIMER_DISMISS {
-                DestroyWindow(hwnd);
-            }
-            0
+        WM_PAINT => {
+            let Some((c, s, hover)) = ND.with_borrow(|d| d.as_ref().map(|n| (card(&n.version), n.scale, n.hover))) else { return DefWindowProcW(hwnd, msg, wp, lp) };
+            c.paint(hwnd, s, hover);
+        }
+        WM_ERASEBKGND => return 1,
+        WM_TIMER if wp == TIMER_DISMISS => {
+            DestroyWindow(hwnd);
         }
         WM_MOUSEMOVE => {
-            let (x, y) = ((lp & 0xFFFF) as i16 as i32, ((lp >> 16) & 0xFFFF) as i16 as i32);
-            let changed = ND.with_borrow_mut(|d| {
-                let Some(n) = d.as_mut() else { return false };
-                let h = hit(x, y, n.scale);
-                let ch = n.hover != h;
-                n.hover = h;
-                ch
-            });
-            if changed { InvalidateRect(hwnd, null(), 0); }
-            0
-        }
-        WM_LBUTTONDOWN => {
-            let (x, y) = ((lp & 0xFFFF) as i16 as i32, ((lp >> 16) & 0xFFFF) as i16 as i32);
-            let action = ND.with_borrow(|d| {
-                let n = d.as_ref()?;
-                Some((hit(x, y, n.scale)?, n.version.clone()))
-            });
-            if let Some((id, ver)) = action {
-                match id {
-                    ID_NOT_NOW => { DestroyWindow(hwnd); }
-                    ID_UPDATE_NOW => {
-                        launch_update(&ver);
-                        DestroyWindow(hwnd);
-                    }
-                    _ => {}
-                }
+            SetTimer(hwnd, TIMER_DISMISS, STAY, None); // being read: the time starts again
+            let h = hit(lp);
+            if ND.with_borrow_mut(|d| d.as_mut().is_some_and(|n| std::mem::replace(&mut n.hover, h) != h)) {
+                InvalidateRect(hwnd, null(), 0);
             }
-            0
         }
-        WM_DESTROY => { PostQuitMessage(0); 0 }
-        _ => DefWindowProcW(hwnd, msg, wp, lp),
+        WM_LBUTTONUP => {
+            let Some(part) = hit(lp) else { return 0 };
+            if part == Part::Right {
+                launch_update(&ND.with_borrow(|d| d.as_ref().map(|n| n.version.clone()).unwrap_or_default()));
+            }
+            DestroyWindow(hwnd);
+        }
+        WM_DESTROY => PostQuitMessage(0),
+        _ => return DefWindowProcW(hwnd, msg, wp, lp),
     }
+    0
 }
 
 pub(super) fn show_custom_popup(version: &str) {
     let s = ui::scale();
     ND.set(Some(NotifyData { version: version.to_string(), scale: s, hover: None }));
     unsafe {
-        popup_window("WinyUpdateNotify", wndproc, s, NW, NH, |hwnd| {
-            SetTimer(hwnd, TIMER_DISMISS, 20_000, None);
+        let h = card(version).height(s);
+        popup_window("WinyUpdateNotify", wndproc, s, W, h, |hwnd| {
+            SetTimer(hwnd, TIMER_DISMISS, STAY, None);
         });
     }
 }
 
-type WndProc = unsafe extern "system" fn(HWND, u32, WPARAM, LPARAM) -> LRESULT;
-
-/// Shows a `w` x `h` popup at the lower right, above the bar, and runs it until it is closed.
-pub(super) unsafe fn popup_window(class: &str, wndproc: WndProc, s: f32, w: f32, h: f32, ready: impl FnOnce(HWND)) {
-    let (mut token, mut input): (usize, GdiplusStartupInput) = (0, zeroed());
-    input.GdiplusVersion = 1;
-    GdiplusStartup(&mut token, &input, null_mut());
-    let hi = GetModuleHandleW(null());
-    let cls = wide(class);
-    RegisterClassW(&WNDCLASSW { lpfnWndProc: Some(wndproc), hInstance: hi, hCursor: LoadCursorW(null_mut(), IDC_ARROW), lpszClassName: cls.as_ptr(), ..zeroed() });
-
+/// The lower right corner, above the bar: x, y, width, height in px.
+pub(super) unsafe fn place(s: f32, w: f32, h: f32) -> (i32, i32, i32, i32) {
     let (w, h) = (spx(s, w), spx(s, h));
     let mut wa = RECT::default();
     SystemParametersInfoW(SPI_GETWORKAREA, 0, (&mut wa as *mut RECT).cast(), 0);
@@ -205,6 +128,21 @@ pub(super) unsafe fn popup_window(class: &str, wndproc: WndProc, s: f32, w: f32,
             y = tr.top - h - spx(s, 12.0);
         }
     }
+    (x, y, w, h)
+}
+
+type WndProc = unsafe extern "system" fn(HWND, u32, WPARAM, LPARAM) -> LRESULT;
+
+/// Shows a `w` x `h` popup at the lower right, above the bar, and runs it until it is closed.
+pub(super) unsafe fn popup_window(class: &str, wndproc: WndProc, s: f32, w: f32, h: f32, ready: impl FnOnce(HWND)) {
+    let (mut token, mut input): (usize, GdiplusStartupInput) = (0, zeroed());
+    input.GdiplusVersion = 1;
+    GdiplusStartup(&mut token, &input, null_mut());
+    let hi = GetModuleHandleW(null());
+    let cls = wide(class);
+    RegisterClassW(&WNDCLASSW { lpfnWndProc: Some(wndproc), hInstance: hi, hCursor: LoadCursorW(null_mut(), IDC_ARROW), lpszClassName: cls.as_ptr(), ..zeroed() });
+
+    let (x, y, w, h) = place(s, w, h);
     let ex = WS_EX_TOPMOST | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE;
     let hwnd = CreateWindowExW(ex, cls.as_ptr(), wide("Winy Update").as_ptr(), WS_POPUP | WS_VISIBLE, x, y, w, h, null_mut(), null_mut(), hi, null());
     let corner: i32 = 2; // DWMWCP_ROUND on Win11 (harmlessly ignored on Win10)

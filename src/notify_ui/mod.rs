@@ -7,6 +7,7 @@
 use crate::*;
 
 
+mod card;
 mod popup;
 mod status;
 mod toast;

@@ -1,14 +1,12 @@
 //! The small window about an update that runs by itself: downloading, installing, done or failed, with the button for
 //! what the person can do next. It follows `update-progress.txt`, which the updater writes from its SYSTEM session.
-use super::popup::{n_round_box, n_round_fill, n_text, popup_window};
+use super::card::{Card, Icon, Part, W};
+use super::popup::{place, popup_window};
 use crate::*;
 use i18n::install::{Phase, now_secs, parse_ver, read_update_progress, stale_components};
 use std::time::{Duration, Instant};
 
-const W: f32 = 400.0;
-const H: f32 = 158.0;
-const LEFT: usize = 1;
-const RIGHT: usize = 2;
+const TICK: u32 = 66;
 
 #[derive(Clone, PartialEq)]
 enum Step {
@@ -26,7 +24,8 @@ struct Popup {
     step: Step,
     since: Instant,
     scale: f32,
-    hover: Option<usize>,
+    hover: Option<Part>,
+    ticks: u32,
 }
 thread_local! { static P: std::cell::RefCell<Option<Popup>> = const { std::cell::RefCell::new(None) }; }
 static RESTARTED: Mutex<Option<Result<usize, String>>> = Mutex::new(None);
@@ -69,24 +68,31 @@ pub(super) fn installed(version: &str) -> bool {
 fn stay(step: &Step) -> u64 {
     match step {
         Step::Working { .. } | Step::Apps(_) | Step::Restarting => u64::MAX,
-        Step::AppsDone { .. } => 30,
-        Step::Done { stale, .. } if stale.is_empty() => 20,
-        Step::Done { .. } => 120,
-        Step::Failed { .. } => 60,
+        Step::AppsDone { .. } => 10,
+        Step::Done { stale, .. } if stale.is_empty() => 8,
+        Step::Done { .. } => 60,
+        Step::Failed { .. } => 30,
     }
 }
 
-/// The two buttons; an empty label = no button.
+/// The two buttons, only where there is something to decide; "" = none.
 fn labels(step: &Step) -> (&'static str, &'static str) {
     let later = || t!("Позже", "Later", ja: "後で", pt: "Depois", zh: "稍后", es: "Más tarde", de: "Später", fr: "Plus tard", tr: "Daha sonra", tw: "稍後", uk: "Пізніше", ko: "나중에");
     match step {
-        Step::AppsDone { .. } => ("", "OK"),
-        Step::Working { .. } | Step::Apps(_) => ("", t!("Скрыть", "Hide", ja: "隠す", pt: "Ocultar", zh: "隐藏", es: "Ocultar", de: "Ausblenden", fr: "Masquer", tr: "Gizle", tw: "隱藏", uk: "Сховати", ko: "숨기기")),
-        Step::Restarting => ("", ""),
-        Step::Done { stale, .. } if stale.is_empty() => (t!("Что нового", "What's new", ja: "新機能", pt: "Novidades", zh: "新增内容", es: "Novedades", de: "Neuerungen", fr: "Nouveautés", tr: "Yenilikler", tw: "新增內容", uk: "Що нового", ko: "새로운 기능"), "OK"),
-        Step::Done { .. } => (later(), t!("Перезапустить", "Restart them", ja: "再起動", pt: "Reiniciar", zh: "重启它们", es: "Reiniciar", de: "Neu starten", fr: "Redémarrer", tr: "Yeniden başlat", tw: "重新啟動", uk: "Перезапустити", ko: "다시 시작")),
+        Step::Done { stale, .. } if !stale.is_empty() => (later(), t!("Перезапустить", "Restart them", ja: "再起動", pt: "Reiniciar", zh: "重启它们", es: "Reiniciar", de: "Neu starten", fr: "Redémarrer", tr: "Yeniden başlat", tw: "重新啟動", uk: "Перезапустити", ko: "다시 시작")),
         Step::Failed { .. } => (later(), t!("Повторить", "Try again", ja: "再試行", pt: "Tentar de novo", zh: "重试", es: "Reintentar", de: "Erneut versuchen", fr: "Réessayer", tr: "Yeniden dene", tw: "重試", uk: "Повторити", ko: "다시 시도")),
+        _ => ("", ""),
     }
+}
+
+fn card(step: &Step) -> Card {
+    let ((title, body), (left, right)) = (texts(step), labels(step));
+    let icon = match step {
+        Step::Working { .. } | Step::Apps(_) | Step::Restarting => Icon::Busy,
+        Step::Failed { .. } => Icon::Bad,
+        _ => Icon::Done,
+    };
+    Card { icon, title, body, link: matches!(step, Step::Done { stale, .. } if stale.is_empty()), left, right }
 }
 
 fn texts(step: &Step) -> (String, String) {
@@ -102,9 +108,9 @@ fn texts(step: &Step) -> (String, String) {
         Step::Done { version, stale } => (
             tf!("Winy {version} установлена", "Winy {version} is installed", ja: "Winy {version} をインストールしました", pt: "Winy {version} instalada", zh: "Winy {version} 已安装", es: "Winy {version} está instalado", de: "Winy {version} ist installiert", fr: "Winy {version} est installé", tr: "Winy {version} yüklendi", tw: "Winy {version} 已安裝", uk: "Winy {version} встановлено", ko: "Winy {version} 설치됨"),
             if stale.is_empty() {
-                t!("Всё уже работает на новой версии. Winy обновляется сама.", "Everything runs the new version. Winy updates by itself.", ja: "すべて新しいバージョンで動いています。Winy は自動で更新されます。", pt: "Tudo já usa a nova versão. A Winy se atualiza sozinha.", zh: "全部已使用新版本。Winy 会自动更新。", es: "Todo usa ya la nueva versión. Winy se actualiza solo.", de: "Alles läuft in der neuen Version. Winy aktualisiert sich selbst.", fr: "Tout utilise la nouvelle version. Winy se met à jour tout seul.", tr: "Her şey yeni sürümle çalışıyor. Winy kendini günceller.", tw: "全部已使用新版本。Winy 會自動更新。", uk: "Усе вже працює на новій версії. Winy оновлюється сама.", ko: "모두 새 버전으로 실행 중입니다. Winy는 스스로 업데이트됩니다.").to_string()
+                t!("Что нового", "What's new", ja: "新機能", pt: "Novidades", zh: "新增内容", es: "Novedades", de: "Neuerungen", fr: "Nouveautés", tr: "Yenilikler", tw: "新增內容", uk: "Що нового", ko: "새로운 기능").to_string()
             } else {
-                tf!("Ещё старая версия: {}. Сохраните в них работу и перезапустите, или это случится при следующем входе.", "Still the old version: {}. Save your work in them and restart them, or it happens at the next sign-in.", ja: "まだ旧バージョン: {}。作業を保存して再起動してください。次回のサインイン時にも切り替わります。", pt: "Ainda na versão antiga: {}. Salve seu trabalho e reinicie, ou isso ocorre no próximo login.", zh: "仍为旧版本：{}。请保存工作后重启它们，否则将在下次登录时切换。", es: "Aún en la versión anterior: {}. Guarda tu trabajo y reinícialos, o se hará al volver a iniciar sesión.", de: "Noch alte Version: {}. Speichern Sie Ihre Arbeit und starten Sie neu, sonst geschieht es bei der nächsten Anmeldung.", fr: "Encore l’ancienne version : {}. Enregistrez votre travail et redémarrez-les, sinon ce sera fait à la prochaine connexion.", tr: "Hâlâ eski sürüm: {}. Çalışmanızı kaydedip yeniden başlatın; yoksa sonraki oturumda olur.", tw: "仍為舊版本：{}。請儲存工作後重新啟動，否則將在下次登入時切換。", uk: "Ще стара версія: {}. Збережіть роботу й перезапустіть, або це станеться під час наступного входу.", ko: "아직 이전 버전: {}. 작업을 저장하고 다시 시작하세요. 다음 로그인 때 자동으로 바뀝니다.", stale.join(", "))
+                tf!("Сохраните работу и перезапустите: {}.", "Save your work, then restart: {}.", ja: "作業を保存してから再起動してください: {}", pt: "Salve seu trabalho e reinicie: {}.", zh: "请保存工作，然后重启：{}。", es: "Guarda tu trabajo y reinicia: {}.", de: "Arbeit speichern, dann neu starten: {}.", fr: "Enregistrez votre travail, puis redémarrez : {}.", tr: "Çalışmanızı kaydedip yeniden başlatın: {}.", tw: "請先儲存工作，再重新啟動：{}。", uk: "Збережіть роботу й перезапустіть: {}.", ko: "작업을 저장한 후 다시 시작하세요: {}.", stale.join(", "))
             },
         ),
         Step::Apps(at) => (
@@ -124,65 +130,12 @@ fn texts(step: &Step) -> (String, String) {
     }
 }
 
-fn buttons() -> [Box4; 2] {
-    [[W - 266.0, H - 44.0, W - 144.0, H - 14.0], [W - 136.0, H - 44.0, W - 14.0, H - 14.0]]
-}
-
-fn hit(lp: LPARAM) -> Option<usize> {
+fn hit(lp: LPARAM) -> Option<Part> {
     P.with_borrow(|p| {
         let p = p.as_ref()?;
-        let (x, y) = ((lp & 0xFFFF) as i16 as f32 / p.scale, ((lp >> 16) & 0xFFFF) as i16 as f32 / p.scale);
-        let (left, right) = labels(&p.step);
-        let on = |b: Box4| x >= b[0] && x < b[2] && y >= b[1] && y < b[3];
-        let [l, r] = buttons();
-        if !left.is_empty() && on(l) { Some(LEFT) } else if !right.is_empty() && on(r) { Some(RIGHT) } else { None }
+        let c = card(&p.step);
+        c.hit(lp, p.scale, unsafe { c.height(p.scale) })
     })
-}
-
-unsafe fn paint(hwnd: HWND) {
-    let mut ps: PAINTSTRUCT = zeroed();
-    let dc = BeginPaint(hwnd, &mut ps);
-    let mut rc = RECT::default();
-    GetClientRect(hwnd, &mut rc);
-    let mem = CreateCompatibleDC(dc);
-    let bmp = CreateCompatibleBitmap(dc, rc.right.max(1), rc.bottom.max(1));
-    let old = SelectObject(mem, bmp);
-    let mut g = null_mut::<GpGraphics>();
-    GdipCreateFromHDC(mem, &mut g);
-    GdipSetSmoothingMode(g, SmoothingModeAntiAlias);
-    P.with_borrow(|p| {
-        let Some(p) = p.as_ref() else { return };
-        let s = p.scale;
-        n_round_fill(g, [0.0, 0.0, W, H], 0.0, s, BORDER);
-        n_round_fill(g, [1.0, 1.0, W - 1.0, H - 1.0], 0.0, s, rgb(26, 26, 26));
-        let color = if matches!(p.step, Step::Failed { .. }) { BAD } else { ACCENT };
-        // the line at the top: a sweep while something happens
-        let busy = matches!(p.step, Step::Working { .. } | Step::Apps(_) | Step::Restarting);
-        let (a, b) = if busy { let c = desk_clock(); ((-0.3 + 1.3 * c).max(0.0), (1.3 * c).min(1.0)) } else { (0.0, 1.0) };
-        n_round_fill(g, [0.0, 0.0, W, 4.0], 0.0, s, rgb(62, 62, 62));
-        n_round_fill(g, [W * a, 0.0, W * b, 4.0], 0.0, s, color);
-        n_round_fill(g, [16.0, 21.0, 26.0, 31.0], 5.0, s, color);
-        let (title, body) = texts(&p.step);
-        n_text(mem, &title, [34.0, 14.0, W - 16.0, 38.0], s, 14.0, 600, TEXT, DT_LEFT | DT_SINGLELINE | DT_VCENTER | DT_END_ELLIPSIS);
-        n_text(mem, &body, [16.0, 44.0, W - 16.0, H - 50.0], s, 12.0, 400, rgb(200, 200, 200), DT_LEFT | DT_WORDBREAK | DT_EDITCONTROL | DT_END_ELLIPSIS);
-        let (left, right) = labels(&p.step);
-        let [l, r] = buttons();
-        if !left.is_empty() {
-            n_round_box(g, l, 6.0, s, if p.hover == Some(LEFT) { lerp(PANEL, TEXT, 0.10) } else { PANEL }, BORDER);
-            n_text(mem, left, l, s, 12.0, 600, TEXT, DT_CENTER | DT_SINGLELINE | DT_VCENTER | DT_END_ELLIPSIS);
-        }
-        if !right.is_empty() {
-            let fill = if p.hover == Some(RIGHT) { lerp(ACCENT, TEXT, 0.14) } else { ACCENT };
-            n_round_box(g, r, 6.0, s, fill, fill);
-            n_text(mem, right, r, s, 12.0, 600, rgb(18, 18, 18), DT_CENTER | DT_SINGLELINE | DT_VCENTER | DT_END_ELLIPSIS);
-        }
-    });
-    GdipDeleteGraphics(g);
-    BitBlt(dc, 0, 0, rc.right, rc.bottom, mem, 0, 0, SRCCOPY);
-    SelectObject(mem, old);
-    DeleteObject(bmp);
-    DeleteDC(mem);
-    EndPaint(hwnd, &ps);
 }
 
 fn go(step: Step) {
@@ -196,8 +149,15 @@ fn go(step: Step) {
     });
 }
 
-/// Four times a second: the updater may have gone on, or the window has been up long enough.
+/// Turns the spinner. Four times a second: the updater may have gone on, or the window has been up long enough.
 unsafe fn tick(hwnd: HWND) {
+    let turn = P.with_borrow_mut(|p| p.as_mut().map_or(0, |p| { p.ticks = p.ticks.wrapping_add(1); p.ticks }));
+    if turn % 4 != 0 {
+        if P.with_borrow(|p| p.as_ref().is_some_and(|p| card(&p.step).icon == Icon::Busy)) {
+            InvalidateRect(hwnd, null(), 0);
+        }
+        return;
+    }
     let Some((step, since)) = P.with_borrow(|p| p.as_ref().map(|p| (p.step.clone(), p.since))) else { return };
     match step {
         Step::Working { .. } | Step::Apps(_) => match told() {
@@ -213,25 +173,37 @@ unsafe fn tick(hwnd: HWND) {
         _ if since.elapsed() > Duration::from_secs(stay(&step)) => { DestroyWindow(hwnd); return }
         _ => return,
     }
+    refit(hwnd);
+}
+
+/// The next step's text may need another height; the lower edge stays where it is.
+unsafe fn refit(hwnd: HWND) {
+    let Some((s, h)) = P.with_borrow(|p| p.as_ref().map(|p| (p.scale, card(&p.step).height(p.scale)))) else { return };
+    let (x, y, w, h) = place(s, W, h);
+    let mut now = RECT::default();
+    GetWindowRect(hwnd, &mut now);
+    if (now.left, now.top, now.bottom - now.top) != (x, y, h) {
+        SetWindowPos(hwnd, null_mut(), x, y, w, h, SWP_NOZORDER | SWP_NOACTIVATE);
+    }
     InvalidateRect(hwnd, null(), 0);
 }
 
-unsafe fn click(hwnd: HWND, button: usize) {
+unsafe fn click(hwnd: HWND, part: Part) {
     let Some(step) = P.with_borrow(|p| p.as_ref().map(|p| p.step.clone())) else { return };
-    match (step, button) {
-        (Step::Done { stale, .. }, RIGHT) if !stale.is_empty() => {
+    match (step, part) {
+        (Step::Done { stale, .. }, Part::Right) if !stale.is_empty() => {
             go(Step::Restarting);
             thread::spawn(|| {
                 let r = updater_ui::restart_all_stale();
                 *RESTARTED.lock().unwrap() = Some(r);
             });
-            InvalidateRect(hwnd, null(), 0);
+            refit(hwnd);
             return;
         }
-        (Step::Done { version, stale }, LEFT) if stale.is_empty() => {
+        (Step::Done { version, stale }, Part::Body) if stale.is_empty() => {
             let _ = Command::new(winy_common::launch::system_program("explorer.exe")).arg(format!("{}/tag/{version}", update::BASE)).spawn();
         }
-        (Step::Failed { version, .. }, RIGHT) => super::toast::launch_update(&version),
+        (Step::Failed { version, .. }, Part::Right) => super::toast::launch_update(&version),
         _ => {}
     }
     DestroyWindow(hwnd);
@@ -239,12 +211,21 @@ unsafe fn click(hwnd: HWND, button: usize) {
 
 unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) -> LRESULT {
     match msg {
-        WM_PAINT => paint(hwnd),
+        WM_PAINT => {
+            if let Some((c, s, hover)) = P.with_borrow(|p| p.as_ref().map(|p| (card(&p.step), p.scale, p.hover))) {
+                c.paint(hwnd, s, hover);
+            } else {
+                return DefWindowProcW(hwnd, msg, wp, lp);
+            }
+        }
         WM_ERASEBKGND => return 1,
         WM_TIMER => tick(hwnd),
         WM_MOUSEMOVE => {
             let h = hit(lp);
-            if P.with_borrow_mut(|p| p.as_mut().is_some_and(|p| std::mem::replace(&mut p.hover, h) != h)) {
+            if P.with_borrow_mut(|p| p.as_mut().is_some_and(|p| {
+                p.since = Instant::now(); // being read: it does not go away under the pointer
+                std::mem::replace(&mut p.hover, h) != h
+            })) {
                 InvalidateRect(hwnd, null(), 0);
             }
         }
@@ -259,10 +240,6 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) 
     0
 }
 
-fn desk_clock() -> f32 {
-    ui::clock_part(1400)
-}
-
 fn show(step: Step) {
     const CLASS: &str = "WinyUpdateStatus";
     unsafe {
@@ -270,10 +247,11 @@ fn show(step: Step) {
             return; // one is up already and follows the same file
         }
         let s = ui::scale();
-        P.set(Some(Popup { step: Step::Restarting, since: Instant::now(), scale: s, hover: None }));
+        P.set(Some(Popup { step: Step::Restarting, since: Instant::now(), scale: s, hover: None, ticks: 0 }));
+        let h = card(&step).height(s);
         go(step);
-        popup_window(CLASS, wndproc, s, W, H, |hwnd| {
-            SetTimer(hwnd, 1, 250, None);
+        popup_window(CLASS, wndproc, s, W, h, |hwnd| {
+            SetTimer(hwnd, 1, TICK, None);
         });
     }
 }
