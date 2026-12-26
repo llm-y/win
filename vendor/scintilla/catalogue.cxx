@@ -1,4 +1,6 @@
 // The lexers Winypad is built with, and only those. Takes the place of Lexilla's src/Lexilla.cxx, which names all 140.
+#include <initializer_list>
+#include <string>
 #include <string_view>
 
 #include "ILexer.h"
