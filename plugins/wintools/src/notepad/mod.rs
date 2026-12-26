@@ -18,6 +18,7 @@ mod session;
 mod session_store;
 mod split;
 mod state;
+mod store;
 mod tabs;
 mod texts;
 mod window;
@@ -66,6 +67,9 @@ pub fn run(path: Option<PathBuf>) {
             look::set_lang(state::doc().edit as HWND, lang::detect(Some(Path::new(&p)), ""));
             titles();
         }
+    }
+    if owns {
+        store::later(h);
     }
     run_with(h, keys::filter);
 }

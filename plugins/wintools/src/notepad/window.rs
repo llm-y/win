@@ -1,5 +1,5 @@
 //! Notepad's window: what it does with each message.
-use super::{commands, editing, find, look, macros, menus, split, texts};
+use super::{commands, editing, find, look, macros, menus, split, store, texts};
 use super::same_file::{WM_SHOW_ME, open_request};
 use super::session::{enabled as session_enabled, on_session_sync, persist_session, schedule_save};
 use super::state::*;
@@ -127,6 +127,8 @@ pub(super) unsafe extern "system" fn proc(h: HWND, msg: u32, wp: WPARAM, lp: LPA
             persist_session();
         }
         WM_TIMER if wp == find::TIMER => find::timer(),
+        WM_TIMER if wp == store::TIMER => store::ask(h),
+        store::WM_REMOVED => store::finished(wp != 0),
         WM_CLOSE => close_all(),
         WM_QUERYENDSESSION => {
             if OWNS_SESSION.get() && session_enabled() {
