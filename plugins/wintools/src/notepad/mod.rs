@@ -12,6 +12,7 @@ mod look;
 mod macros;
 mod menus;
 mod prefs;
+mod preview;
 mod print;
 mod same_file;
 mod session;

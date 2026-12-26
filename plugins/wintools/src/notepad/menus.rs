@@ -9,7 +9,7 @@ const MENU: [&[usize]; 5] = [
     &[NEW, OPEN, REOPEN, RECENT, 0, SAVE, SAVE_AS, SAVE_ALL, RELOAD, 0, COPY_PATH, SHOW_FOLDER, 0, PRINT, 0, CLOSE, EXIT],
     &[UNDO, REDO, 0, CUT, COPY, PASTE, ALL, 0, DUPLICATE, DELETE_LINE, LINE_UP, LINE_DOWN, JOIN, 0, COMMENT, BLOCK, 0, UPPER, LOWER, TITLE, 0, SAME, COLUMN],
     &[FIND, REPLACE, NEXT, PREV, FOLDER, 0, GOTO, BRACE, 0, MARK, MARK_NEXT, MARK_PREV, MARK_CLEAR],
-    &[WRAP, NUMBERS, MARKS, GUIDES, SPLIT, 0, FOLD, UNFOLD, 0, FONT, ZOOM_IN, ZOOM_OUT, ZOOM_0, 0, LANGUAGE, ENCODING, LINE_ENDS, INDENT, 0, SUGGEST, RESTORE],
+    &[WRAP, NUMBERS, MARKS, GUIDES, SPLIT, PREVIEW, 0, FOLD, UNFOLD, 0, FONT, ZOOM_IN, ZOOM_OUT, ZOOM_0, 0, LANGUAGE, ENCODING, LINE_ENDS, INDENT, 0, SUGGEST, RESTORE],
     &[SORT, SORT_DOWN, SORT_NUMBERS, REVERSE, 0, UNIQUE, NO_EMPTY, TRIM, TO_SPACES, TO_TABS, 0, RECORD, PLAY, PLAY_MANY, 0, COMPARE],
 ];
 const RIGHT_BUTTON: &[usize] = &[UNDO, REDO, 0, CUT, COPY, PASTE, ALL, 0, COMMENT, FIND, MARK];
@@ -40,7 +40,7 @@ pub(super) fn create(h: HWND) {
 
 fn sync(m: HMENU) {
     let p = prefs::get();
-    let on = [(WRAP, p.wrap), (NUMBERS, p.numbers), (MARKS, p.marks), (GUIDES, p.guides), (SUGGEST, p.suggest), (SPLIT, split::open()), (RESTORE, session::enabled()), (RECORD, super::macros::recording())];
+    let on = [(WRAP, p.wrap), (NUMBERS, p.numbers), (MARKS, p.marks), (GUIDES, p.guides), (SUGGEST, p.suggest), (SPLIT, split::open()), (PREVIEW, super::preview::open()), (RESTORE, session::enabled()), (RECORD, super::macros::recording())];
     for (id, on) in on {
         unsafe { CheckMenuItem(m, id as u32, MF_BYCOMMAND | if on { MF_CHECKED } else { MF_UNCHECKED }) };
     }

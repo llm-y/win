@@ -1,6 +1,6 @@
 //! Two panes side by side. The left one shows a tab's own box; the right one is a second view on the text of any tab
 //! (Scintilla shares the document: what is typed in one appears in the other). The tab strip follows the pane in use.
-use super::{look, state::*, tabs::highlight};
+use super::{look, preview, state::*, tabs::highlight};
 use crate::{draw, gui::*, sci::{self, msgs::*}};
 use std::cell::Cell;
 use windows_sys::Win32::Graphics::Gdi::HDC;
@@ -110,19 +110,20 @@ pub(super) fn focus(e: isize) {
 }
 
 pub(super) fn layout(top: i32, bottom: i32, cx: i32) {
-    let mid = if open() { cx / 2 } else { cx };
+    let mid = if open() || preview::open() { cx / 2 } else { cx };
     for d in DOCS.with_borrow(Clone::clone) {
         place(d.edit as HWND, 0, top, mid, bottom - top);
     }
     if open() {
         place(RIGHT.get() as HWND, mid + 1, top, cx - mid - 1, bottom - top);
     }
+    preview::layout_at(mid + 1, top, bottom, cx);
     LINE.set((mid, top, bottom));
 }
 
 pub(super) fn paint(dc: HDC) {
     let (x, top, bottom) = LINE.get();
-    if open() {
+    if open() || preview::open() {
         draw::fill(dc, &RECT { left: x, right: x + 1, top, bottom }, pal().line);
     }
 }

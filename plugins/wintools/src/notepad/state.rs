@@ -1,6 +1,6 @@
 use super::codec::Enc;
 use super::ids::*;
-use super::{find, lang::LANGS, look, prefs, split};
+use super::{find, lang::LANGS, look, prefs, preview, split};
 use crate::{draw::{self, Font}, gui::*, sci, theme};
 use std::cell::{Cell, RefCell};
 use std::path::PathBuf;
@@ -83,6 +83,7 @@ pub(super) fn titles() {
     let d = doc();
     let title = format!("{}{} — {}", if modified(&d) { "*" } else { "" }, name(&d), "Winypad");
     set_text(main_h(), &title);
+    preview::changed();
     status_redraw();
 }
 
@@ -166,6 +167,9 @@ fn status_parts() -> Option<Vec<(String, usize)>> {
     let mut parts = vec![(place_text(line + 1, col), GOTO), (count, 0)];
     if super::macros::recording() {
         parts.push((format!("● {}", t!("запись", "recording", ja: "記録中", pt: "gravando", zh: "正在录制", es: "grabando", de: "Aufnahme", fr: "enregistrement", tr: "kaydediliyor", tw: "錄製中", uk: "запис", cs: "nahrávání", ko: "기록 중")), RECORD));
+    }
+    if lang == "Markdown" && !preview::open() {
+        parts.push((t!("Просмотр", "Preview", ja: "プレビュー", pt: "Visualizar", zh: "预览", es: "Vista previa", de: "Vorschau", fr: "Aperçu", tr: "Önizleme", tw: "預覽", uk: "Перегляд", cs: "Náhled", ko: "미리 보기").into(), PREVIEW));
     }
     let left = parts.len();
     parts.extend([(d.enc.name().to_string(), ENCODING), (eol.into(), LINE_ENDS), (lang.into(), LANGUAGE), (zoom, ZOOM_0)]);

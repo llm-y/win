@@ -1,7 +1,7 @@
 //! What each command number does. The menus, the shortcuts, the status line and macros all come through `run`.
 use super::codec::{Enc, ansi_to_string, decode};
 use super::lines::Op;
-use super::{conflict::compare_view, editing, find, ids::*, lang::LANGS, look, macros, menus, prefs, print::print, session, split, state::*, tabs::*};
+use super::{conflict::compare_view, editing, find, ids::*, lang::LANGS, look, macros, menus, prefs, preview, print::print, session, split, state::*, tabs::*};
 use crate::{gui::*, sci::{self, msgs::*}};
 use windows_sys::Win32::{
     Graphics::Gdi::*,
@@ -46,6 +46,7 @@ pub(super) fn run(id: usize) {
         FOLD => _ = send(edit(), SCI_FOLDALL, 4, 0),
         UNFOLD => _ = send(edit(), SCI_FOLDALL, 1, 0),
         SPLIT => split::toggle(),
+        PREVIEW => preview::toggle(),
         FONT => choose_font(),
         ZOOM_IN => zoom(Some(1)),
         ZOOM_OUT => zoom(Some(-1)),

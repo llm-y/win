@@ -18,6 +18,7 @@ pub(super) struct Prefs {
     pub(super) suggest: bool,
     pub(super) spaces: bool,
     pub(super) tab: usize,
+    pub(super) preview: bool,
     /// Whether removing Microsoft's Notepad was offered (store.rs).
     pub(super) asked_store: bool,
     pub(super) recent: Vec<PathBuf>,
@@ -27,7 +28,7 @@ impl Default for Prefs {
     fn default() -> Self {
         Prefs {
             face: "Consolas".into(), size: 1100, bold: false, italic: false, wrap: true, numbers: true, marks: false, guides: true, suggest: true,
-            spaces: false, tab: 4, asked_store: false, recent: Vec::new(),
+            spaces: false, tab: 4, preview: false, asked_store: false, recent: Vec::new(),
         }
     }
 }
@@ -47,6 +48,7 @@ impl Prefs {
                 "marks" => p.marks = on,
                 "guides" => p.guides = on,
                 "suggest" => p.suggest = on,
+                "preview" => p.preview = on,
                 "asked_store" => p.asked_store = on,
                 "spaces" => p.spaces = on,
                 "tab" => p.tab = v.parse().unwrap_or(p.tab).clamp(1, 16),
@@ -60,8 +62,8 @@ impl Prefs {
     fn write(&self) -> String {
         let b = |v: bool| u8::from(v);
         let mut s = format!(
-            "face={}\nsize={}\nbold={}\nitalic={}\nwrap={}\nnumbers={}\nmarks={}\nguides={}\nsuggest={}\nspaces={}\ntab={}\nasked_store={}\n",
-            self.face, self.size, b(self.bold), b(self.italic), b(self.wrap), b(self.numbers), b(self.marks), b(self.guides), b(self.suggest), b(self.spaces), self.tab, b(self.asked_store)
+            "face={}\nsize={}\nbold={}\nitalic={}\nwrap={}\nnumbers={}\nmarks={}\nguides={}\nsuggest={}\nspaces={}\ntab={}\npreview={}\nasked_store={}\n",
+            self.face, self.size, b(self.bold), b(self.italic), b(self.wrap), b(self.numbers), b(self.marks), b(self.guides), b(self.suggest), b(self.spaces), self.tab, b(self.preview), b(self.asked_store)
         );
         for r in &self.recent {
             s.push_str(&format!("recent={}\n", r.display()));
@@ -118,7 +120,7 @@ mod tests {
 
     #[test]
     fn everything_survives_the_file_and_nonsense_is_passed_over() {
-        let p = Prefs { face: "Cascadia Mono".into(), size: 1250, bold: true, wrap: false, tab: 2, spaces: true, asked_store: true, recent: vec![r"C:\a=b.txt".into(), "D:\\ж.rs".into()], ..Prefs::default() };
+        let p = Prefs { face: "Cascadia Mono".into(), size: 1250, bold: true, wrap: false, tab: 2, spaces: true, preview: true, asked_store: true, recent: vec![r"C:\a=b.txt".into(), "D:\\ж.rs".into()], ..Prefs::default() };
         assert_eq!(Prefs::parse(&p.write()), p);
         assert_eq!(Prefs::parse("size=many\ntab=0\nwhat\nwrap=1"), Prefs { tab: 1, ..Prefs::default() });
     }

@@ -106,6 +106,7 @@ pub fn apply(e: HWND) {
     send(e, SCI_SETVIEWWS, s.marks as usize, 0);
     send(e, SCI_SETINDENTATIONGUIDES, if s.guides { 3 } else { 0 }, 0);
     send(e, SCI_SETZOOM, ZOOM.get() as usize, 0);
+    super::preview::changed();
 }
 
 /// Selection, caret, word list, search marks. These colours carry their opacity in the top byte.

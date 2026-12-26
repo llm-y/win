@@ -16,7 +16,7 @@ const KEYS: &[(u8, u16, usize)] = &[
     (C | S, b'Q' as u16, BLOCK), (C | S, b'U' as u16, UPPER), (C, b'U' as u16, LOWER), (A, b'J' as u16, SAME), (A, b'C' as u16, COLUMN),
     (C, b'F' as u16, FIND), (0, VK_F3, NEXT), (S, VK_F3, PREV), (C, b'H' as u16, REPLACE), (C | S, b'F' as u16, FOLDER), (C, b'G' as u16, GOTO),
     (C, b'B' as u16, BRACE), (C, VK_F2, MARK), (0, VK_F2, MARK_NEXT), (S, VK_F2, MARK_PREV),
-    (A, b'Z' as u16, WRAP), (A, b'0' as u16, FOLD), (A | S, b'0' as u16, UNFOLD), (C, VK_OEM_5, SPLIT),
+    (A, b'Z' as u16, WRAP), (A, b'0' as u16, FOLD), (A | S, b'0' as u16, UNFOLD), (C, VK_OEM_5, SPLIT), (C | S, b'V' as u16, PREVIEW),
     (C, VK_OEM_PLUS, ZOOM_IN), (C, VK_ADD, ZOOM_IN), (C, VK_OEM_MINUS, ZOOM_OUT), (C, VK_SUBTRACT, ZOOM_OUT), (C, b'0' as u16, ZOOM_0),
     (C | S, b'R' as u16, RECORD), (C | S, b'P' as u16, PLAY),
 ];
