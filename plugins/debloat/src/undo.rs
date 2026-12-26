@@ -10,7 +10,7 @@ use std::{
 };
 use winy_common::{
     reg, t, tf,
-    tweaks::{TELEMETRY_TASKS, bg_regs, mem_regs, ntfs_regs, vbs_regs},
+    tweaks::{CHROME_OLD, TELEMETRY_TASKS, bg_regs, mem_regs, ntfs_regs, vbs_regs},
 };
 
 /// The left-margin marker of an undo line: eight columns in every language.
@@ -118,7 +118,8 @@ pub(crate) fn known(entry: &UndoEntry<'_>) -> bool {
         UndoEntry::Service { name, .. } => services().iter().chain(&upd_services()).any(|s| s.0.eq_ignore_ascii_case(name)),
         // debloat up to 0.8.8 wrote SubscribedContent-<id>Value, a name Windows does not read: its undo files must still work
         UndoEntry::Registry { key, value, .. } if value.starts_with("SubscribedContent-") && value.ends_with("Value") => known(&UndoEntry::Registry { key, value: &value.replace("Value", "Enabled"), previous: "-" }),
-        UndoEntry::Registry { key, value, .. } => regs().into_iter().chain(ntfs_regs()).chain(bg_regs()).chain(vbs_regs()).chain(mem_regs()).any(|r| r.0.eq_ignore_ascii_case(key) && r.1.eq_ignore_ascii_case(value)),
+        UndoEntry::Registry { key, value, .. } => regs().into_iter().chain(ntfs_regs()).chain(bg_regs()).chain(vbs_regs()).chain(mem_regs()).any(|r| r.0.eq_ignore_ascii_case(key) && r.1.eq_ignore_ascii_case(value))
+            || CHROME_OLD.iter().any(|r| r.0.eq_ignore_ascii_case(key) && r.1.eq_ignore_ascii_case(value)),
         UndoEntry::EnableTask(name) => starts_with_any(name, UPD_TASKS) || starts_with_any(name, TELEMETRY_TASKS) || starts_with_any(name, REPORT_TASKS),
         UndoEntry::DeleteTask(name) => name == WINGET_TASK,
         UndoEntry::DefenderExclusion { .. } | UndoEntry::HostsBlock => true,

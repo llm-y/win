@@ -71,7 +71,7 @@ fn split_for(path: &str, sid: Option<&str>) -> Option<(windows_sys::Win32::Syste
 }
 
 /// Writes a registry value natively, creating the key when missing. Returns `Ok(())` or the Win32 error code.
-pub(crate) fn set_value(path: &str, name: &str, ty: u32, data: &[u8]) -> Result<(), u32> {
+pub fn set_value(path: &str, name: &str, ty: u32, data: &[u8]) -> Result<(), u32> {
     use windows_sys::Win32::{Foundation::ERROR_INVALID_PARAMETER, System::Registry::RegSetKeyValueW};
     let Some((root, sub)) = split(path) else { return Err(ERROR_INVALID_PARAMETER) };
     let rc = unsafe { RegSetKeyValueW(root, sub.as_ptr(), w(name).as_ptr(), ty, data.as_ptr().cast(), data.len() as u32) };

@@ -65,6 +65,8 @@ pub(super) fn parse_op(args: &[String]) -> Option<SecOp> {
         }
         [cmd, path] if cmd == "excl-add" && valid_exclusion(path) => Some(SecOp::AddExclusion(path.trim().to_string())),
         [cmd, path] if cmd == "excl-rm" && valid_exclusion(path) => Some(SecOp::RemoveExclusion(path.trim().to_string())),
+        [cmd, id] if cmd == "dns" && (id == "off" || dns::provider(id).is_some()) => Some(SecOp::SecureDns(id.clone())),
+        [cmd, id] if cmd == "rule" && (id == "restore" || browser_rules::parse_id(id).is_some()) => Some(SecOp::BrowserRule(id.clone())),
         _ => None,
     }
 }
@@ -79,6 +81,8 @@ pub(super) fn encode_op(op: &SecOp) -> Vec<String> {
         SecOp::MpU8 { prop, value } => vec!["--sec".into(), "mp-u8".into(), mp_u8_key(prop).unwrap_or("").into(), value.to_string()],
         SecOp::AddExclusion(p) => vec!["--sec".into(), "excl-add".into(), p.clone()],
         SecOp::RemoveExclusion(p) => vec!["--sec".into(), "excl-rm".into(), p.clone()],
+        SecOp::SecureDns(id) => vec!["--sec".into(), "dns".into(), id.clone()],
+        SecOp::BrowserRule(id) => vec!["--sec".into(), "rule".into(), id.clone()],
     }
 }
 
@@ -208,6 +212,9 @@ pub(super) fn apply_op(op: &SecOp) -> bool {
         SecOp::MpU8 { prop, value } => wmi_set_mp_u8(prop, *value),
         SecOp::AddExclusion(path) => wmi_mp_exclusion(true, path),
         SecOp::RemoveExclusion(path) => wmi_mp_exclusion(false, path),
+        SecOp::SecureDns(id) => dns::apply(id),
+        SecOp::BrowserRule(id) if id == "restore" => browser_rules::put_back(),
+        SecOp::BrowserRule(id) => browser_rules::remove(id),
     }
 }
 

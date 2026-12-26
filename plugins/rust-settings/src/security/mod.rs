@@ -105,6 +105,8 @@ enum SecOp {
     MpU8 { prop: &'static str, value: u8 },
     AddExclusion(String),
     RemoveExclusion(String),
+    SecureDns(String),   // a provider's id or "off"
+    BrowserRule(String), // "Chrome|Policy" or "restore"
 }
 
 pub(super) fn is_home() -> bool {
@@ -152,8 +154,11 @@ pub(super) fn forget() {
 }
 
 
+mod browser_rules;
 mod cards;
+mod control;
 mod defender;
+mod dns;
 mod icons;
 mod ops;
 mod paint;
@@ -162,6 +167,7 @@ mod status;
 mod wmi;
 
 pub(super) use cards::{all_good, card_at, click_card, home_max_scroll, stale};
+pub(super) use control::{browser_rule, secure_dns};
 pub(super) use defender::{add_exclusion, defender, open_uri, remove_exclusion, restore, toggle, toggle_defender};
 pub(super) use ops::run_cli;
 pub(super) use paint::{paint_home, subtitle};
@@ -201,6 +207,9 @@ mod tests {
         assert_eq!(parse_op(&s(&["excl-add", r"C:\Dev Folder"])), Some(SecOp::AddExclusion(r"C:\Dev Folder".into())));
         assert_eq!(parse_op(&s(&["excl-add", ""])), None);
         assert_eq!(parse_op(&s(&["excl-rm", "bad\npath"])), None);
+        assert_eq!(parse_op(&s(&["dns", "off"])), Some(SecOp::SecureDns("off".into())));
+        assert_eq!(parse_op(&s(&["dns", "6.6.6.6"])), None);
+        assert_eq!(parse_op(&s(&["rule", r"Chrome|..\X"])), None);
     }
 
     #[test]
@@ -213,6 +222,8 @@ mod tests {
             SecOp::MpU8 { prop: "EnableControlledFolderAccess", value: 1 },
             SecOp::AddExclusion(r"C:\My Projects\Build\".into()),
             SecOp::RemoveExclusion(r"C:\Temp".into()),
+            SecOp::SecureDns("quad9".into()),
+            SecOp::BrowserRule("Chrome|PolicyName".into()),
         ] {
             let encoded = encode_op(&op);
             assert_eq!(encoded[0], "--sec");

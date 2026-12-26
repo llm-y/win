@@ -34,6 +34,11 @@ pub(crate) unsafe fn run_cmd(hwnd: HWND, label: &str, cmd: Cmd) {
                     security::remove_exclusion(path);
                 }
             }
+            Cmd::BrowserRule(id) => {
+                if once_more(label) {
+                    security::browser_rule(id);
+                }
+            }
             Cmd::RemoveVideo(path) => {
                 if once_more(label) {
                     match live::remove(std::path::Path::new(&path)) {
@@ -134,6 +139,7 @@ pub(crate) unsafe fn run_cmd(hwnd: HWND, label: &str, cmd: Cmd) {
                     }
                     Cmd::DefenderUri(uri) => security::open_uri(hwnd, uri),
                     Cmd::SecToggle(kind) => security::toggle_defender(hwnd, kind),
+                    Cmd::SecureDns(id) => security::secure_dns(id),
                     Cmd::AddExclusion => {
                         if let Some(folder) = sys::pick_folder(hwnd) {
                             security::add_exclusion(folder);
@@ -184,7 +190,7 @@ pub(crate) unsafe fn run_cmd(hwnd: HWND, label: &str, cmd: Cmd) {
                         ping();
                     }
                     Cmd::PickUpdate(id) => wu::pick(&id),
-                    Cmd::Uninstall(..) | Cmd::BtDevice(_) | Cmd::Restore(_) | Cmd::RemoveExclusion(_) | Cmd::RemoveVideo(_) => {}
+                    Cmd::Uninstall(..) | Cmd::BtDevice(_) | Cmd::Restore(_) | Cmd::RemoveExclusion(_) | Cmd::BrowserRule(_) | Cmd::RemoveVideo(_) => {}
                 }
             }
         }

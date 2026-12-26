@@ -24,6 +24,7 @@ pub struct Adapter {
     pub mac: String,
     pub traffic: (u64, u64), // bytes received, sent since the adapter came up
     pub dhcp: bool,
+    pub guid: Option<u128>,
     pub internet: Option<bool>, // None: Windows does not say
 }
 
@@ -211,6 +212,7 @@ pub fn adapters() -> Vec<Adapter> {
                     mac,
                     traffic,
                     dhcp: unsafe { a.Anonymous2.Flags } & IP_ADAPTER_DHCP_ENABLED != 0,
+                    guid: id.map(|g| g.to_u128()),
                     internet: id.and_then(|id| net.iter().find(|(g, _)| *g == id).map(|&(_, on)| on)),
                 }
             })
@@ -226,7 +228,7 @@ mod tests {
     use super::*;
 
     fn eth(up: bool, ip: [u8; 4], internet: Option<bool>) -> Adapter {
-        Adapter { name: "Ethernet".into(), desc: String::new(), wifi: false, up, speed: 1_000_000_000, ipv4: vec![(Ipv4Addr::from(ip), 24)], ipv6: vec![], gateway: vec![], dns: vec![], mac: String::new(), traffic: (0, 0), dhcp: true, internet }
+        Adapter { name: "Ethernet".into(), desc: String::new(), wifi: false, up, speed: 1_000_000_000, ipv4: vec![(Ipv4Addr::from(ip), 24)], ipv6: vec![], gateway: vec![], dns: vec![], mac: String::new(), traffic: (0, 0), dhcp: true, guid: None, internet }
     }
 
     #[test]

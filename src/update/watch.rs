@@ -48,6 +48,7 @@ pub(super) fn save_state(latest: Option<&str>, note: &str) {
 /// Up to 0.8.8 this was a loop that never ended; the name stays because installed tasks call it.
 pub(crate) fn autoupdate_watch() -> Result<String, String> {
     let r = watch_once();
+    i18n::tweaks::drop_old_chrome_policies();
     super::leftover::finish_removing_apps(); // after the update, which may have brought a better purge.exe; needs no internet
     r
 }

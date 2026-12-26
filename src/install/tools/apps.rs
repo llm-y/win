@@ -19,6 +19,11 @@ pub(crate) fn st_install() -> Result<(), String> {
 
 pub(crate) fn st_uninstall() -> Result<(), String> {
     i18n::proc::kill_exe(&st_dir().join("rs-wallpaper.exe"));
+    // the network's own DNS comes back while the program that knows it is still here
+    let exe = st_dir().join("rust-settings.exe");
+    if exe.is_file() && i18n::reg::exists(r"HKLM\SOFTWARE\Winy\secure-dns", None) {
+        out(&exe.display().to_string(), &["--sec", "dns", "off"])?;
+    }
     let _ = run("reg", &["delete", r"HKCU\Software\Microsoft\Windows\CurrentVersion\Run", "/v", "WinyWallpaper", "/f"]);
     tool_remove("rust-settings.exe", &st_dir(), Some("Winy Settings")); // also ends the night-light helper (same exe)
     // what the night-light switch left for the user: its autostart value and its setting

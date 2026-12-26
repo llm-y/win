@@ -189,6 +189,10 @@ pub(crate) enum Cmd {
     SecToggle(&'static str),
     /// Asks for a folder and adds it as a Defender exclusion.
     AddExclusion,
+    /// Encrypted DNS for the whole PC: a provider's id or "off".
+    SecureDns(&'static str),
+    /// Removes this browser policy after a second click ("restore" puts the removed ones back).
+    BrowserRule(String),
     /// Removes a Defender path exclusion after a second click.
     RemoveExclusion(String),
 }

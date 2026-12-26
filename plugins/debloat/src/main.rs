@@ -9,7 +9,7 @@
 //   background Store apps kept out of the background, no peer-to-peer update sharing, startup apps without Explorer's delay,
 //              Defender's scheduled scans at low CPU priority
 //   vbs        virtualization-based security and memory integrity off (opt-in: faster games, weaker protection; after a reboot)
-//   memory     Edge and Chrome tabs in the background sleep, no Widgets; while it is on, topbar lets background programs give up
+//   memory     Edge tabs in the background sleep, no Widgets; while it is on, topbar lets background programs give up
 //              memory first (common/src/memsave.rs)
 // debloat --status <group>...  prints on/off; exit code 0 = all applied (their undo files exist)
 //
@@ -247,6 +247,12 @@ mod tests {
 
     #[test]
     fn undo_knows_everything_the_base_group_changes() {
+        for (key, value, _, _) in regs().into_iter().filter(|r| r.0.ends_with(r"Policies\Microsoft\Edge")) {
+            assert!(winy_common::tweaks::EDGE_OWN.contains(&value), "{key} {value}"); // Settings shows it as Winy's
+        }
+        for (key, value, _) in winy_common::tweaks::CHROME_OLD {
+            assert!(known(&UndoEntry::Registry { key, value, previous: "-" }), "{value}");
+        }
         for (key, value, _, _) in regs() {
             assert!(known(&UndoEntry::Registry { key, value, previous: "-" }), "{key} {value}");
         }
