@@ -14,6 +14,8 @@ pub unsafe extern "system" fn proc(h: HWND, m: u32, wp: WPARAM, lp: LPARAM) -> L
         layout(r.right, ST.with(|c| c.try_borrow().map_or(1, |s| s.tabs.len())))
     };
     match m {
+        // empty space beside the tabs is the title bar: the window answers for it
+        WM_NCHITTEST if strip(GetParent(h)).through(lp, |x, y| hit(&layout_now(), x, y) == NONE) => return HTTRANSPARENT as LRESULT,
         WM_PAINT => paint_chrome(h),
         WM_ERASEBKGND => return 1,
         WM_SIZE => { hide_tip(h); place_edit(h); InvalidateRect(h, ptr::null(), 0); } // the pill and the tabs re-flow: repaint it all

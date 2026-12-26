@@ -364,6 +364,17 @@ mod new_button_tests {
     use super::*;
 
     #[test]
+    fn tabs_leave_the_window_buttons_free() {
+        set_dpi(96);
+        for (cw, most) in [(sc(460), 3), (sc(1000), 12), (sc(1920), 30)] {
+            for n in 1..=most {
+                let l = layout(cw, n);
+                assert!(l.plus.right <= cw - winy_common::caption::wide(sc(96)), "{n} tabs in {cw}");
+            }
+        }
+    }
+
+    #[test]
     fn new_button_sits_between_reload_and_the_command_buttons() {
         set_dpi(96);
         ST.with_borrow_mut(|st| st.dir = PathBuf::from(r"C:\Users"));

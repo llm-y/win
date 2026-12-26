@@ -5,6 +5,12 @@ use windows_sys::Win32::{UI::Input::KeyboardAndMouse::{GetFocus}};
 
 // ---------- layout and hit testing ----------
 
+/// The tabs' strip, in the place of the title bar.
+pub(crate) fn strip(h: HWND) -> winy_common::caption::Strip {
+    let on = ST.with(|c| c.try_borrow().map_or(ptr::null_mut(), |s| s.tab));
+    winy_common::caption::Strip { h, on: if on.is_null() { h } else { on }, dpi: sc(96), height: sc(40), smallest: (sc(460), sc(300)) }
+}
+
 pub(crate) struct Layout { pub(crate) tabs: Vec<RECT>, pub(crate) close: Vec<RECT>, pub(crate) plus: RECT, pub(crate) back: RECT, pub(crate) fwd: RECT, pub(crate) up: RECT, pub(crate) reload: RECT, pub(crate) new: RECT, pub(crate) pill: RECT, pub(crate) search: RECT, pub(crate) view: RECT, pub(crate) side: RECT, pub(crate) more: RECT, pub(crate) cmds: Vec<RECT> }
 
 pub(crate) fn rc(l: i32, t: i32, r: i32, b: i32) -> RECT { RECT { left: l, top: t, right: r, bottom: b } }
@@ -33,7 +39,7 @@ pub(crate) fn new_button_w() -> i32 {
 
 pub(crate) fn layout(cw: i32, n: usize) -> Layout {
     let (ty0, ty1) = (sc(8), sc(36));
-    let tw = ((cw - sc(12) * 2 - sc(36)) / n.max(1) as i32 - sc(4)).clamp(sc(90), sc(220));
+    let tw = ((cw - sc(12) - sc(36) - winy_common::caption::room(sc(96))) / n.max(1) as i32 - sc(4)).clamp(sc(44), sc(220));
     let tabs: Vec<RECT> = (0..n as i32).map(|i| { let l = sc(12) + i * (tw + sc(4)); rc(l, ty0, l + tw, ty1) }).collect();
     let close = tabs.iter().map(|t| rc(t.right - sc(26), (t.top + t.bottom) / 2 - sc(10), t.right - sc(6), (t.top + t.bottom) / 2 + sc(10))).collect();
     let px = tabs.last().map_or(sc(12), |t| t.right + sc(4));

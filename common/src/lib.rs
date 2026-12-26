@@ -15,6 +15,7 @@ pub mod assoc;
 pub mod backbuf;
 pub mod bar_displays;
 pub mod brightness;
+pub mod caption;
 pub mod crash;
 pub mod desktop;
 #[cfg(feature = "dwrite")]

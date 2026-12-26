@@ -207,7 +207,7 @@ pub(super) fn paint(h: HWND) {
         let p = pal();
         draw::fill(dc, &r, p.bg);
         draw::fill(dc, &RECT { bottom: px(STRIP), ..r }, theme::strip());
-        chrome::paint(dc, r.right);
+        chrome::paint(dc, h);
         let y = px(STRIP) + px(ROW);
         draw::fill(dc, &RECT { top: y, bottom: y + 1, ..r }, p.line);
         find::paint(dc, &r);

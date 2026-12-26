@@ -139,6 +139,13 @@ pub(crate) unsafe fn paint_chrome(hwnd: HWND) {
     SelectObject(dc, f_small);
     text(dc, "\u{E710}", l.plus, pal().dim, DT_CENTER);
 
+    // the window's own buttons, right of the tabs
+    SelectObject(dc, kept_font(10, 400, winy_common::style::icon_face()) as HFONT);
+    for b in strip(GetParent(hwnd)).buttons(pal().bg, pal().text, pal().dim) {
+        if let Some(back) = b.back { fill(dc, b.place, back, 0); }
+        text(dc, &b.sign.to_string(), b.place, b.ink, DT_CENTER);
+    }
+
     // toolbar buttons
     SelectObject(dc, f_glyph);
     for (k, r, g, enabled) in [(BACK, l.back, "\u{E72B}", can_back), (FWD, l.fwd, "\u{E72A}", can_fwd), (UP, l.up, "\u{E74A}", true), (RELOAD, l.reload, "\u{E72C}", true), (SEARCH, l.search, "\u{E721}", true), (VIEW, l.view, if thumbs { "\u{E80A}" } else { "\u{E8FD}" }, true), (MORE, l.more, "\u{E712}", true)] {

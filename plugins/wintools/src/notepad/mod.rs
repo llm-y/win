@@ -73,7 +73,7 @@ pub fn run(path: Option<PathBuf>) {
     if owns {
         store::later(h);
     }
-    chrome::attach(h);
+    winy_common::caption::attach(h);
     run_with(h, keys::filter);
 }
 

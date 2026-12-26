@@ -34,8 +34,7 @@ mod progress; // the Windows 11 style file-operation dialog: percentage, speed, 
 mod shellwin; // registers the window as a shell window: "Show in folder" from other apps selects the file
 mod classic; // the desktop hands Explorer's own folder windows (explorer.exe /select) over to us (#342)
 mod menu; // the folder's own menu, painted in our colours
-mod preview; // the picture next to the pointer over pictures and videos
-mod copy_conflicts;
+mod copy_conflicts; mod preview; // preview: the picture next to the pointer over pictures and videos
 mod task_dialog; mod checksum; // "SHA-256 checksum" of a file, compared with the one on the clipboard
 mod power; // the desktop's Alt+F4: shut down, restart, sleep, sign out
 mod ui; // the look: palette, painted tabs / toolbar / address pill / status line, dark theme
@@ -178,6 +177,7 @@ fn main() {
             // where it was last closed, maximized again if it was (#71); a first start gets the default size
             let p = winy_common::place::centered(ui::sc(1000), ui::sc(660));
             let win = CreateWindowExW(0, cls.as_ptr(), ptr::null(), WS_OVERLAPPEDWINDOW | WS_CLIPCHILDREN, p.x, p.y, p.w, p.h, 0 as _, 0 as _, inst, ptr::null());
+            winy_common::caption::attach(win);
             winy_common::icons::apply(win, 1);
             match saved_place() {
                 // the same API that saved it: rcNormalPosition is in work-area coordinates, which CreateWindow does not use

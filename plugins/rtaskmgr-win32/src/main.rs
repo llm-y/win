@@ -178,7 +178,7 @@ fn main() {
     nwg::Window::builder()
         .flags(if hidden { nwg::WindowFlags::MAIN_WINDOW } else { nwg::WindowFlags::MAIN_WINDOW | nwg::WindowFlags::VISIBLE })
         .icon(Some(&icon_big))
-        .size((cfg.size.0 as i32, cfg.size.1 as i32))
+        .size(((cfg.size.0 as i32).max(app::MIN_W as i32), cfg.size.1 as i32))
         .position(single::usable_position(cfg.pos, cfg.size.0 as i32, scale))
         .title(title)
         .build(&mut win)

@@ -4,8 +4,23 @@ use super::*;
 
 /// Asks for the paint that found the state in use.
 pub const REPAINT_TIMER: usize = 78;
+/// The narrowest window whose header holds the title, the search, the buttons of a page and Windows' own three.
+pub const MIN_W: f64 = 960.0;
 
 impl App {
+    /// The header is the window's title bar too: Windows' three buttons stand at its right end.
+    pub fn strip(&self, hwnd: HWND) -> winy_common::caption::Strip {
+        let px = |v: f64| (v * self.scale).round() as i32;
+        winy_common::caption::Strip { h: hwnd as _, on: hwnd as _, dpi: px(96.0), height: px(BAND_H), smallest: (px(MIN_W), px(560.0)) }
+    }
+
+    /// Whether the header is empty at that point of the client area, so that the window can be dragged by it.
+    pub fn grab_at(&self, x: i32, y: i32) -> bool {
+        let Ok(ui) = self.ui.try_borrow() else { return false };
+        let search = ui.page_has_search() && ui.lay.as_ref().is_some_and(|l| l.search.contains(x, y));
+        !search && self.hit_test(&ui, x, y) == Hit::None
+    }
+
     // ================= раскладка =================
     pub fn compute_layout(&self, g: &G, ui: &Ui, d: &Data, w: i32, h: i32) -> Lay {
         let s = g.s;
@@ -18,7 +33,7 @@ impl App {
         let title = R::new(band.l + px(20.0), 0, band.l + px(320.0), band.b);
         // кнопки справа налево
         let mut buttons = vec![];
-        let mut right = band.r - px(12.0);
+        let mut right = band.r - winy_common::caption::wide(px(96.0)) - px(12.0);
         // like Windows' own: with Explorer selected on "Processes" the button restarts it instead of taking the desktop away
         let restart = ui.page == Page::Processes && ui.sel.as_ref().and_then(|k| ui.rows.iter().find(|r| &r.key == k)).is_some_and(crate::restart::offered);
         for (btn, label, glyph) in page_buttons(ui.page).into_iter().rev() {
@@ -29,10 +44,13 @@ impl App {
             right -= bw + px(4.0);
         }
         buttons.reverse();
-        let btn_left = buttons.first().map_or(band.r, |b| b.0.l);
-        let sw = px(440.0).min((btn_left - title.l - px(220.0)).max(px(160.0)));
+        let btn_left = buttons.first().map_or(right, |b| b.0.l);
+        // beside the title, whatever its length in this language
+        let after = title.l + g.text_w(page_title(ui.page), Font::Title) + px(24.0);
+        let sw = px(440.0).min((btn_left - after - px(12.0)).max(px(120.0)));
         let sx = (band.l + btn_left) / 2 - sw / 2 + px(60.0);
-        let search = R::new(sx.max(title.l + px(190.0)), px(10.0), (sx.max(title.l + px(190.0))) + sw, px(10.0 + 32.0));
+        let sl = sx.min(btn_left - px(12.0) - sw).max(after);
+        let search = R::new(sl, px(10.0), (sl + sw).min(btn_left - px(12.0)).max(sl), px(10.0 + 32.0));
         let body = R::new(nav_w, band.b, w, h);
         let mut lay = Lay {
             client: R::new(0, 0, w, h),

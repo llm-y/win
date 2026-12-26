@@ -107,7 +107,7 @@ fn dropped(drop: HDROP) {
 }
 
 pub(super) unsafe extern "system" fn proc(h: HWND, msg: u32, wp: WPARAM, lp: LPARAM) -> LRESULT {
-    if let Some(r) = unsafe { chrome::message(h, msg, wp, lp) } {
+    if let Some(r) = unsafe { chrome::strip(h).message(msg, wp, lp) } {
         return r;
     }
     match msg {

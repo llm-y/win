@@ -53,6 +53,15 @@ impl App {
             }
         }
         g.hline(lay.band.l, lay.band.r, lay.band.b - 1, th.border);
+        if let Some(h) = self.win.handle.hwnd() {
+            for b in self.strip(h).buttons(th.bg.c(), th.text.c(), th.dim.c()) {
+                let place = R::new(b.place.left, b.place.top, b.place.right, b.place.bottom);
+                if let Some(back) = b.back {
+                    g.fill(place, Rgb::from_c(back));
+                }
+                g.glyph(place, b.sign, Rgb::from_c(b.ink), true);
+            }
+        }
     }
 
     // ---------------- таблица ----------------

@@ -12,6 +12,10 @@ impl Rgb {
     pub fn c(self) -> u32 {
         self.0 as u32 | (self.1 as u32) << 8 | (self.2 as u32) << 16
     }
+    pub fn from_c(c: u32) -> Rgb {
+        Rgb(c as u8, (c >> 8) as u8, (c >> 16) as u8)
+    }
+
     pub fn lerp(self, o: Rgb, t: f32) -> Rgb {
         let t = t.clamp(0.0, 1.0);
         let m = |a: u8, b: u8| (a as f32 + (b as f32 - a as f32) * t).round() as u8;

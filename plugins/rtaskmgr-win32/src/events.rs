@@ -17,6 +17,22 @@ fn xy(l: isize) -> (i32, i32) {
 }
 
 
+/// The header moves into the title bar's place. The client area is as high as before: its size is what the settings keep, and a
+/// window that gained the title bar's height would be higher at every start.
+fn take_title_bar(hwnd: winapi::shared::windef::HWND) {
+    unsafe {
+        let (mut before, mut after, mut whole) = (std::mem::zeroed(), std::mem::zeroed(), std::mem::zeroed());
+        GetClientRect(hwnd, &mut before);
+        winy_common::caption::attach(hwnd as _);
+        GetClientRect(hwnd, &mut after);
+        GetWindowRect(hwnd, &mut whole);
+        let more = after.bottom - before.bottom;
+        if more > 0 && IsZoomed(hwnd) == 0 {
+            SetWindowPos(hwnd, std::ptr::null_mut(), 0, 0, whole.right - whole.left, whole.bottom - whole.top - more, SWP_NOMOVE | SWP_NOZORDER | SWP_NOACTIVATE);
+        }
+    }
+}
+
 pub(crate) fn run_loop(app: Rc<App>) {
     // global hotkey (default Ctrl+Alt+T), changeable in rust-shortcuts
     let hwnd = app.win.handle.hwnd().unwrap();
@@ -28,6 +44,15 @@ pub(crate) fn run_loop(app: Rc<App>) {
 
     let a = app.clone();
     let _raw = nwg::bind_raw_event_handler(&app.win.handle, 0x10000, move |hwnd, msg, w, l| -> Option<isize> {
+        if let Some(r) = unsafe { a.strip(hwnd).message(msg, w, l) } {
+            if msg == WM_NCHITTEST && r == HTCAPTION {
+                let (x, y) = xy(l);
+                let mut at = winapi::shared::windef::POINT { x, y };
+                unsafe { ScreenToClient(hwnd, &mut at) };
+                return Some(if a.grab_at(at.x, at.y) { HTCAPTION } else { HTCLIENT });
+            }
+            return Some(r);
+        }
         match msg {
             WM_PAINT => {
                 a.paint(hwnd);
@@ -43,11 +68,6 @@ pub(crate) fn run_loop(app: Rc<App>) {
                 None
             }
             WM_ERASEBKGND => Some(1),
-            WM_GETMINMAXINFO => unsafe {
-                let mmi = &mut *(l as *mut MINMAXINFO);
-                mmi.ptMinTrackSize = winapi::shared::windef::POINT { x: (860.0 * a.scale) as i32, y: (560.0 * a.scale) as i32 };
-                Some(0)
-            },
             WM_DISPLAYCHANGE => {
                 single::ensure_on_screen(hwnd);
                 None
@@ -152,6 +172,8 @@ pub(crate) fn run_loop(app: Rc<App>) {
         }
     })
     .unwrap();
+
+    take_title_bar(hwnd);
 
     let a = app.clone();
     let _h = nwg::full_bind_event_handler(&app.win.handle, move |evt, data, handle| {
