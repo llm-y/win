@@ -5,7 +5,7 @@
     "regedit": "#0EA5E9", "events": "#F59E0B", "devices": "#6366F1", "disks": "#14B8A6",
     "player": "#EC4899", "notify": "#F97316", "reshell": "#3B82F6", "chrome-rs": "#EF4444",
     "debloat": "#22C55E", "oxid-settings": "#F97316", "purge": "#E11D48", "rs-du": "#06B6D4",
-    "rs-shell": "#8B5CF6", "rtaskmgr": "#10B981", "rust-search": "#3B82F6"
+    "rs-shell": "#8B5CF6", "rtaskmgr": "#10B981", "rust-search": "#3B82F6", "pdf": "#DC2626"
   };
   function hexToRgb(h) {
     const n = parseInt(h.slice(1), 16);
@@ -498,6 +498,10 @@
         <rect x="26.5" y="26.5" width="11" height="11" rx="3.2" fill="{{plateTop}}" stroke="{{rim}}" stroke-width="1"/>
         <rect x="29.5" y="40" width="5" height="2" rx="1" fill="{{acc}}"/>
         <rect x="40.5" y="26.5" width="11" height="11" rx="3.2" fill="{{accSoft}}" stroke="{{rim}}" stroke-width="0.9"/>`);
+      if (id === "pdf") return wrapA(u, `<path d="M16 8h22l14 14v28a6 6 0 0 1-6 6H16a6 6 0 0 1-6-6V14a6 6 0 0 1 6-6Z" fill="url(#a1_${u})" stroke="{{rim}}" stroke-width="1.1"/>
+        <path d="M38 8l14 14H42a4 4 0 0 1-4-4V8Z" fill="{{accSoft}}" stroke="{{rim}}" stroke-width="1"/>
+        <rect x="7" y="30" width="48" height="18" rx="4.5" fill="url(#a2_${u})"/>
+        <path d="M15.5 43.8V34.2h3.84a2.88 2.88 0 0 1 0 5.76H15.5M25.1 34.2v9.6h2.4a4.32 4.8 0 0 0 0 -9.6ZM35.18 43.8V34.2h5.76M35.18 39.0h4.8" fill="none" stroke="#FFFFFF" stroke-width="2.6"/>`);
       if (id === "notepad") return wrapA(u, `
         <rect x="14" y="12" width="39" height="45" rx="6.5" fill="{{accSoft}}" stroke="{{rim}}" stroke-width="1"/>
         <rect x="10" y="9" width="39" height="45" rx="6.5" fill="url(#a1_${u})" stroke="{{rim}}" stroke-width="1.1"/>
@@ -534,6 +538,11 @@
         <rect x="27" y="27.5" width="9" height="9" rx="2.6" fill="{{plateTop}}" stroke="{{rim}}" stroke-width="0.9"/>
         <rect x="29.5" y="38.5" width="4" height="1.8" rx="0.9" fill="{{acc}}"/>
         <rect x="39" y="27.5" width="9" height="9" rx="2.6" fill="{{accSoft}}"/>`);
+      if (id === "pdf") return wrapB(u, `<rect x="17" y="12" width="30" height="40" rx="5" fill="{{paper}}" stroke="{{rim}}" stroke-width="1"/>
+        <rect x="22" y="18" width="14" height="2.6" rx="1.3" fill="{{ink}}" opacity="0.6"/>
+        <rect x="22" y="23" width="20" height="2.6" rx="1.3" fill="{{ink}}" opacity="0.4"/>
+        <rect x="12" y="30" width="40" height="16" rx="4" fill="url(#ba_${u})"/>
+        <path d="M19.3 42.2V33.8h3.36a2.52 2.52 0 0 1 0 5.04H19.3M27.7 33.8v8.4h2.1a3.78 4.2 0 0 0 0 -8.4ZM36.52 42.2V33.8h5.04M36.52 38.0h4.2" fill="none" stroke="#FFFFFF" stroke-width="2.4"/>`);
       if (id === "notepad") return wrapB(u, `<rect x="17" y="14" width="30" height="36" rx="5" fill="{{paper}}" stroke="{{rim}}" stroke-width="1"/>
         <path d="M17 19a5 5 0 0 1 5-5h20a5 5 0 0 1 5 5v4H17v-4Z" fill="url(#ba_${u})"/>
         <rect x="22" y="27.5" width="20" height="2.6" rx="1.3" fill="{{ink}}" opacity="0.72"/>
@@ -573,6 +582,11 @@
         <rect x="27.5" y="26.5" width="10.5" height="10.5" fill="{{plateTop}}" stroke="{{rim}}" stroke-width="0.9"/>
         <rect x="30" y="39.5" width="5.5" height="2" fill="{{acc}}"/>
         <rect x="41.5" y="26.5" width="10.5" height="10.5" fill="{{accSoft}}" stroke="{{rim}}" stroke-width="0.9"/>`);
+      if (id === "pdf") return wrapC(u, `<polygon points="11,8 42,8 53,19 53,52 49,56 15,56 11,52" fill="{{paper}}" stroke="{{rim}}" stroke-width="1.3"/>
+        <polygon points="42,8 53,19 42,19" fill="url(#c1_${u})"/>
+        <rect x="18" y="16" width="16" height="3" fill="{{ink}}" opacity="0.6"/>
+        <rect x="7" y="28" width="50" height="19" fill="url(#c1_${u})"/>
+        <path d="M17.0 43.0V32.5h4.2a3.1500000000000004 3.1500000000000004 0 0 1 0 6.300000000000001H17M27.5 32.5v10.5h2.625a4.7250000000000005 5.25 0 0 0 0 -10.5ZM38.53 43.0V32.5h6.300000000000001M38.53 37.75h5.25" fill="none" stroke="#FFFFFF" stroke-width="2.8"/>`);
       if (id === "notepad") return wrapC(u, `<polygon points="11,8 42,8 53,19 53,52 49,56 15,56 11,52" fill="{{paper}}" stroke="{{rim}}" stroke-width="1.3"/>
         <polygon points="42,8 53,19 42,19" fill="url(#c1_${u})"/>
         <rect x="11" y="8" width="6.5" height="48" fill="url(#c1_${u})"/>

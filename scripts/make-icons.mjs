@@ -1,4 +1,5 @@
-// Draws the app icons: node scripts/make-icons.mjs (needs Edge, which draws the SVG). Writes
+// Draws the app icons: node scripts/make-icons.mjs [id ...] (all, or only those named; needs Edge, or another Chromium named in
+// the variable BROWSER, which draws the SVG). Writes
 //  - each program's exe icon (variant C, light, its own colour), and
 //  - assets/icons/<app>/<a|b|c><look>.ico for the window icons that follow the style and the variant
 //    (common/src/icons.rs), listed in the app's .rc under the marker line.
@@ -19,7 +20,7 @@ const APPS = [
   app("topbar", "plugins/topbar/"), app("wiztree", "plugins/wiztree/"), app("photoview", "plugins/photoview/"),
   app("rtaskmgr", "plugins/rtaskmgr-win32/"), app("rust-search", "plugins/rust-search/"),
   tool("notepad", 1), tool("calc", 2), tool("regedit", 3), tool("events", 4), tool("devices", 5), tool("disks", 6),
-  tool("player", 7), tool("notify", 8),
+  tool("player", 7), tool("notify", 8), tool("pdf", 9),
   app("reshell", "ReShell/", 0), app("debloat", "plugins/debloat/", 0),
   app("purge", "plugins/purge/", 0), app("rs-du", "plugins/rs-du/", 0), app("rs-shell", "plugins/rs-shell/", 0),
   ["oxid-settings", "plugins/oxid-settings/oxid.ico", "plugins/oxid-settings/app.rc", 0],
@@ -44,7 +45,8 @@ const VARIANTS = ["A", "B", "C"];
 const EXE_SIZES = [16, 24, 32, 48, 64, 128, 256], WINDOW_SIZES = [16, 20, 24, 32, 48];
 
 const jobs = [];
-for (const [id, exe, , n] of APPS) {
+const only = process.argv.slice(2);
+for (const [id, exe, , n] of APPS.filter(a => !only.length || only.includes(a[0]))) {
   jobs.push({ file: exe, id, v: "C", look: PAGE_LIGHT, sizes: EXE_SIZES });
   if (n) VARIANTS.forEach(v => LOOKS.forEach((look, l) => jobs.push({ file: `assets/icons/${id}/${v.toLowerCase()}${l}.ico`, id, v, look, sizes: WINDOW_SIZES })));
 }
@@ -79,7 +81,7 @@ ${art}
 
 const tmp = mkdtempSync(join(tmpdir(), "winy-icons-"));
 writeFileSync(join(tmp, "page.html"), page);
-const edge = join(process.env["ProgramFiles(x86)"], "Microsoft/Edge/Application/msedge.exe");
+const edge = process.env.BROWSER ?? join(process.env["ProgramFiles(x86)"], "Microsoft/Edge/Application/msedge.exe");
 const dom = execFileSync(edge, ["--headless=new", "--disable-gpu", `--user-data-dir=${join(tmp, "profile")}`, "--virtual-time-budget=600000",
   "--dump-dom", "file:///" + join(tmp, "page.html").replace(/\\/g, "/")], { maxBuffer: 1 << 28, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).replace(/\r/g, "");
 const body = dom.match(/BEGIN\n([\s\S]*)\nEND/);

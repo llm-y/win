@@ -126,14 +126,19 @@ fn wt_menu() -> Result<(), String> {
     Ok(())
 }
 
-/// The updater changes programs only: an install from before Winypad had its name and its place in the menu gets both here.
+/// The updater changes programs only: an install from before Winypad had its name and its place in the menu gets both here,
+/// and a tool that opens files and came later (Winy PDF) its entry and its shortcut, once.
 pub(crate) fn wt_update() {
     if !wt_dir().join("wintools.exe").is_file() {
         return;
     }
     soft("Edit in Winypad", wt_menu());
-    if reg_str(REGISTERED, OLD_APP).is_some() {
+    let new: Vec<&str> = WT_TYPES.iter().filter(|t| reg_str(REGISTERED, t.1).is_none()).map(|t| t.2).collect();
+    if !new.is_empty() || reg_str(REGISTERED, OLD_APP).is_some() {
         soft("Open with", wt_open_with());
+    }
+    for (i, (ru, en, _)) in WT_LINKS.into_iter().enumerate().filter(|(_, l)| new.contains(&l.2)) {
+        wt_link(i, &wintools_links::names(ru, en), false);
     }
     if OLD_NOTEPAD.iter().any(|n| start_lnk(n).is_file()) {
         wt_links(false);

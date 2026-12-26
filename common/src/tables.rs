@@ -608,6 +608,7 @@ pub fn text(l: Lang, en: &str) -> Option<&'static str> {
             "Graphite" => "石墨色",
             // Winy built-in tools (plugins/wintools/src/gui.rs & src/install/tools.rs)
             "Winypad" => "Winypad", // a name of its own, the same everywhere
+            "Winy PDF" => "Winy PDF",
             "Winy Calculator" => "Winy 小算盤",
             "Winy Registry Editor" => "Winy 登錄編輯程式",
             "Winy Event Viewer" => "Winy 事件檢視器",

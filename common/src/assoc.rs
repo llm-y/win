@@ -5,9 +5,10 @@
 pub const WT_REPLACES: [&str; 5] = ["notepad.exe", "calc.exe", "regedit.exe", "mmc.exe", "wmplayer.exe"];
 
 /// (ProgID, name in "Open with" and RegisteredApplications, wintools command, what it is, extensions).
-pub const WT_TYPES: [(&str, &str, &str, &str, &[&str]); 2] = [
+pub const WT_TYPES: [(&str, &str, &str, &str, &[&str]); 3] = [
     ("WinyText", "Winypad", "notepad", "Text file", &["txt", "log", "ini", "cfg", "md", "env"]),
     ("WinyMedia", "Winy Player", "player", "Media file", &["mp3", "wav", "wma", "m4a", "aac", "flac", "ogg", "opus", "mp4", "m4v", "mkv", "avi", "wmv", "mov", "webm", "3gp"]),
+    ("WinyPdf", "Winy PDF", "pdf", "PDF document", &["pdf"]),
 ];
 
 /// Photo Viewer's types, in step with photoview's EXTS.

@@ -73,20 +73,25 @@ unsafe extern "system" fn lines_proc(h: HWND, msg: u32, wp: WPARAM, lp: LPARAM, 
 
 /// A modal one-line input box. None = cancelled.
 pub fn prompt(owner: HWND, title: &str, initial: &str) -> Option<String> {
-    ask(owner, title, initial, false)
+    ask(owner, title, initial, false, 0)
+}
+
+/// The same for a password: dots stand for what is typed.
+pub fn prompt_secret(owner: HWND, title: &str) -> Option<String> {
+    ask(owner, title, "", false, ES_PASSWORD as u32)
 }
 
 /// The same with a multi-line box for text of any length; lines end with CRLF. Ctrl+Enter is OK.
 pub fn prompt_lines(owner: HWND, title: &str, initial: &str) -> Option<String> {
-    ask(owner, title, initial, true)
+    ask(owner, title, initial, true, 0)
 }
 
-fn ask(owner: HWND, title: &str, initial: &str, lines: bool) -> Option<String> {
+fn ask(owner: HWND, title: &str, initial: &str, lines: bool, style: u32) -> Option<String> {
     let (width, height) = if lines { (520, 360) } else { (420, 140) };
     let h = window("wintools-prompt", title, width, height, prompt_proc, WS_POPUP | WS_CAPTION | WS_SYSMENU, WS_EX_DLGMODALFRAME);
     // not id 1: that is IDOK, and the edit's focus notice would press it
     let many = if lines { WS_VSCROLL | WS_HSCROLL | (ES_MULTILINE | ES_AUTOVSCROLL | ES_WANTRETURN) as u32 } else { 0 };
-    let edit = ctl(h, "EDIT", if lines { "" } else { initial }, WS_TABSTOP | ES_AUTOHSCROLL as u32 | many, WS_EX_CLIENTEDGE, 100);
+    let edit = ctl(h, "EDIT", if lines { "" } else { initial }, WS_TABSTOP | ES_AUTOHSCROLL as u32 | many | style, WS_EX_CLIENTEDGE, 100);
     send(edit, EM_SETLIMITTEXT, if lines { 0 } else { 0x10000 }, 0); // 0 = as much as the control can hold
     if lines {
         send(edit, EM_SETEXTENDEDSTYLE, ES_EX_CONVERT_EOL_ON_PASTE as usize, ES_EX_CONVERT_EOL_ON_PASTE as isize);

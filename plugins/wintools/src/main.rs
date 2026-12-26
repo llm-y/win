@@ -1,5 +1,5 @@
 #![windows_subsystem = "windows"]
-// wintools <notepad|calc|regedit|events|devices|disks|player|notify> [args]
+// wintools <notepad|calc|regedit|events|devices|disks|player|pdf|notify> [args]
 // Small replacements of the Windows accessories, one exe. Nothing of Windows is replaced or hooked.
 mod anim;
 mod calc;
@@ -10,6 +10,7 @@ mod events;
 mod gui;
 mod notepad;
 mod notify;
+mod pdf;
 mod player;
 mod redirect;
 mod regedit;
@@ -19,7 +20,7 @@ mod sci;
 mod theme;
 
 /// Order = icon resource ids 1.. in app.rc.
-const TOOLS: [&str; 8] = ["notepad", "calc", "regedit", "events", "devices", "disks", "player", "notify"];
+const TOOLS: [&str; 9] = ["notepad", "calc", "regedit", "events", "devices", "disks", "player", "notify", "pdf"];
 
 fn main() {
     let mut args = std::env::args_os().skip(1);
@@ -53,7 +54,8 @@ fn main() {
         "devices" => devices::run(),
         "disks" => disks::run(),
         "player" => player::run(file),
+        "pdf" => pdf::run(file),
         "notify" => notify::run(&rest.iter().map(|a| a.to_string_lossy().into_owned()).collect::<Vec<_>>()),
-        _ => gui::info(std::ptr::null_mut(), winy_common::t!("wintools notepad | calc | regedit | events | devices | disks | player | notify <title> <text>", "wintools notepad | calc | regedit | events | devices | disks | player | notify <title> <text>", tw: "用法：wintools notepad | calc | regedit | events | devices | disks | player | notify <標題> <內容>", uk: "wintools notepad | calc | regedit | events | devices | disks | player | notify <заголовок> <текст>", es: "wintools notepad | calc | regedit | events | devices | disks | player | notify <título> <texto>")),
+        _ => gui::info(std::ptr::null_mut(), winy_common::t!("wintools notepad | calc | regedit | events | devices | disks | player | pdf | notify <title> <text>", "wintools notepad | calc | regedit | events | devices | disks | player | pdf | notify <title> <text>", tw: "用法：wintools notepad | calc | regedit | events | devices | disks | player | pdf | notify <標題> <內容>", uk: "wintools notepad | calc | regedit | events | devices | disks | player | pdf | notify <заголовок> <текст>", es: "wintools notepad | calc | regedit | events | devices | disks | player | pdf | notify <título> <texto>")),
     }
 }
