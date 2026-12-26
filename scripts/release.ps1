@@ -40,16 +40,16 @@ if ($Notes) {
     # through a file: Windows PowerShell mangles double quotes inside a multi-line argument to a native exe
     $nf = Join-Path $env:TEMP "winy-notes-$Version.md"
     [IO.File]::WriteAllText($nf, $Notes, (New-Object Text.UTF8Encoding $false))
-    gh release create $Version @assets --repo llm-y/win --title "Winy $Version" --notes-file $nf
+    gh release create $Version @assets --repo n0z0/winy --title "Winy $Version" --notes-file $nf
     Remove-Item $nf
 }
-else { gh release create $Version @assets --repo llm-y/win --title "Winy $Version" --generate-notes }
+else { gh release create $Version @assets --repo n0z0/winy --title "Winy $Version" --generate-notes }
 if ($LASTEXITCODE) { throw "gh release create failed (the tag $Version is already pushed: rerun only this step)" }
 # Scoop bucket (bucket/winy.json): point it at the release that now exists
 $bucket = "$root\bucket\winy.json"
 $json = [IO.File]::ReadAllText($bucket)
 $json = $json -replace '"version": "[^"]*"', "`"version`": `"$($Version.TrimStart('v'))`""
-$json = $json -replace 'https://github\.com/[^/]+/[^/]+/releases/download/v[^/]+/', "https://github.com/llm-y/win/releases/download/$Version/"
+$json = $json -replace 'https://github\.com/[^/]+/[^/]+/releases/download/v[^/]+/', "https://github.com/n0z0/winy/releases/download/$Version/"
 $json = $json -replace '"hash": "[^"]*"', "`"hash`": `"$(& $sha $exe)`""
 [IO.File]::WriteAllText($bucket, $json)
 & "$PSScriptRoot\publish.ps1" -Message "Scoop: $Version"

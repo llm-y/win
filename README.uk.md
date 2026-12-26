@@ -2,25 +2,25 @@
 
 <h1 align="center">Winy</h1>
 
-> **Winy ґрунтується на роботі [Lemxy та інших учасників](CONTRIBUTORS.md)**; випуски й оновлення — з цього репозиторію. Сайт: https://ll.my.id/win/
+> **Winy ґрунтується на роботі [Lemxy та інших учасників](CONTRIBUTORS.md)**; випуски й оновлення — з цього репозиторію. Сайт: https://n0z0.if.co.id/winy/
 
 <p align="center"><b>Ваша Windows без зайвого.</b><br>Панель завдань, Провідник, пошук файлів і Диспетчер завдань, переписані на Rust: нативно, компактно та швидко.</p>
 
 <p align="center">
-  <a href="https://github.com/llm-y/win/releases/latest"><img src="https://img.shields.io/github/v/release/llm-y/win?style=for-the-badge&logo=github&label=release&color=B7410E" alt="Latest release"></a>
-  <a href="https://github.com/llm-y/win/releases"><img src="https://img.shields.io/github/downloads/llm-y/win/total?style=for-the-badge&label=downloads&color=0078D4" alt="Downloads"></a>
-  <a href="https://github.com/llm-y/win/actions/workflows/build.yml"><img src="https://img.shields.io/github/actions/workflow/status/llm-y/win/build.yml?branch=main&style=for-the-badge&logo=githubactions&logoColor=white&label=build" alt="Build"></a>
+  <a href="https://github.com/n0z0/winy/releases/latest"><img src="https://img.shields.io/github/v/release/n0z0/winy?style=for-the-badge&logo=github&label=release&color=B7410E" alt="Latest release"></a>
+  <a href="https://github.com/n0z0/winy/releases"><img src="https://img.shields.io/github/downloads/n0z0/winy/total?style=for-the-badge&label=downloads&color=0078D4" alt="Downloads"></a>
+  <a href="https://github.com/n0z0/winy/actions/workflows/build.yml"><img src="https://img.shields.io/github/actions/workflow/status/n0z0/winy/build.yml?branch=main&style=for-the-badge&logo=githubactions&logoColor=white&label=build" alt="Build"></a>
 </p>
 <p align="center">
   <img src="https://img.shields.io/badge/Windows-10%20%7C%2011%20x64-0078D4?style=flat-square" alt="Windows 10 | 11 x64">
   <img src="https://img.shields.io/badge/made%20with-Rust-B7410E?style=flat-square&logo=rust&logoColor=white" alt="Rust">
   <img src="https://img.shields.io/badge/no-.NET%20%C2%B7%20Electron-6E5494?style=flat-square" alt="No .NET, no Electron">
   <img src="https://img.shields.io/badge/license-MIT%20%7C%20Apache--2.0-555?style=flat-square" alt="License">
-  <a href="https://github.com/llm-y/win/stargazers"><img src="https://img.shields.io/github/stars/llm-y/win?style=flat-square&logo=github&color=E3B341" alt="Stars"></a>
+  <a href="https://github.com/n0z0/winy/stargazers"><img src="https://img.shields.io/github/stars/n0z0/winy?style=flat-square&logo=github&color=E3B341" alt="Stars"></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/llm-y/win/releases/latest"><b>Завантажити Winy.exe</b></a> ·
+  <a href="https://github.com/n0z0/winy/releases/latest"><b>Завантажити Winy.exe</b></a> ·
   <a href="#встановлення">Встановлення</a> ·
   <a href="#що-встановлюється">Що всередині</a> ·
   <a href="#бенчмарк">Бенчмарк</a> ·
@@ -35,7 +35,7 @@
 > [!WARNING]
 > **Спочатку прочитайте це.** Winy вимикає пошук Windows, приховує панель завдань і може вимкнути Провідник як оболонку. Виконуваний файл не підписано, тому SmartScreen покаже попередження. Перед встановленням інсталятор намагається створити точку відновлення (Windows робить її лише за увімкненого захисту системи й не частіше одного разу на добу), тож спершу спробуйте на запасній машині або у віртуальній машині.
 >
-> Завантажуйте лише з [GitHub Releases](https://github.com/llm-y/win/releases).
+> Завантажуйте лише з [GitHub Releases](https://github.com/n0z0/winy/releases).
 
 > [!IMPORTANT]
 > **Повідомлення щодо навчання ШІ.** Ми не дозволяємо Anthropic навчатися на Winy або на будь-чому, що ми створюємо. Це стосується коду, документації, issues, pull requests і коментарів. Повну заяву читайте в [ANTHROPIC-AI-TRAINING-REFUSAL.md](ANTHROPIC-AI-TRAINING-REFUSAL.md).
@@ -87,14 +87,14 @@
 **Швидкий спосіб:** вставте це в PowerShell. Команда завантажить останній реліз, перевірить SHA-256 і відкриє інсталятор; запустіть її знову, щоб оновитися.
 
 ```powershell
-irm https://ll.my.id/win/install.ps1 | iex
+irm https://n0z0.if.co.id/winy/install.ps1 | iex
 ```
 
 **Приватність передусім.** Та сама команда вимикає телеметрію Windows, Edge і Office, звіти про помилки, рекламний ідентифікатор, Copilot і Recall. Старі значення зберігаються, `Winy.exe uninstall debloat` поверне їх. Windows Update, Defender і SmartScreen лишаються увімкненими й далі зв’язуються з Microsoft. У самому Winy [телеметрії немає](CODE_SIGNING.md#privacy).
 
 **Вручну:**
 
-1. Завантажте `Winy.exe` з [останнього релізу](https://github.com/llm-y/win/releases/latest) (Windows 10/11, x64).
+1. Завантажте `Winy.exe` з [останнього релізу](https://github.com/n0z0/winy/releases/latest) (Windows 10/11, x64).
 2. Запустіть від імені адміністратора.
 3. Вікно встановлювача це маленький робочий стіл: кожне вікно на ньому і панель завдань це компонент. Клацніть потрібні й натисніть **Установити**. На системі без Winy уже вибрано аналіз диска, перегляд фото та Параметри: вони нічого у Windows не замінюють і не видаляють. Клацніть встановлений компонент, щоб видалити його. Перш ніж щось у Windows замінити чи видалити, встановлювач покаже, що зміниться, і запитає. Компоненти встановлюються у правильному порядку; помилка або пропуск одного не зупиняє інші, а наприкінці кожне вікно показує свій результат.
 
@@ -196,7 +196,7 @@ irm https://ll.my.id/win/install.ps1 | iex
 
 ## Спільнота
 
-- **Знайшли помилку або хочете функцію?** [Створіть issue](https://github.com/llm-y/win/issues/new). Укажіть версію Windows і встановлені плагіни; якщо проблема в інсталяторі, додайте кінець `%ProgramData%\plugin-launcher\install.log`.
+- **Знайшли помилку або хочете функцію?** [Створіть issue](https://github.com/n0z0/winy/issues/new). Укажіть версію Windows і встановлені плагіни; якщо проблема в інсталяторі, додайте кінець `%ProgramData%\plugin-launcher\install.log`.
 - **Pull requests вітаються.** Одне виправлення або одна функція на PR, зібрано та протестовано (`cargo test --workspace`).
 - **Переклади** зберігаються в коді: макроси `t!` / `tf!` у `common/`. Нова мова означає додавання її туди й у кожен текст.
 
@@ -256,5 +256,5 @@ plugin-launcher autoupdate               (одноразова перевірк�
 
 <p align="center">
   <img src="assets/winy.svg" alt="" width="42"><br>
-  <sub>Створено на Rust · <a href="https://github.com/llm-y/win/issues/new">Повідомити про помилку</a> · Поставте зірку репозиторію, якщо Winy вам допомагає</sub>
+  <sub>Створено на Rust · <a href="https://github.com/n0z0/winy/issues/new">Повідомити про помилку</a> · Поставте зірку репозиторію, якщо Winy вам допомагає</sub>
 </p>

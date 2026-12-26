@@ -2,25 +2,25 @@
 
 <h1 align="center">Winy</h1>
 
-> **O Winy é baseado no trabalho de [Lemxy e colaboradores](CONTRIBUTORS.md)**, com versões e atualizações próprias a partir deste repositório. Site: https://ll.my.id/win/
+> **O Winy é baseado no trabalho de [Lemxy e colaboradores](CONTRIBUTORS.md)**, com versões e atualizações próprias a partir deste repositório. Site: https://n0z0.if.co.id/winy/
 
 <p align="center"><b>Seu Windows, sem o excesso.</b><br>Barra de tarefas, Explorador de Arquivos, pesquisa de arquivos e Gerenciador de Tarefas reescritos em Rust: nativos, leves e rápidos.</p>
 
 <p align="center">
-  <a href="https://github.com/llm-y/win/releases/latest"><img src="https://img.shields.io/github/v/release/llm-y/win?style=for-the-badge&logo=github&label=release&color=B7410E" alt="Latest release"></a>
-  <a href="https://github.com/llm-y/win/releases"><img src="https://img.shields.io/github/downloads/llm-y/win/total?style=for-the-badge&label=downloads&color=0078D4" alt="Downloads"></a>
-  <a href="https://github.com/llm-y/win/actions/workflows/build.yml"><img src="https://img.shields.io/github/actions/workflow/status/llm-y/win/build.yml?branch=main&style=for-the-badge&logo=githubactions&logoColor=white&label=build" alt="Build"></a>
+  <a href="https://github.com/n0z0/winy/releases/latest"><img src="https://img.shields.io/github/v/release/n0z0/winy?style=for-the-badge&logo=github&label=release&color=B7410E" alt="Latest release"></a>
+  <a href="https://github.com/n0z0/winy/releases"><img src="https://img.shields.io/github/downloads/n0z0/winy/total?style=for-the-badge&label=downloads&color=0078D4" alt="Downloads"></a>
+  <a href="https://github.com/n0z0/winy/actions/workflows/build.yml"><img src="https://img.shields.io/github/actions/workflow/status/n0z0/winy/build.yml?branch=main&style=for-the-badge&logo=githubactions&logoColor=white&label=build" alt="Build"></a>
 </p>
 <p align="center">
   <img src="https://img.shields.io/badge/Windows-10%20%7C%2011%20x64-0078D4?style=flat-square" alt="Windows 10 | 11 x64">
   <img src="https://img.shields.io/badge/made%20with-Rust-B7410E?style=flat-square&logo=rust&logoColor=white" alt="Rust">
   <img src="https://img.shields.io/badge/no-.NET%20%C2%B7%20Electron-6E5494?style=flat-square" alt="No .NET, no Electron">
   <img src="https://img.shields.io/badge/license-MIT%20%7C%20Apache--2.0-555?style=flat-square" alt="License">
-  <a href="https://github.com/llm-y/win/stargazers"><img src="https://img.shields.io/github/stars/llm-y/win?style=flat-square&logo=github&color=E3B341" alt="Stars"></a>
+  <a href="https://github.com/n0z0/winy/stargazers"><img src="https://img.shields.io/github/stars/n0z0/winy?style=flat-square&logo=github&color=E3B341" alt="Stars"></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/llm-y/win/releases/latest"><b>Baixar Winy.exe</b></a> ·
+  <a href="https://github.com/n0z0/winy/releases/latest"><b>Baixar Winy.exe</b></a> ·
   <a href="#instalação">Instalação</a> ·
   <a href="#o-que-é-instalado">O que é instalado</a> ·
   <a href="#benchmark">Benchmark</a> ·
@@ -35,7 +35,7 @@
 > [!WARNING]
 > **Leia isto primeiro.** O Winy desativa a Pesquisa do Windows, oculta a barra de tarefas e pode desativar o Explorer como shell. O exe não tem assinatura de código, então o SmartScreen vai avisar. O instalador tenta criar antes um ponto de restauração (o Windows só o cria com a Proteção do Sistema ativada, no máximo um a cada 24 horas), então teste primeiro em uma máquina reserva ou em uma VM.
 >
-> Baixe somente pelo [GitHub Releases](https://github.com/llm-y/win/releases).
+> Baixe somente pelo [GitHub Releases](https://github.com/n0z0/winy/releases).
 
 <details>
 <summary><b>Índice</b></summary>
@@ -84,14 +84,14 @@
 **Jeito rápido:** cole isto no PowerShell. O comando baixa a versão mais recente, confere o SHA-256 e abre o instalador; execute de novo depois para atualizar.
 
 ```powershell
-irm https://ll.my.id/win/install.ps1 | iex
+irm https://n0z0.if.co.id/winy/install.ps1 | iex
 ```
 
 **Privacidade em primeiro lugar.** O mesmo comando desativa a telemetria do Windows, do Edge e do Office, os relatórios de erros, o ID de publicidade, o Copilot e o Recall. Os valores antigos são salvos, e `Winy.exe uninstall debloat` os restaura. O Windows Update, o Defender e o SmartScreen continuam ativos e ainda se conectam à Microsoft. O próprio Winy [não tem telemetria](CODE_SIGNING.md#privacy).
 
 **Manualmente:**
 
-1. Baixe o `Winy.exe` da [última versão](https://github.com/llm-y/win/releases/latest) (Windows 10/11, x64).
+1. Baixe o `Winy.exe` da [última versão](https://github.com/n0z0/winy/releases/latest) (Windows 10/11, x64).
 2. Execute-o como administrador.
 3. A janela é uma pequena área de trabalho: cada janela nela, e a barra de tarefas, é um componente. Clique nos que quiser e em **Instalar**. Em um sistema sem o Winy, a análise de disco, o visualizador de fotos e as Configurações já vêm escolhidos: não substituem nem removem nada no Windows. Clique em um componente instalado para removê-lo. Antes de substituir ou remover algo no Windows, o instalador diz o que vai mudar e pergunta. Eles são instalados na ordem certa; um que falhe ou seja ignorado não impede os outros, e no fim cada janela mostra o seu resultado.
 
@@ -366,5 +366,5 @@ Licenciado sob [MIT](LICENSE-MIT) ou [Apache-2.0](LICENSE-APACHE), à sua escolh
 
 <p align="center">
   <img src="assets/winy.svg" alt="" width="42"><br>
-  <sub>Feito com Rust · <a href="https://github.com/llm-y/win/issues/new">Relatar um bug</a> · Dê uma estrela se o Winy ajudar</sub>
+  <sub>Feito com Rust · <a href="https://github.com/n0z0/winy/issues/new">Relatar um bug</a> · Dê uma estrela se o Winy ajudar</sub>
 </p>

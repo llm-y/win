@@ -2,30 +2,30 @@
 
 <h1 align="center">Winy</h1>
 
-> **Winy is based on the work of [Lemxy and contributors](CONTRIBUTORS.md)**, with its own releases and updates from this repository. Website: https://ll.my.id/win/
+> **Winy is based on the work of [Lemxy and contributors](CONTRIBUTORS.md)**, with its own releases and updates from this repository. Website: https://n0z0.if.co.id/winy/
 
 <p align="center"><b>Your Windows, minus the bloat.</b><br>The taskbar, File Explorer, file search and Task Manager rebuilt in Rust: native, tiny and fast.</p>
 
 <p align="center">
-  <a href="https://github.com/llm-y/win/releases/latest"><img src="https://img.shields.io/github/v/release/llm-y/win?style=for-the-badge&logo=github&label=release&color=B7410E" alt="Latest release"></a>
-  <a href="https://github.com/llm-y/win/releases"><img src="https://img.shields.io/github/downloads/llm-y/win/total?style=for-the-badge&label=downloads&color=0078D4" alt="Downloads"></a>
-  <a href="https://github.com/llm-y/win/actions/workflows/build.yml"><img src="https://img.shields.io/github/actions/workflow/status/llm-y/win/build.yml?branch=main&style=for-the-badge&logo=githubactions&logoColor=white&label=build" alt="Build"></a>
+  <a href="https://github.com/n0z0/winy/releases/latest"><img src="https://img.shields.io/github/v/release/n0z0/winy?style=for-the-badge&logo=github&label=release&color=B7410E" alt="Latest release"></a>
+  <a href="https://github.com/n0z0/winy/releases"><img src="https://img.shields.io/github/downloads/n0z0/winy/total?style=for-the-badge&label=downloads&color=0078D4" alt="Downloads"></a>
+  <a href="https://github.com/n0z0/winy/actions/workflows/build.yml"><img src="https://img.shields.io/github/actions/workflow/status/n0z0/winy/build.yml?branch=main&style=for-the-badge&logo=githubactions&logoColor=white&label=build" alt="Build"></a>
 </p>
 <p align="center">
   <img src="https://img.shields.io/badge/Windows-10%20%7C%2011%20x64-0078D4?style=flat-square" alt="Windows 10 | 11 x64">
   <img src="https://img.shields.io/badge/made%20with-Rust-B7410E?style=flat-square&logo=rust&logoColor=white" alt="Rust">
   <img src="https://img.shields.io/badge/no-.NET%20%C2%B7%20Electron-6E5494?style=flat-square" alt="No .NET, no Electron">
   <img src="https://img.shields.io/badge/license-MIT%20%7C%20Apache--2.0-555?style=flat-square" alt="License">
-  <a href="https://github.com/llm-y/win/stargazers"><img src="https://img.shields.io/github/stars/llm-y/win?style=flat-square&logo=github&color=E3B341" alt="Stars"></a>
+  <a href="https://github.com/n0z0/winy/stargazers"><img src="https://img.shields.io/github/stars/n0z0/winy?style=flat-square&logo=github&color=E3B341" alt="Stars"></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/llm-y/win/releases/latest"><b>Download Winy.exe</b></a> ·
+  <a href="https://github.com/n0z0/winy/releases/latest"><b>Download Winy.exe</b></a> ·
   <a href="#install">Install</a> ·
   <a href="#what-gets-installed">What's inside</a> ·
   <a href="#benchmark">Benchmarks</a> ·
   <a href="#community">Community</a> ·
-  <a href="https://ll.my.id/win/">Website</a> ·
+  <a href="https://n0z0.if.co.id/winy/">Website</a> ·
   <a href="CODE_SIGNING.md">Code signing policy</a>
 </p>
 
@@ -36,7 +36,7 @@
 > [!WARNING]
 > **Read this first.** Winy turns off Windows Search, hides the taskbar and can turn off Explorer as the shell. The exe is not code-signed, so SmartScreen will warn you. The installer tries to create a restore point first (Windows makes one only with System Protection on, at most once in 24 hours), so try it on a spare machine or a VM first.
 >
-> Download only from [GitHub Releases](https://github.com/llm-y/win/releases).
+> Download only from [GitHub Releases](https://github.com/n0z0/winy/releases).
 
 > [!IMPORTANT]
 > **AI training notice.** We do not allow Anthropic to train on Winy or on anything we produce. This covers code, docs, issues, pull requests and comments. Read the full statement in [ANTHROPIC-AI-TRAINING-REFUSAL.md](ANTHROPIC-AI-TRAINING-REFUSAL.md).
@@ -89,14 +89,14 @@
 **Quick way:** paste this into PowerShell. It downloads the latest release, checks its SHA-256 and opens the installer; run it again later to update. Programs may stay open while it updates.
 
 ```powershell
-irm https://ll.my.id/win/install.ps1 | iex
+irm https://n0z0.if.co.id/winy/install.ps1 | iex
 ```
 
 **Privacy first.** The same command turns off the telemetry of Windows, Edge and Office, error reports, the advertising ID, Copilot and Recall. Old values are saved, and `Winy.exe uninstall debloat` puts them back. Windows Update, Defender and SmartScreen stay on and still contact Microsoft. Winy itself has [no telemetry](CODE_SIGNING.md#privacy).
 
 **By hand:**
 
-1. Download `Winy.exe` from the [latest release](https://github.com/llm-y/win/releases/latest) (Windows 10/11, x64).
+1. Download `Winy.exe` from the [latest release](https://github.com/n0z0/winy/releases/latest) (Windows 10/11, x64).
 2. Run it as administrator.
 3. The window is a small desktop: every window on it, and the taskbar, is a component. Click the ones you want and press **Install**. **Coming from v0.8.10 or older?** Remove it first: both versions change the same parts of Windows. On a system without Winy, disk analysis, the photo viewer and Settings are already picked: they replace and remove nothing in Windows. Click an installed component to remove it. Before anything in Windows is replaced or removed, the installer says what will change and asks. Components are installed in the right order; one that fails or is skipped does not stop the others, and each window shows its own result at the end.
 
@@ -249,7 +249,7 @@ What changed: the bar follows window events instead of listing every window twic
 
 ## Community
 
-- **Found a bug or want a feature?** [Open an issue](https://github.com/llm-y/win/issues/new). Say your Windows version and which plugins are installed; if the installer is involved, attach the end of `%ProgramData%\plugin-launcher\install.log`.
+- **Found a bug or want a feature?** [Open an issue](https://github.com/n0z0/winy/issues/new). Say your Windows version and which plugins are installed; if the installer is involved, attach the end of `%ProgramData%\plugin-launcher\install.log`.
 - **Pull requests are welcome.** One fix or one feature per PR, built and tested (`cargo test --workspace`). Big PRs that mix many changes are hard to review and get closed.
 - **Translations** live in the code: the `t!` / `tf!` macros in `common/`. A new language means adding it there and to every text.
 
@@ -382,5 +382,5 @@ Licensed under either of [MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE) at y
 
 <p align="center">
   <img src="assets/winy.svg" alt="" width="42"><br>
-  <sub>Made with Rust · <a href="https://ll.my.id/win/">Website</a> · <a href="https://github.com/llm-y/win/issues/new">Report a bug</a> · Star the repo if Winy helps you</sub>
+  <sub>Made with Rust · <a href="https://n0z0.if.co.id/winy/">Website</a> · <a href="https://github.com/n0z0/winy/issues/new">Report a bug</a> · Star the repo if Winy helps you</sub>
 </p>

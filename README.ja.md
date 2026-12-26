@@ -2,25 +2,25 @@
 
 <h1 align="center">Winy</h1>
 
-> **Winy は [Lemxy とコントリビューター](CONTRIBUTORS.md)の成果を基にしています。** リリースと更新はこのリポジトリから配布されます。サイト: https://ll.my.id/win/
+> **Winy は [Lemxy とコントリビューター](CONTRIBUTORS.md)の成果を基にしています。** リリースと更新はこのリポジトリから配布されます。サイト: https://n0z0.if.co.id/winy/
 
 <p align="center"><b>Windows を、もっと速く、もっと軽く。</b><br>タスク バー、エクスプローラー、ファイル検索、タスク マネージャーを Rust で再構築。ネイティブで小さく、速い。</p>
 
 <p align="center">
-  <a href="https://github.com/llm-y/win/releases/latest"><img src="https://img.shields.io/github/v/release/llm-y/win?style=for-the-badge&logo=github&label=release&color=B7410E" alt="Latest release"></a>
-  <a href="https://github.com/llm-y/win/releases"><img src="https://img.shields.io/github/downloads/llm-y/win/total?style=for-the-badge&label=downloads&color=0078D4" alt="Downloads"></a>
-  <a href="https://github.com/llm-y/win/actions/workflows/build.yml"><img src="https://img.shields.io/github/actions/workflow/status/llm-y/win/build.yml?branch=main&style=for-the-badge&logo=githubactions&logoColor=white&label=build" alt="Build"></a>
+  <a href="https://github.com/n0z0/winy/releases/latest"><img src="https://img.shields.io/github/v/release/n0z0/winy?style=for-the-badge&logo=github&label=release&color=B7410E" alt="Latest release"></a>
+  <a href="https://github.com/n0z0/winy/releases"><img src="https://img.shields.io/github/downloads/n0z0/winy/total?style=for-the-badge&label=downloads&color=0078D4" alt="Downloads"></a>
+  <a href="https://github.com/n0z0/winy/actions/workflows/build.yml"><img src="https://img.shields.io/github/actions/workflow/status/n0z0/winy/build.yml?branch=main&style=for-the-badge&logo=githubactions&logoColor=white&label=build" alt="Build"></a>
 </p>
 <p align="center">
   <img src="https://img.shields.io/badge/Windows-10%20%7C%2011%20x64-0078D4?style=flat-square" alt="Windows 10 | 11 x64">
   <img src="https://img.shields.io/badge/made%20with-Rust-B7410E?style=flat-square&logo=rust&logoColor=white" alt="Rust">
   <img src="https://img.shields.io/badge/no-.NET%20%C2%B7%20Electron-6E5494?style=flat-square" alt="No .NET, no Electron">
   <img src="https://img.shields.io/badge/license-MIT%20%7C%20Apache--2.0-555?style=flat-square" alt="License">
-  <a href="https://github.com/llm-y/win/stargazers"><img src="https://img.shields.io/github/stars/llm-y/win?style=flat-square&logo=github&color=E3B341" alt="Stars"></a>
+  <a href="https://github.com/n0z0/winy/stargazers"><img src="https://img.shields.io/github/stars/n0z0/winy?style=flat-square&logo=github&color=E3B341" alt="Stars"></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/llm-y/win/releases/latest"><b>Winy.exe をダウンロード</b></a> ·
+  <a href="https://github.com/n0z0/winy/releases/latest"><b>Winy.exe をダウンロード</b></a> ·
   <a href="#インストール">インストール</a> ·
   <a href="#インストールされるもの">インストール内容</a> ·
   <a href="#ベンチマーク">ベンチマーク</a> ·
@@ -35,7 +35,7 @@
 > [!WARNING]
 > **最初にお読みください。** Winy は Windows 検索を無効にし、タスクバーを隠し、シェルとしてのエクスプローラーを無効にすることもできます。exe にはコード署名がないため、SmartScreen が警告を表示します。インストーラーは先に復元ポイントの作成を試みます (システムの保護が有効な場合のみ、24 時間に 1 回まで)。まず予備のマシンか VM で試してください。
 >
-> ダウンロードは [GitHub Releases](https://github.com/llm-y/win/releases) からのみ。
+> ダウンロードは [GitHub Releases](https://github.com/n0z0/winy/releases) からのみ。
 
 <details>
 <summary><b>目次</b></summary>
@@ -84,14 +84,14 @@
 **かんたんな方法:** PowerShell に次を貼り付けます。最新リリースをダウンロードして SHA-256 を確認し、インストーラーを開きます。後でもう一度実行すると更新されます。
 
 ```powershell
-irm https://ll.my.id/win/install.ps1 | iex
+irm https://n0z0.if.co.id/winy/install.ps1 | iex
 ```
 
 **プライバシー優先。** 同じコマンドで Windows、Edge、Office のテレメトリ、エラー報告、広告 ID、Copilot、Recall をオフにします。元の値は保存され、`Winy.exe uninstall debloat` で戻せます。Windows Update、Defender、SmartScreen は有効のままで、引き続き Microsoft と通信します。Winy 自体に[テレメトリはありません](CODE_SIGNING.md#privacy)。
 
 **手動:**
 
-1. [最新リリース](https://github.com/llm-y/win/releases/latest)から `Winy.exe` をダウンロードします (Windows 10/11、x64)。
+1. [最新リリース](https://github.com/n0z0/winy/releases/latest)から `Winy.exe` をダウンロードします (Windows 10/11、x64)。
 2. 管理者として実行します。
 3. ウィンドウは小さなデスクトップになっていて、その上の各ウィンドウとタスクバーがそれぞれコンポーネントです。欲しいものをクリックして **インストール** を押します。Winy が入っていないシステムでは、ディスク分析、フォト ビューアー、設定が最初から選ばれています。これらは Windows のものを何も置き換えず削除もしません。インストール済みのものをクリックすると削除の対象になります。Windows の何かを置き換えたり削除したりする前に、何が変わるかを表示して確認します。正しい順序でインストールされ、失敗またはスキップされたものがあっても他は止まらず、最後に各ウィンドウに結果が表示されます。
 
@@ -366,5 +366,5 @@ Windows エクスプローラーのデスクトップを必要とする壁紙エ
 
 <p align="center">
   <img src="assets/winy.svg" alt="" width="42"><br>
-  <sub>Rust 製 · <a href="https://github.com/llm-y/win/issues/new">バグを報告</a> · Winy が役に立ったらスターを</sub>
+  <sub>Rust 製 · <a href="https://github.com/n0z0/winy/issues/new">バグを報告</a> · Winy が役に立ったらスターを</sub>
 </p>

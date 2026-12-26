@@ -2,25 +2,25 @@
 
 <h1 align="center">Winy</h1>
 
-> **Winy основан на работе [Lemxy и других участников](CONTRIBUTORS.md)**; выпуски и обновления — из этого репозитория. Сайт: https://ll.my.id/win/
+> **Winy основан на работе [Lemxy и других участников](CONTRIBUTORS.md)**; выпуски и обновления — из этого репозитория. Сайт: https://n0z0.if.co.id/winy/
 
 <p align="center"><b>Windows без лишнего.</b><br>Панель задач, Проводник, поиск файлов и диспетчер задач, переписанные на Rust: нативно, компактно и быстро.</p>
 
 <p align="center">
-  <a href="https://github.com/llm-y/win/releases/latest"><img src="https://img.shields.io/github/v/release/llm-y/win?style=for-the-badge&logo=github&label=release&color=B7410E" alt="Latest release"></a>
-  <a href="https://github.com/llm-y/win/releases"><img src="https://img.shields.io/github/downloads/llm-y/win/total?style=for-the-badge&label=downloads&color=0078D4" alt="Downloads"></a>
-  <a href="https://github.com/llm-y/win/actions/workflows/build.yml"><img src="https://img.shields.io/github/actions/workflow/status/llm-y/win/build.yml?branch=main&style=for-the-badge&logo=githubactions&logoColor=white&label=build" alt="Build"></a>
+  <a href="https://github.com/n0z0/winy/releases/latest"><img src="https://img.shields.io/github/v/release/n0z0/winy?style=for-the-badge&logo=github&label=release&color=B7410E" alt="Latest release"></a>
+  <a href="https://github.com/n0z0/winy/releases"><img src="https://img.shields.io/github/downloads/n0z0/winy/total?style=for-the-badge&label=downloads&color=0078D4" alt="Downloads"></a>
+  <a href="https://github.com/n0z0/winy/actions/workflows/build.yml"><img src="https://img.shields.io/github/actions/workflow/status/n0z0/winy/build.yml?branch=main&style=for-the-badge&logo=githubactions&logoColor=white&label=build" alt="Build"></a>
 </p>
 <p align="center">
   <img src="https://img.shields.io/badge/Windows-10%20%7C%2011%20x64-0078D4?style=flat-square" alt="Windows 10 | 11 x64">
   <img src="https://img.shields.io/badge/made%20with-Rust-B7410E?style=flat-square&logo=rust&logoColor=white" alt="Rust">
   <img src="https://img.shields.io/badge/no-.NET%20%C2%B7%20Electron-6E5494?style=flat-square" alt="No .NET, no Electron">
   <img src="https://img.shields.io/badge/license-MIT%20%7C%20Apache--2.0-555?style=flat-square" alt="License">
-  <a href="https://github.com/llm-y/win/stargazers"><img src="https://img.shields.io/github/stars/llm-y/win?style=flat-square&logo=github&color=E3B341" alt="Stars"></a>
+  <a href="https://github.com/n0z0/winy/stargazers"><img src="https://img.shields.io/github/stars/n0z0/winy?style=flat-square&logo=github&color=E3B341" alt="Stars"></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/llm-y/win/releases/latest"><b>Скачать Winy.exe</b></a> ·
+  <a href="https://github.com/n0z0/winy/releases/latest"><b>Скачать Winy.exe</b></a> ·
   <a href="#установка">Установка</a> ·
   <a href="#что-ставится">Что ставится</a> ·
   <a href="#бенчмарк">Бенчмарк</a> ·
@@ -35,7 +35,7 @@
 > [!WARNING]
 > **Сначала прочитайте.** Winy отключает поиск Windows, прячет панель задач и может отключить Проводник как оболочку. Exe не подписан, поэтому SmartScreen покажет предупреждение. Перед установкой установщик пытается создать точку восстановления (Windows делает её только при включённой защите системы и не чаще раза в сутки), поэтому сначала попробуйте на запасной машине или в виртуалке.
 >
-> Скачивайте только из [GitHub Releases](https://github.com/llm-y/win/releases).
+> Скачивайте только из [GitHub Releases](https://github.com/n0z0/winy/releases).
 
 <details>
 <summary><b>Содержание</b></summary>
@@ -84,14 +84,14 @@
 **Быстрый способ:** вставьте это в PowerShell. Команда скачает последний релиз, проверит SHA-256 и откроет установщик; запустите её снова, чтобы обновиться.
 
 ```powershell
-irm https://ll.my.id/win/install.ps1 | iex
+irm https://n0z0.if.co.id/winy/install.ps1 | iex
 ```
 
 **Приватность прежде всего.** Та же команда отключает телеметрию Windows, Edge и Office, отчёты об ошибках, рекламный идентификатор, Copilot и Recall. Старые значения сохраняются, `Winy.exe uninstall debloat` вернёт их. Windows Update, Defender и SmartScreen остаются включены и по-прежнему связываются с Microsoft. В самом Winy [телеметрии нет](CODE_SIGNING.md#privacy).
 
 **Вручную:**
 
-1. Скачайте `Winy.exe` из [последнего релиза](https://github.com/llm-y/win/releases/latest) (Windows 10/11, x64).
+1. Скачайте `Winy.exe` из [последнего релиза](https://github.com/n0z0/winy/releases/latest) (Windows 10/11, x64).
 2. Запустите от имени администратора.
 3. Окно установщика это маленький рабочий стол: каждое окно на нём и панель задач это компонент. Щёлкните по нужным и нажмите **Установить**. На системе без Winy уже выбраны анализ диска, просмотр фото и параметры: они ничего в Windows не заменяют и не удаляют. Щёлкните по установленному компоненту, чтобы удалить его. Прежде чем что-то в Windows заменить или удалить, установщик покажет, что изменится, и спросит. Компоненты ставятся в правильном порядке; упавший или пропущенный не останавливает остальные, а в конце каждое окно показывает свой результат.
 
@@ -244,7 +244,7 @@ irm https://ll.my.id/win/install.ps1 | iex
 
 ## Сообщество
 
-- **Нашли баг или хотите фичу?** [Откройте issue](https://github.com/llm-y/win/issues/new). Укажите версию Windows и какие плагины стоят; если дело в установщике, приложите конец `%ProgramData%\plugin-launcher\install.log`. Писать можно по-русски.
+- **Нашли баг или хотите фичу?** [Откройте issue](https://github.com/n0z0/winy/issues/new). Укажите версию Windows и какие плагины стоят; если дело в установщике, приложите конец `%ProgramData%\plugin-launcher\install.log`. Писать можно по-русски.
 - **Pull request'ы приветствуются.** Один PR: одно исправление или одна фича, собранные и проверенные (`cargo test --workspace`). Большие PR, где смешано много всего, сложно проверить, их закрывают.
 - **Переводы** живут в коде: макросы `t!` / `tf!` в `common/`. Новый язык добавляется туда и в каждый текст.
 
@@ -370,5 +370,5 @@ plugin-launcher autoupdate               (проверить обновлени�
 
 <p align="center">
   <img src="assets/winy.svg" alt="" width="42"><br>
-  <sub>Сделано на Rust · <a href="https://github.com/llm-y/win/issues/new">Сообщить об ошибке</a> · Поставьте звезду, если Winy полезен</sub>
+  <sub>Сделано на Rust · <a href="https://github.com/n0z0/winy/issues/new">Сообщить об ошибке</a> · Поставьте звезду, если Winy полезен</sub>
 </p>

@@ -2,25 +2,25 @@
 
 <h1 align="center">Winy</h1>
 
-> **Winy는 [Lemxy와 기여자들](CONTRIBUTORS.md)의 작업을 기반으로 합니다.** 릴리스와 업데이트는 이 저장소에서 제공됩니다. 웹사이트: https://ll.my.id/win/
+> **Winy는 [Lemxy와 기여자들](CONTRIBUTORS.md)의 작업을 기반으로 합니다.** 릴리스와 업데이트는 이 저장소에서 제공됩니다. 웹사이트: https://n0z0.if.co.id/winy/
 
 <p align="center"><b>Windows를 더 가볍게.</b><br>작업 표시줄, 파일 탐색기, 파일 검색, 작업 관리자를 Rust로 다시 만들었습니다. Windows 네이티브 방식으로 작고 빠르게 동작합니다.</p>
 
 <p align="center">
-  <a href="https://github.com/llm-y/win/releases/latest"><img src="https://img.shields.io/github/v/release/llm-y/win?style=for-the-badge&logo=github&label=release&color=B7410E" alt="Latest release"></a>
-  <a href="https://github.com/llm-y/win/releases"><img src="https://img.shields.io/github/downloads/llm-y/win/total?style=for-the-badge&label=downloads&color=0078D4" alt="Downloads"></a>
-  <a href="https://github.com/llm-y/win/actions/workflows/build.yml"><img src="https://img.shields.io/github/actions/workflow/status/llm-y/win/build.yml?branch=main&style=for-the-badge&logo=githubactions&logoColor=white&label=build" alt="Build"></a>
+  <a href="https://github.com/n0z0/winy/releases/latest"><img src="https://img.shields.io/github/v/release/n0z0/winy?style=for-the-badge&logo=github&label=release&color=B7410E" alt="Latest release"></a>
+  <a href="https://github.com/n0z0/winy/releases"><img src="https://img.shields.io/github/downloads/n0z0/winy/total?style=for-the-badge&label=downloads&color=0078D4" alt="Downloads"></a>
+  <a href="https://github.com/n0z0/winy/actions/workflows/build.yml"><img src="https://img.shields.io/github/actions/workflow/status/n0z0/winy/build.yml?branch=main&style=for-the-badge&logo=githubactions&logoColor=white&label=build" alt="Build"></a>
 </p>
 <p align="center">
   <img src="https://img.shields.io/badge/Windows-10%20%7C%2011%20x64-0078D4?style=flat-square" alt="Windows 10 | 11 x64">
   <img src="https://img.shields.io/badge/made%20with-Rust-B7410E?style=flat-square&logo=rust&logoColor=white" alt="Rust">
   <img src="https://img.shields.io/badge/no-.NET%20%C2%B7%20Electron-6E5494?style=flat-square" alt="No .NET, no Electron">
   <img src="https://img.shields.io/badge/license-MIT%20%7C%20Apache--2.0-555?style=flat-square" alt="License">
-  <a href="https://github.com/llm-y/win/stargazers"><img src="https://img.shields.io/github/stars/llm-y/win?style=flat-square&logo=github&color=E3B341" alt="Stars"></a>
+  <a href="https://github.com/n0z0/winy/stargazers"><img src="https://img.shields.io/github/stars/n0z0/winy?style=flat-square&logo=github&color=E3B341" alt="Stars"></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/llm-y/win/releases/latest"><b>Winy.exe 다운로드</b></a> ·
+  <a href="https://github.com/n0z0/winy/releases/latest"><b>Winy.exe 다운로드</b></a> ·
   <a href="#설치">설치</a> ·
   <a href="#설치되는-구성-요소">설치되는 구성 요소</a> ·
   <a href="#벤치마크">벤치마크</a> ·
@@ -35,7 +35,7 @@
 > [!WARNING]
 > **먼저 확인하세요.** Winy는 Windows Search를 끄고 작업 표시줄을 숨기며, 파일 탐색기를 셸에서 제외할 수 있습니다. 실행 파일은 코드 서명되지 않아 SmartScreen 경고가 표시될 수 있습니다. 설치 프로그램은 먼저 복원 지점 생성을 시도하지만(시스템 보호가 켜져 있을 때만, 24시간에 최대 한 번), 먼저 테스트용 PC나 가상 머신에서 사용해 보세요.
 >
-> [GitHub Releases](https://github.com/llm-y/win/releases)에서만 다운로드하세요.
+> [GitHub Releases](https://github.com/n0z0/winy/releases)에서만 다운로드하세요.
 
 <details>
 <summary><b>목차</b></summary>
@@ -84,14 +84,14 @@
 **간단한 방법:** PowerShell에 아래 명령을 붙여 넣으세요. 최신 릴리스를 내려받아 SHA-256을 확인한 뒤 설치 프로그램을 엽니다. 나중에 다시 실행하면 업데이트합니다.
 
 ```powershell
-irm https://ll.my.id/win/install.ps1 | iex
+irm https://n0z0.if.co.id/winy/install.ps1 | iex
 ```
 
 **개인정보 보호 우선.** 같은 명령이 Windows, Edge, Office의 원격 분석, 오류 보고, 광고 ID, Copilot, Recall을 끕니다. 이전 값은 저장되며 `Winy.exe uninstall debloat`로 되돌릴 수 있습니다. Windows Update, Defender, SmartScreen은 켜진 상태로 유지되며 계속 Microsoft에 연결합니다. Winy 자체에는 [원격 분석이 없습니다](CODE_SIGNING.md#privacy).
 
 **직접 설치:**
 
-1. [최신 릴리스](https://github.com/llm-y/win/releases/latest)에서 `Winy.exe`를 다운로드합니다 (Windows 10/11, x64).
+1. [최신 릴리스](https://github.com/n0z0/winy/releases/latest)에서 `Winy.exe`를 다운로드합니다 (Windows 10/11, x64).
 2. 관리자 권한으로 실행합니다.
 3. 창은 작은 바탕 화면이며, 그 위의 각 창과 작업 표시줄이 하나의 구성 요소입니다. 원하는 것을 클릭하고 **설치**를 누릅니다. Winy가 없는 시스템에서는 디스크 분석, 사진 뷰어, 설정이 미리 선택되어 있으며, 이들은 Windows의 어떤 것도 대체하거나 제거하지 않습니다. 설치된 구성 요소를 클릭하면 제거 대상으로 선택됩니다. Windows의 무언가를 대체하거나 제거하기 전에 무엇이 바뀌는지 알려 주고 확인을 받습니다. 구성 요소는 올바른 순서로 설치되며, 하나가 실패하거나 건너뛰어도 나머지 설치는 계속됩니다. 마지막에 각 창에 결과가 표시됩니다.
 
@@ -244,7 +244,7 @@ Windows 테마를 따라가려면 **Bar settings → Saved looks → Follow Wind
 
 ## 커뮤니티
 
-- **버그를 발견했거나 기능을 제안하고 싶으신가요?** [이슈를 등록하세요](https://github.com/llm-y/win/issues/new). Windows 버전과 설치된 플러그인을 적어 주세요. 설치 프로그램 문제라면 `%ProgramData%\plugin-launcher\install.log`의 마지막 부분도 첨부해 주세요. 영어와 러시아어로 작성할 수 있습니다.
+- **버그를 발견했거나 기능을 제안하고 싶으신가요?** [이슈를 등록하세요](https://github.com/n0z0/winy/issues/new). Windows 버전과 설치된 플러그인을 적어 주세요. 설치 프로그램 문제라면 `%ProgramData%\plugin-launcher\install.log`의 마지막 부분도 첨부해 주세요. 영어와 러시아어로 작성할 수 있습니다.
 - **풀 리퀘스트를 환영합니다.** PR 하나에 수정 또는 기능 하나만 포함하고 빌드와 테스트(`cargo test --workspace`)를 통과시켜 주세요. 여러 변경이 섞인 큰 PR은 검토하기 어려워 닫힐 수 있습니다.
 - **번역**은 코드의 `common/`에 있는 `t!` / `tf!` 매크로로 관리합니다. 새 언어를 추가하려면 해당 매크로와 모든 문자열에 언어를 추가해야 합니다.
 
@@ -370,5 +370,5 @@ Winy 작업 표시줄과 도구는 유지하면서 Windows가 바탕 화면 아�
 
 <p align="center">
   <img src="assets/winy.svg" alt="" width="42"><br>
-  <sub>Rust로 제작 · <a href="https://github.com/llm-y/win/issues/new">버그 신고</a> · Winy가 도움이 되었다면 스타를 눌러 주세요</sub>
+  <sub>Rust로 제작 · <a href="https://github.com/n0z0/winy/issues/new">버그 신고</a> · Winy가 도움이 되었다면 스타를 눌러 주세요</sub>
 </p>

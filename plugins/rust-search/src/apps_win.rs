@@ -258,7 +258,7 @@ unsafe fn click(h: HWND, hit: Option<Hit>) {
             let version = winy_common::install::installed_version().unwrap_or_else(|| "unknown".to_string());
             let body = store::issue_tool_body("Bug", "", &version, winy_common::windows_build(), None);
             let title = t!("Проблема из магазина приложений Winy", "Issue from Winy app store", ja: "Winy アプリストアからの報告", pt: "Problema da loja de apps da Winy", zh: "来自 Winy 应用商店的问题", cs: "Problém z obchodu s aplikacemi Winy", es: "Problema de la tienda de apps de Winy", de: "Problem aus dem Winy App-Store", fr: "Problème depuis la boutique d’applications Winy", tr: "Winy uygulama mağazasından sorun", tw: "來自 Winy 應用程式商店的問題", ko: "Winy 앱 스토어에서 보낸 문제", uk: "Проблема з магазину застосунків Winy");
-            let url = store::issue_url("llm-y/win", title, &body);
+            let url = store::issue_url("n0z0/winy", title, &body);
             let _ = store::open_in_browser(&url);
         }
         _ => {}

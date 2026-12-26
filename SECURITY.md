@@ -4,7 +4,7 @@ Security fixes are provided for the latest published release of Winy.
 Older releases are unsupported; please update to the latest release before reporting an issue.
 ## Reporting a vulnerability
 Please report security vulnerabilities privately using GitHub's **Report a vulnerability** feature:
-https://github.com/llm-y/win/security/advisories/new
+https://github.com/n0z0/winy/security/advisories/new
 Do not report undisclosed vulnerabilities in public Issues, Discussions, pull requests, or Discord.
 Please include, when possible:
 - The affected Winy version or commit and Windows version.

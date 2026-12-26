@@ -120,13 +120,13 @@ unsafe fn click(h: HWND, hit: Option<Hit>) {
             let title = get_edit(EDIT_TITLE.load(std::sync::atomic::Ordering::Relaxed) as HWND);
             let desc = get_edit(EDIT_DESC.load(std::sync::atomic::Ordering::Relaxed) as HWND);
             if typ == 3 {
-                let _ = winy_common::store::open_in_browser(&winy_common::store::advisory_url("llm-y/win"));
+                let _ = winy_common::store::open_in_browser(&winy_common::store::advisory_url("n0z0/winy"));
                 let _ = DestroyWindow(h); return;
             }
             let version = winy_common::install::installed_version().unwrap_or_else(|| "unknown".to_string());
             let body = winy_common::store::issue_tool_body(kind, &desc, &version, winy_common::windows_build(), None);
             let t = if title.is_empty() { tf!("{kind}: сообщение из Winy", "{kind} from Winy", ja: "Winy からの {kind}", pt: "{kind} da Winy", zh: "来自 Winy 的{kind}", cs: "{kind} z Winy", es: "{kind} de Winy", de: "{kind} aus Winy", fr: "{kind} depuis Winy", tr: "Winy’tan {kind}", tw: "來自 Winy 的{kind}", ko: "Winy에서 보낸 {kind}", uk: "{kind} з Winy") } else { title };
-            let url = winy_common::store::issue_url("llm-y/win", &t, &body);
+            let url = winy_common::store::issue_url("n0z0/winy", &t, &body);
             let _ = winy_common::store::open_in_browser(&url);
             let _ = DestroyWindow(h);
         }

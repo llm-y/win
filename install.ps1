@@ -1,11 +1,11 @@
 # Installs Winy, or updates it when it is already installed. In PowerShell:
 #
-#   irm https://ll.my.id/win/install.ps1 | iex
+#   irm https://n0z0.if.co.id/winy/install.ps1 | iex
 #
 # With options:
 #
-#   & ([scriptblock]::Create((irm https://ll.my.id/win/install.ps1))) -Check
-#   & ([scriptblock]::Create((irm https://ll.my.id/win/install.ps1))) -Components topbar,rust-search
+#   & ([scriptblock]::Create((irm https://n0z0.if.co.id/winy/install.ps1))) -Check
+#   & ([scriptblock]::Create((irm https://n0z0.if.co.id/winy/install.ps1))) -Components topbar,rust-search
 #
 #   -Check        look at the PC and the release, download and verify, but start nothing
 #   -Restart      after an update, restart the Winy programs that are open without asking (unsaved text in them is lost)
@@ -28,7 +28,7 @@ function Install-Winy {
     param([switch]$Check, [switch]$Restart, [switch]$KeepTelemetry, [string[]]$Components)
     $ErrorActionPreference = 'Stop'
     $ProgressPreference = 'SilentlyContinue' # the progress bar makes downloads in 5.1 many times slower
-    $releases = 'https://github.com/llm-y/win/releases'
+    $releases = 'https://github.com/n0z0/winy/releases'
     $indonesian = (Get-UICulture).TwoLetterISOLanguageName -eq 'id'
     function T($id, $en) { if ($indonesian) { $id } else { $en } }
     function Say($text) { Write-Host "[Winy] $text" }

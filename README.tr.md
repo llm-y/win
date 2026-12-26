@@ -2,25 +2,25 @@
 
 <h1 align="center">Winy</h1>
 
-> **Winy, [Lemxy ve katkıda bulunanların](CONTRIBUTORS.md) çalışmasına dayanır**; sürümleri ve güncellemeleri bu depodan gelir. Site: https://ll.my.id/win/
+> **Winy, [Lemxy ve katkıda bulunanların](CONTRIBUTORS.md) çalışmasına dayanır**; sürümleri ve güncellemeleri bu depodan gelir. Site: https://n0z0.if.co.id/winy/
 
 <p align="center"><b>Gereksiz yüklerden arınmış Windows.</b><br>Görev çubuğu, Dosya Gezgini, dosya arama ve Görev Yöneticisi Rust ile yeniden yazıldı. Windows’ta doğrudan çalışan küçük ve hızlı araçlar.</p>
 
 <p align="center">
-  <a href="https://github.com/llm-y/win/releases/latest"><img src="https://img.shields.io/github/v/release/llm-y/win?style=for-the-badge&logo=github&label=sürüm&color=B7410E" alt="Son sürüm"></a>
-  <a href="https://github.com/llm-y/win/releases"><img src="https://img.shields.io/github/downloads/llm-y/win/total?style=for-the-badge&label=indirme&color=0078D4" alt="İndirmeler"></a>
-  <a href="https://github.com/llm-y/win/actions/workflows/build.yml"><img src="https://img.shields.io/github/actions/workflow/status/llm-y/win/build.yml?branch=main&style=for-the-badge&logo=githubactions&logoColor=white&label=derleme" alt="Derleme"></a>
+  <a href="https://github.com/n0z0/winy/releases/latest"><img src="https://img.shields.io/github/v/release/n0z0/winy?style=for-the-badge&logo=github&label=sürüm&color=B7410E" alt="Son sürüm"></a>
+  <a href="https://github.com/n0z0/winy/releases"><img src="https://img.shields.io/github/downloads/n0z0/winy/total?style=for-the-badge&label=indirme&color=0078D4" alt="İndirmeler"></a>
+  <a href="https://github.com/n0z0/winy/actions/workflows/build.yml"><img src="https://img.shields.io/github/actions/workflow/status/n0z0/winy/build.yml?branch=main&style=for-the-badge&logo=githubactions&logoColor=white&label=derleme" alt="Derleme"></a>
 </p>
 <p align="center">
   <img src="https://img.shields.io/badge/Windows-10%20%7C%2011%20x64-0078D4?style=flat-square" alt="Windows 10 | 11 x64">
   <img src="https://img.shields.io/badge/dil-Rust-B7410E?style=flat-square&logo=rust&logoColor=white" alt="Rust">
   <img src="https://img.shields.io/badge/gerektirmez-.NET%20%C2%B7%20Electron-6E5494?style=flat-square" alt=".NET ve Electron gerektirmez">
   <img src="https://img.shields.io/badge/lisans-MIT%20%7C%20Apache--2.0-555?style=flat-square" alt="Lisans">
-  <a href="https://github.com/llm-y/win/stargazers"><img src="https://img.shields.io/github/stars/llm-y/win?style=flat-square&logo=github&color=E3B341" alt="Yıldızlar"></a>
+  <a href="https://github.com/n0z0/winy/stargazers"><img src="https://img.shields.io/github/stars/n0z0/winy?style=flat-square&logo=github&color=E3B341" alt="Yıldızlar"></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/llm-y/win/releases/latest"><b>Winy.exe dosyasını indir</b></a> ·
+  <a href="https://github.com/n0z0/winy/releases/latest"><b>Winy.exe dosyasını indir</b></a> ·
   <a href="#kurulum">Kurulum</a> ·
   <a href="#hangi-bileşenler-kuruluyor">Bileşenler</a> ·
   <a href="#performans-ölçümleri">Performans ölçümleri</a> ·
@@ -35,7 +35,7 @@
 > [!WARNING]
 > **Başlamadan önce okuyun.** Winy, Windows Search hizmetini devre dışı bırakır, görev çubuğunu gizler ve Explorer’ın Windows kabuğu olarak çalışmasını durdurabilir. Çalıştırılabilir dosyada kod imzası bulunmadığından SmartScreen uyarı verir. Kurulum programı önce bir geri yükleme noktası oluşturmaya çalışır. Windows bunu yalnızca Sistem Koruması açıksa ve 24 saatte en fazla bir kez yapar. Bu nedenle Winy’ı önce yedek bir bilgisayarda veya sanal makinede deneyin.
 >
-> Yalnızca [GitHub sürümlerinden](https://github.com/llm-y/win/releases) indirin.
+> Yalnızca [GitHub sürümlerinden](https://github.com/n0z0/winy/releases) indirin.
 
 > [!IMPORTANT]
 > **Yapay zekâ eğitimi hakkında.** Anthropic’in Winy’ı veya ürettiğimiz herhangi bir içeriği model eğitiminde kullanmasına izin vermiyoruz. Bu kapsamda kod, belgeler, sorun kayıtları, çekme istekleri ve yorumlar da yer alır. [Açıklamanın tamamını okuyun](ANTHROPIC-AI-TRAINING-REFUSAL.md).
@@ -88,14 +88,14 @@
 **Kolay yol:** Bunu PowerShell’e yapıştırın. Komut son sürümü indirir, SHA-256 değerini doğrular ve yükleyiciyi açar; güncellemek için daha sonra yeniden çalıştırın.
 
 ```powershell
-irm https://ll.my.id/win/install.ps1 | iex
+irm https://n0z0.if.co.id/winy/install.ps1 | iex
 ```
 
 **Önce gizlilik.** Aynı komut Windows, Edge ve Office telemetrisini, hata raporlarını, reklam kimliğini, Copilot’u ve Recall’u kapatır. Eski değerler kaydedilir; `Winy.exe uninstall debloat` bunları geri yükler. Windows Update, Defender ve SmartScreen açık kalır ve Microsoft’a bağlanmayı sürdürür. Winy’nin kendisinde [telemetri yoktur](CODE_SIGNING.md#privacy).
 
 **Elle:**
 
-1. [En son sürümden](https://github.com/llm-y/win/releases/latest) `Winy.exe` dosyasını indirin (Windows 10 veya 11, x64).
+1. [En son sürümden](https://github.com/n0z0/winy/releases/latest) `Winy.exe` dosyasını indirin (Windows 10 veya 11, x64).
 2. Dosyayı yönetici olarak çalıştırın.
 3. Kurulum penceresi küçük bir masaüstüne benzer. Her pencere ve görev çubuğu birer bileşeni temsil eder. İstediklerinizi seçip **Yükle (Install)** düğmesine basın. Winy kurulu değilse disk analizi, fotoğraf görüntüleyici ve Ayarlar önceden seçilidir. Bunlar Windows’ta hiçbir şeyi değiştirmez veya kaldırmaz. Kurulu bir bileşeni kaldırmak için üzerine tıklayın. Kurulum programı Windows’ta bir öğeyi değiştirmeden veya kaldırmadan önce ne yapacağını açıklayıp onay ister. Bileşenler bağımlılık sırasına göre kurulur. Bir bileşenin atlanması veya kurulamaması diğerlerini etkilemez. İşlem sonunda her pencere kendi sonucunu gösterir.
 
@@ -361,7 +361,7 @@ Aynı bilgisayarda sürekli çalışan programlar, v0.5.7’de olay tabanlı iş
 ## Topluluk
 
 
-- **Hata mı buldunuz veya bir özellik mi istiyorsunuz?** [Yeni bir kayıt açın](https://github.com/llm-y/win/issues/new). Windows sürümünüzü ve kurulu eklentileri belirtin. Sorun kurulumla ilgiliyse `%ProgramData%\plugin-launcher\install.log` dosyasının son kısmını ekleyin. İngilizce veya Rusça yazabilirsiniz.
+- **Hata mı buldunuz veya bir özellik mi istiyorsunuz?** [Yeni bir kayıt açın](https://github.com/n0z0/winy/issues/new). Windows sürümünüzü ve kurulu eklentileri belirtin. Sorun kurulumla ilgiliyse `%ProgramData%\plugin-launcher\install.log` dosyasının son kısmını ekleyin. İngilizce veya Rusça yazabilirsiniz.
 - **Çekme isteklerinizi bekliyoruz.** Her çekme isteği (PR) tek bir düzeltme veya özellik içermelidir. Kodu derleyip test edin (`cargo test --workspace`). Çok sayıda farklı değişikliği birleştiren büyük PR’lar incelemesi zor olduğundan kapatılır.
 - **Çeviriler** kaynak kodda, `common/` içindeki `t!` ve `tf!` makrolarında yer alır. Yeni bir dili hem burada hem de her metinde tanımlamanız gerekir.
 
@@ -502,6 +502,6 @@ Seçiminize göre [MIT](LICENSE-MIT) veya [Apache-2.0](LICENSE-APACHE) lisansı 
 
 ---
 
-Rust ile geliştirildi · [Hata bildir](https://github.com/llm-y/win/issues/new) · Winy işinize yaradıysa depoya yıldız verebilirsiniz.
+Rust ile geliştirildi · [Hata bildir](https://github.com/n0z0/winy/issues/new) · Winy işinize yaradıysa depoya yıldız verebilirsiniz.
 
 [İngilizce kaynak metin](README.md)

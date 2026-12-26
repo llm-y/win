@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Winy: taskbar, pencarian, dan Explorer yang ringan untuk Windows</title>
 <meta name="description" content="Winy mengganti taskbar, pencarian file, File Explorer, dan Task Manager Windows dengan program kecil berbasis Rust. Gratis dan open source.">
-<link rel="canonical" href="https://ll.my.id/win/">
+<link rel="canonical" href="https://n0z0.if.co.id/winy/">
 <link rel="icon" href="assets/winy.svg" type="image/svg+xml">
 <meta property="og:title" content="Winy">
 <meta property="og:description" content="Taskbar, pencarian file, File Explorer, dan Task Manager Windows, dibuat ulang dengan Rust. Ringan dan mengutamakan privasi.">
-<meta property="og:url" content="https://ll.my.id/win/">
+<meta property="og:url" content="https://n0z0.if.co.id/winy/">
 <style>
 :root{--bg:#f7f8f7;--ink:#14211f;--dim:#53635f;--line:#d9e0de;--card:#fff;--brand:#0f766e;--on:#fff;--warn:#fff6dc;--warnline:#e2b93b;color-scheme:light dark}
 @media(prefers-color-scheme:dark){:root{--bg:#0e1514;--ink:#e8efed;--dim:#9fb0ac;--line:#263330;--card:#151f1d;--brand:#5eead4;--on:#06201d;--warn:#2a2411;--warnline:#a98518}}
@@ -61,13 +61,13 @@ footer{margin-top:72px;border-top:1px solid var(--line);padding:26px 0 44px;colo
 <div class="wrap">
 <header>
   <img src="assets/winy.svg" alt=""><b>Winy</b>
-  <nav><a href="#isi">Isi</a><a href="#pasang">Pasang</a><a href="#privasi">Privasi</a><a href="#update">Update</a><a href="https://github.com/llm-y/win">GitHub</a></nav>
+  <nav><a href="#isi">Isi</a><a href="#pasang">Pasang</a><a href="#privasi">Privasi</a><a href="#update">Update</a><a href="https://github.com/n0z0/winy">GitHub</a></nav>
 </header>
 <main>
   <h1>Windows yang lebih ringan dan lebih privat.</h1>
   <p class="lead">Winy mengganti taskbar, pencarian file, File Explorer, dan Task Manager dengan program kecil berbasis Rust. Pengiriman data diagnostik Windows ke Microsoft ikut dimatikan.</p>
   <div class="get">
-    <a class="btn" href="https://github.com/llm-y/win/releases/latest">Unduh Winy</a>
+    <a class="btn" href="https://github.com/n0z0/winy/releases/latest">Unduh Winy</a>
     <span class="meta"><span id="ver">Rilis terbaru di GitHub</span>. Windows 10 dan 11, x64. Gratis.</span>
   </div>
   <img class="shot" src="docs/screenshots/taskbar.webp" width="1680" height="1050" alt="Desktop Windows dengan bar Winy di atas layar: ikon aplikasi di kiri, pemakaian CPU, RAM, jaringan, dan jam di kanan">
@@ -83,7 +83,7 @@ footer{margin-top:72px;border-top:1px solid var(--line);padding:26px 0 44px;colo
       <div><dt>Pengelola file</dt><dd>Tab, akses cepat, dan panel detail. Bisa dipakai berdampingan dengan Explorer bawaan.</dd></div>
       <div><dt>Alat kecil</dt><dd>Notepad bertab, kalkulator, penampil foto, dan analisis isi disk.</dd></div>
     </dl>
-    <p style="margin-top:22px"><a href="https://github.com/llm-y/win#what-gets-installed">Lihat daftar lengkap dan perubahan sistemnya</a>.</p>
+    <p style="margin-top:22px"><a href="https://github.com/n0z0/winy#what-gets-installed">Lihat daftar lengkap dan perubahan sistemnya</a>.</p>
   </section>
 
   <section>
@@ -100,12 +100,12 @@ footer{margin-top:72px;border-top:1px solid var(--line);padding:26px 0 44px;colo
   <section id="pasang">
     <h2>Cara memasang</h2>
     <p>Buka PowerShell, tempel perintah ini, lalu tekan Enter:</p>
-    <div class="cmd"><code id="cmd">irm https://ll.my.id/win/install.ps1 | iex</code><button type="button" id="copy">Salin</button></div>
-    <p>Perintah ini mengunduh rilis terbaru, mencocokkan SHA-256, mematikan telemetri Windows, lalu membuka Winy. Pilih <b>Yes</b> saat Windows meminta izin administrator. Isi skripnya bisa <a href="https://github.com/llm-y/win/blob/main/install.ps1">dibaca di GitHub</a>.</p>
+    <div class="cmd"><code id="cmd">irm https://n0z0.if.co.id/winy/install.ps1 | iex</code><button type="button" id="copy">Salin</button></div>
+    <p>Perintah ini mengunduh rilis terbaru, mencocokkan SHA-256, mematikan telemetri Windows, lalu membuka Winy. Pilih <b>Yes</b> saat Windows meminta izin administrator. Isi skripnya bisa <a href="https://github.com/n0z0/winy/blob/main/install.ps1">dibaca di GitHub</a>.</p>
     <p><b>Untuk update,</b> jalankan perintah yang sama lagi. Aplikasi Winy boleh tetap terbuka; setelah selesai Anda ditanya apakah mau me-restart-nya.</p>
     <h3 style="margin:26px 0 8px">Tanpa PowerShell</h3>
     <ol>
-      <li>Unduh <b>Winy.exe</b> dari <a href="https://github.com/llm-y/win/releases/latest">halaman rilis</a>.</li>
+      <li>Unduh <b>Winy.exe</b> dari <a href="https://github.com/n0z0/winy/releases/latest">halaman rilis</a>.</li>
       <li>Jalankan sebagai administrator.</li>
       <li>Pilih komponen (lihat panduan di bawah), lalu tekan <b>Install</b>. Untuk mencoba dulu, pilih mode percobaan 15 menit tanpa memasang.</li>
     </ol>
@@ -140,16 +140,16 @@ footer{margin-top:72px;border-top:1px solid var(--line);padding:26px 0 44px;colo
   <section id="update">
     <h2>Update</h2>
     <dl>
-      <div><dt>Sumber update</dt><dd>Hanya dari rilis <a href="https://github.com/llm-y/win/releases">llm-y/win</a>. Setiap update dicek tanda tangan ed25519 dan SHA-256 sebelum dipasang.</dd></div>
+      <div><dt>Sumber update</dt><dd>Hanya dari rilis <a href="https://github.com/n0z0/winy/releases">n0z0/winy</a>. Setiap update dicek tanda tangan ed25519 dan SHA-256 sebelum dipasang.</dd></div>
       <div><dt>Update otomatis</dt><dd>Aktif secara default, dicek setiap jam. Matikan dengan <code>Winy.exe autoupdate off</code> di folder <code>%ProgramFiles%\Winy</code>.</dd></div>
       <div><dt>Sudah update atau belum?</dt><dd>Jendela kecil di kanan bawah muncul saat update berjalan dan saat selesai. Kapan saja, klik kanan di bagian kosong panel: baris <b>Winy</b> menunjukkan versi dan statusnya.</dd></div>
-      <div><dt>Data dari Winy</dt><dd>Winy sendiri tidak punya telemetri. Kapan Winy memakai jaringan tercatat di <a href="https://github.com/llm-y/win/blob/main/CODE_SIGNING.md#privacy">halaman privasi</a>.</dd></div>
+      <div><dt>Data dari Winy</dt><dd>Winy sendiri tidak punya telemetri. Kapan Winy memakai jaringan tercatat di <a href="https://github.com/n0z0/winy/blob/main/CODE_SIGNING.md#privacy">halaman privasi</a>.</dd></div>
       <div><dt>Pindah dari versi lama</dt><dd>Hapus versi 0.8.10 atau yang lebih lama dulu sebelum memasang Winy. Keduanya mengubah bagian Windows yang sama.</dd></div>
     </dl>
   </section>
 </main>
 <footer>
-  <p>Winy dibuat berdasarkan karya <a href="https://github.com/llm-y/win/blob/main/CONTRIBUTORS.md">Lemxy dan para kontributor</a>. Lisensi <a href="https://github.com/llm-y/win/blob/main/LICENSE-MIT">MIT</a> atau <a href="https://github.com/llm-y/win/blob/main/LICENSE-APACHE">Apache-2.0</a>.</p>
+  <p>Winy dibuat berdasarkan karya <a href="https://github.com/n0z0/winy/blob/main/CONTRIBUTORS.md">Lemxy dan para kontributor</a>. Lisensi <a href="https://github.com/n0z0/winy/blob/main/LICENSE-MIT">MIT</a> atau <a href="https://github.com/n0z0/winy/blob/main/LICENSE-APACHE">Apache-2.0</a>.</p>
 </footer>
 </div>
 <script>
@@ -157,7 +157,7 @@ document.getElementById('copy').onclick=function(){
   var b=this;
   navigator.clipboard.writeText(document.getElementById('cmd').textContent).then(function(){b.textContent='Tersalin';setTimeout(function(){b.textContent='Salin'},2000)},function(){b.textContent='Pilih teksnya lalu salin'});
 };
-fetch('https://api.github.com/repos/llm-y/win/releases/latest').then(function(r){return r.ok?r.json():null}).then(function(d){
+fetch('https://api.github.com/repos/n0z0/winy/releases/latest').then(function(r){return r.ok?r.json():null}).then(function(d){
   if(d&&/^v[\d.]+$/.test(d.tag_name))document.getElementById('ver').textContent='Versi '+d.tag_name.slice(1);
 }).catch(function(){});
 </script>

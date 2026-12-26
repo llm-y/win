@@ -2,25 +2,25 @@
 
 <h1 align="center">Winy</h1>
 
-> **Winy 基于 [Lemxy 及贡献者](CONTRIBUTORS.md)的成果**，版本和更新均来自本仓库。网站：https://ll.my.id/win/
+> **Winy 基于 [Lemxy 及贡献者](CONTRIBUTORS.md)的成果**，版本和更新均来自本仓库。网站：https://n0z0.if.co.id/winy/
 
 <p align="center"><b>你的 Windows，去掉臃肿。</b><br>用 Rust 重写任务栏、文件资源管理器、文件搜索和任务管理器：原生、轻巧、快速。</p>
 
 <p align="center">
-  <a href="https://github.com/llm-y/win/releases/latest"><img src="https://img.shields.io/github/v/release/llm-y/win?style=for-the-badge&logo=github&label=release&color=B7410E" alt="Latest release"></a>
-  <a href="https://github.com/llm-y/win/releases"><img src="https://img.shields.io/github/downloads/llm-y/win/total?style=for-the-badge&label=downloads&color=0078D4" alt="Downloads"></a>
-  <a href="https://github.com/llm-y/win/actions/workflows/build.yml"><img src="https://img.shields.io/github/actions/workflow/status/llm-y/win/build.yml?branch=main&style=for-the-badge&logo=githubactions&logoColor=white&label=build" alt="Build"></a>
+  <a href="https://github.com/n0z0/winy/releases/latest"><img src="https://img.shields.io/github/v/release/n0z0/winy?style=for-the-badge&logo=github&label=release&color=B7410E" alt="Latest release"></a>
+  <a href="https://github.com/n0z0/winy/releases"><img src="https://img.shields.io/github/downloads/n0z0/winy/total?style=for-the-badge&label=downloads&color=0078D4" alt="Downloads"></a>
+  <a href="https://github.com/n0z0/winy/actions/workflows/build.yml"><img src="https://img.shields.io/github/actions/workflow/status/n0z0/winy/build.yml?branch=main&style=for-the-badge&logo=githubactions&logoColor=white&label=build" alt="Build"></a>
 </p>
 <p align="center">
   <img src="https://img.shields.io/badge/Windows-10%20%7C%2011%20x64-0078D4?style=flat-square" alt="Windows 10 | 11 x64">
   <img src="https://img.shields.io/badge/made%20with-Rust-B7410E?style=flat-square&logo=rust&logoColor=white" alt="Rust">
   <img src="https://img.shields.io/badge/no-.NET%20%C2%B7%20Electron-6E5494?style=flat-square" alt="No .NET, no Electron">
   <img src="https://img.shields.io/badge/license-MIT%20%7C%20Apache--2.0-555?style=flat-square" alt="License">
-  <a href="https://github.com/llm-y/win/stargazers"><img src="https://img.shields.io/github/stars/llm-y/win?style=flat-square&logo=github&color=E3B341" alt="Stars"></a>
+  <a href="https://github.com/n0z0/winy/stargazers"><img src="https://img.shields.io/github/stars/n0z0/winy?style=flat-square&logo=github&color=E3B341" alt="Stars"></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/llm-y/win/releases/latest"><b>下载 Winy.exe</b></a> ·
+  <a href="https://github.com/n0z0/winy/releases/latest"><b>下载 Winy.exe</b></a> ·
   <a href="#安装">安装</a> ·
   <a href="#装了些什么">包含内容</a> ·
   <a href="#基准测试">基准测试</a> ·
@@ -35,7 +35,7 @@
 > [!WARNING]
 > **请先读这里。** Winy 会关闭 Windows 搜索、隐藏任务栏，还可以把资源管理器当作外壳关掉。exe 没有代码签名，SmartScreen 会报警。安装程序会先尝试创建还原点（仅在开启“系统保护”时有效，且 24 小时内最多一个），所以仍建议先在一台备用机器或虚拟机里试。
 >
-> 请只从 [GitHub Releases](https://github.com/llm-y/win/releases) 下载。
+> 请只从 [GitHub Releases](https://github.com/n0z0/winy/releases) 下载。
 
 <details>
 <summary><b>目录</b></summary>
@@ -84,14 +84,14 @@
 **快捷方式：**将下面的命令粘贴到 PowerShell。它会下载最新版本、校验 SHA-256 并打开安装程序；以后再次运行即可更新。
 
 ```powershell
-irm https://ll.my.id/win/install.ps1 | iex
+irm https://n0z0.if.co.id/winy/install.ps1 | iex
 ```
 
 **隐私优先。** 同一条命令会关闭 Windows、Edge 和 Office 的遥测、错误报告、广告 ID、Copilot 和 Recall。旧值会被保存，运行 `Winy.exe uninstall debloat` 即可还原。Windows Update、Defender 和 SmartScreen 保持开启，仍会连接 Microsoft。Winy 本身[没有遥测](CODE_SIGNING.md#privacy)。
 
 **手动安装：**
 
-1. 从[最新版本](https://github.com/llm-y/win/releases/latest)下载 `Winy.exe`（Windows 10/11，x64）。
+1. 从[最新版本](https://github.com/n0z0/winy/releases/latest)下载 `Winy.exe`（Windows 10/11，x64）。
 2. 以管理员身份运行它。
 3. 安装窗口是一个小桌面：上面的每个窗口以及任务栏都是一个组件。点击想要的组件，然后按 **安装**。在没有 Winy 的系统上，磁盘分析、图片查看器和设置已预先选中：它们不替换也不删除 Windows 的任何东西。点击已安装的组件即可移除它。在替换或删除 Windows 的任何东西之前，安装程序会说明将更改什么并询问。组件会按正确顺序安装；某个失败或被跳过不会中断其它组件，最后每个窗口都会显示自己的结果。
 
@@ -353,5 +353,5 @@ plugin-launcher autoupdate               (立刻检查一次更新：Winy-update
 
 <p align="center">
   <img src="assets/winy.svg" alt="" width="42"><br>
-  <sub>用 Rust 打造 · <a href="https://github.com/llm-y/win/issues/new">反馈问题</a> · 如果 Winy 对你有帮助，欢迎点个 Star</sub>
+  <sub>用 Rust 打造 · <a href="https://github.com/n0z0/winy/issues/new">反馈问题</a> · 如果 Winy 对你有帮助，欢迎点个 Star</sub>
 </p>
