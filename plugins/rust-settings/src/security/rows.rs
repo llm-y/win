@@ -142,6 +142,7 @@ pub(crate) fn rows() -> Vec<Row> {
                 Row::Item(t!("Изоляция ядра и безопасность устройства…", "Core isolation & device security…", ja: "コア分離とデバイス セキュリティ…", pt: "Isolamento de núcleo e segurança…", zh: "内核隔离与设备安全…", es: "Aislamiento del núcleo y seguridad…", de: "Kernisolierung & Gerätesicherheit …", fr: "Isolation du noyau et sécurité…", tr: "Çekirdek yalıtımı ve cihaz güvenliği…", tw: "核心隔離與裝置安全性…", ko: "코어 격리 및 장치 보안…", uk: "Ізоляція ядра та безпека пристрою…").into(), open_win.into(), Cmd::DefenderUri("windowsdefender://coreisolation/")),
             ]
         }
+        SecView::Sensors => sensors::rows(),
         SecView::History => {
             let mut rows = vec![
                 Row::Item(t!("Открыть полный журнал защиты…", "Open full protection history…", ja: "完全な保護の履歴を開く…", pt: "Abrir histórico completo…", zh: "打开完整保护历史记录…", es: "Abrir historial completo…", de: "Vollständigen Schutzverlauf öffnen …", fr: "Ouvrir l’historique complet…", tr: "Tam koruma geçmişini aç…", tw: "開啟完整保護歷程記錄…", ko: "전체 보호 기록 열기…", uk: "Відкрити повний журнал захисту…").into(), open_win.into(), Cmd::DefenderUri("windowsdefender://history")),

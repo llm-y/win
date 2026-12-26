@@ -17,6 +17,11 @@ fn block_on() -> Option<bool> {
     Some(!now.is_empty() && now == sorted(guard::load().sites))
 }
 
+/// Only the bar can show the warnings of this program's pages.
+pub(super) fn needs_bar() -> Row {
+    Row::Info(t!("Предупреждает панель задач Winy: установите её", "The Winy taskbar shows the warning: install it", ja: "警告は Winy のタスク バーが表示します。インストールしてください", pt: "O aviso vem da barra de tarefas do Winy: instale-a", zh: "提醒由 Winy 任务栏显示，请先安装", es: "El aviso lo muestra la barra de tareas de Winy: instálala", de: "Die Warnung zeigt die Winy-Taskleiste: bitte installieren", fr: "L’avertissement vient de la barre des tâches Winy : installez-la", tr: "Uyarıyı Winy görev çubuğu gösterir: yükleyin", tw: "提醒由 Winy 工作列顯示，請先安裝", ko: "경고는 Winy 작업 표시줄이 표시합니다. 설치하세요", uk: "Попереджає панель завдань Winy: установіть її").into(), String::new())
+}
+
 pub(super) fn rows() -> Vec<Row> {
     let list = guard::load();
     let mut out = vec![
@@ -24,7 +29,7 @@ pub(super) fn rows() -> Vec<Row> {
         Row::Switch(t!("Предупреждать перед загрузкой на эти сайты", "Warn before uploading to these sites", ja: "これらのサイトへのアップロード前に警告", pt: "Avisar antes de enviar a estes sites", zh: "上传到这些网站前提醒", es: "Avisar antes de subir a estos sitios", de: "Vor dem Hochladen auf diese Seiten warnen", fr: "Avertir avant un envoi vers ces sites", tr: "Bu sitelere yüklemeden önce uyar", tw: "上傳到這些網站前提醒", ko: "이 사이트에 업로드하기 전에 경고", uk: "Попереджати перед завантаженням на ці сайти").into(), warn_on, Op::UploadWarn),
     ];
     if list.warn && !crate::rows::topbar_installed() {
-        out.push(Row::Info(t!("Предупреждает панель задач Winy: установите её", "The Winy taskbar shows the warning: install it", ja: "警告は Winy のタスク バーが表示します。インストールしてください", pt: "O aviso vem da barra de tarefas do Winy: instale-a", zh: "提醒由 Winy 任务栏显示，请先安装", es: "El aviso lo muestra la barra de tareas de Winy: instálala", de: "Die Warnung zeigt die Winy-Taskleiste: bitte installieren", fr: "L’avertissement vient de la barre des tâches Winy : installez-la", tr: "Uyarıyı Winy görev çubuğu gösterir: yükleyin", tw: "提醒由 Winy 工作列顯示，請先安裝", ko: "경고는 Winy 작업 표시줄이 표시합니다. 설치하세요", uk: "Попереджає панель завдань Winy: установіть її").into(), String::new()));
+        out.push(needs_bar());
     }
     out.push(Row::Switch(t!("Блокировать эти сайты в Chrome и Edge", "Block these sites in Chrome and Edge", ja: "これらのサイトを Chrome と Edge でブロック", pt: "Bloquear estes sites no Chrome e no Edge", zh: "在 Chrome 和 Edge 中屏蔽这些网站", es: "Bloquear estos sitios en Chrome y Edge", de: "Diese Seiten in Chrome und Edge sperren", fr: "Bloquer ces sites dans Chrome et Edge", tr: "Bu siteleri Chrome ve Edge’de engelle", tw: "在 Chrome 和 Edge 中封鎖這些網站", ko: "Chrome과 Edge에서 이 사이트 차단", uk: "Блокувати ці сайти в Chrome та Edge").into(), block_on, Op::UploadBlock));
     if !blocked().is_empty() && block_on() == Some(false) {

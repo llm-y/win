@@ -65,7 +65,7 @@ fn with_tray<R>(f: impl FnOnce(&[TIcon], &[String], bool) -> R) -> R {
 }
 
 fn kept(icon: &TIcon, shown: &[String], all: bool) -> bool {
-    all || shown.contains(&icon.key)
+    all || icon.key == crate::sensors::KEY || shown.contains(&icon.key)
 }
 
 /// Indices into TAPPS of the icons kept on the bar; the rest live in the chevron flyout ("every icon" keeps none there).

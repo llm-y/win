@@ -206,6 +206,12 @@ pub(super) unsafe fn draw_card_art(dc: HDC, r: RECT, idx: usize, badge: Badge, i
                     GdipDrawPath(g, pen, pf);
                     GdipDeletePath(pf);
                 }
+                8 => {
+                    // Camera: body, lens and the hump of the viewfinder
+                    stroke_round_box(g, pen, ax(3.0), ay(7.0), 18.0 * k, 12.6 * k, 4.0 * k);
+                    stroke_arc(g, pen, ax(12.0), ay(13.3), 3.4 * k, 0.0, 360.0, true);
+                    stroke_poly(g, pen, &[(ax(8.2), ay(7.0)), (ax(9.6), ay(4.4)), (ax(14.4), ay(4.4)), (ax(15.8), ay(7.0))], false);
+                }
                 _ => {
                     // Protection history (counter-clockwise arrow + clock hands)
                     stroke_arc(g, pen, ax(12.4), ay(12.2), 7.8 * k, 206.0, 304.0, false);

@@ -49,6 +49,7 @@ pub mod reg;
 pub mod content;
 pub mod extract;
 pub mod search;
+pub mod sensors;
 pub mod settings;
 pub mod shortcuts;
 pub mod startup;

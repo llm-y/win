@@ -126,11 +126,18 @@ pub(super) fn cards() -> Vec<CardInfo> {
             badge: hist_badge,
             target: CardTarget::View(SecView::History),
         },
+        CardInfo {
+            title: title_of(SecView::Sensors),
+            sub: sensors::summary(),
+            badge: Badge::None, // the list cannot promise that all is well
+            target: CardTarget::View(SecView::Sensors),
+        },
     ]
 }
 
 pub(super) const CARD_TOP: i32 = HEAD + 20;
 pub(super) const CARD_H: i32 = 176;
+pub(super) const CARDS_N: usize = 9;
 pub(super) const CARD_GAP: i32 = 14;
 
 pub(super) fn grid_cols(area_logical: i32) -> usize {
@@ -161,7 +168,7 @@ pub(crate) fn home_max_scroll(cw: i32, ch: i32, dpi: i32) -> i32 {
     let ch_l = ch * 96 / dpi.max(1);
     let (l, r) = col(cw, dpi);
     let cols = grid_cols((r - l) * 96 / dpi.max(1));
-    let rows_n = 8usize.div_ceil(cols) as i32;
+    let rows_n = CARDS_N.div_ceil(cols) as i32;
     let content_h = CARD_TOP + rows_n * CARD_H + (rows_n - 1) * CARD_GAP + 28;
     (content_h - ch_l).max(0)
 }
@@ -170,7 +177,7 @@ pub(crate) fn card_at(cw: i32, dpi: i32, scroll: i32, x: i32, y: i32) -> Option<
     if y < HEAD * dpi / 96 {
         return None;
     }
-    (0..8).find(|&i| {
+    (0..CARDS_N).find(|&i| {
         let r = card_rect(i, cw, dpi, scroll * dpi / 96);
         x >= r.left && x < r.right && y >= r.top && y < r.bottom
     })

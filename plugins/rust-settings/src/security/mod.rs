@@ -49,6 +49,7 @@ enum SecView {
     AppBrowser,
     Device,
     History,
+    Sensors,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -122,7 +123,7 @@ pub(super) fn page_title() -> String {
     title_of(VIEW.get())
 }
 
-const VIEWS: [SecView; 5] = [SecView::Threats, SecView::Firewall, SecView::AppBrowser, SecView::Device, SecView::History];
+const VIEWS: [SecView; 6] = [SecView::Threats, SecView::Firewall, SecView::AppBrowser, SecView::Device, SecView::History, SecView::Sensors];
 
 /// The titles of the sub-pages, for the search.
 pub(super) fn view_titles() -> Vec<String> {
@@ -143,6 +144,7 @@ fn title_of(view: SecView) -> String {
         SecView::Firewall => t!("Брандмауэр и защита сети", "Firewall & network protection", ja: "ファイアウォールとネットワーク保護", pt: "Firewall e proteção de rede", zh: "防火墙和网络保护", es: "Firewall y protección de red", de: "Firewall & Netzwerkschutz", fr: "Pare-feu et protection réseau", tr: "Güvenlik duvarı ve ağ koruması", tw: "防火牆與網路防護", ko: "방화벽 및 네트워크 보호", uk: "Брандмауер і захист мережі").into(),
         SecView::AppBrowser => t!("Управление приложениями и браузером", "App & browser control", ja: "アプリとブラウザー コントロール", pt: "Controle de aplicativos e navegador", zh: "应用和浏览器控制", es: "Control de aplicaciones y navegador", de: "App- & Browsersteuerung", fr: "Contrôle des applications et du navigateur", tr: "Uygulama ve tarayıcı denetimi", tw: "應用程式與瀏覽器控制", ko: "앱 및 브라우저 컨트롤", uk: "Керування програмами та браузером").into(),
         SecView::Device => t!("Безопасность устройства", "Device security", ja: "デバイス セキュリティ", pt: "Segurança do dispositivo", zh: "设备安全性", es: "Seguridad del dispositivo", de: "Gerätesicherheit", fr: "Sécurité de l’appareil", tr: "Cihaz güvenliği", tw: "裝置安全性", ko: "장치 보안", uk: "Безпека пристрою").into(),
+        SecView::Sensors => t!("Камера и микрофон", "Camera & microphone", ja: "カメラとマイク", pt: "Câmera e microfone", zh: "摄像头和麦克风", es: "Cámara y micrófono", de: "Kamera und Mikrofon", fr: "Caméra et microphone", tr: "Kamera ve mikrofon", tw: "攝影機與麥克風", ko: "카메라 및 마이크", uk: "Камера й мікрофон").into(),
         SecView::History => t!("Журнал защиты", "Protection history", ja: "保護の履歴", pt: "Histórico de proteção", zh: "保护历史记录", es: "Historial de protección", de: "Schutzverlauf", fr: "Historique de protection", tr: "Koruma geçmişi", tw: "保護歷程記錄", ko: "보호 기록", uk: "Журнал захисту").into(),
     }
 }
@@ -164,6 +166,7 @@ mod icons;
 mod ops;
 mod paint;
 mod rows;
+mod sensors;
 mod status;
 mod uploads;
 mod wmi;
@@ -174,6 +177,7 @@ pub(super) use defender::{add_exclusion, defender, open_uri, remove_exclusion, r
 pub(super) use ops::run_cli;
 pub(super) use paint::{paint_home, subtitle};
 pub(super) use rows::{on_label, rows};
+pub(super) use sensors::sensor_warn;
 pub(super) use uploads::{upload_add, upload_block, upload_remove, upload_warn};
 pub(super) use status::{edge_smartscreen_on, pua_on};
 

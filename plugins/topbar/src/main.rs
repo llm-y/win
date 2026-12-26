@@ -57,6 +57,7 @@ mod loose; // which loose .exe files rust-search finds become Start rows: pure, 
 mod dropopen; // what a drop on an app's button does: pure, testable on the host
 mod notif; // notifications under the calendar
 mod lowbat; // the low battery notice without Explorer: once a level, the rule is pure
+mod sensors; // the dot while the camera or microphone is in use
 mod upload_guard; // a notice before a file goes to a public site
 mod quiet; // "Do not disturb"
 mod rem; // reminders of the calendar

@@ -147,6 +147,9 @@ pub(crate) fn winy_update_rows() -> Vec<Row> {
         winy_notify_only_on,
         Op::WinyNotifyOnly,
     ));
+    if winy_exe().is_file() {
+        rows.push(Row::Item(t!("Добавить или удалить компоненты…", "Add or remove components…", ja: "コンポーネントの追加と削除…", pt: "Adicionar ou remover componentes…", zh: "添加或移除组件…", es: "Añadir o quitar componentes…", de: "Komponenten hinzufügen oder entfernen…", fr: "Ajouter ou supprimer des composants…", tr: "Bileşen ekle veya kaldır…", tw: "新增或移除元件…", ko: "구성 요소 추가 또는 제거…", uk: "Додати або видалити компоненти…").into(), String::new(), Cmd::WinyOpen));
+    }
     if !st.busy {
         rows.push(Row::Item(
             t!("Проверить обновления Winy", "Check for Winy updates", ja: "Winy の更新を確認", pt: "Procurar atualizações do Winy", zh: "检查 Winy 更新", es: "Buscar actualizaciones de Winy", de: "Nach Winy-Updates suchen", fr: "Rechercher des mises à jour de Winy", tr: "Winy güncellemelerini denetle", tw: "檢查 Winy 更新", ko: "Winy 업데이트 확인", uk: "Перевірити оновлення Winy").into(),
@@ -204,6 +207,11 @@ pub(crate) fn winy_update_rows() -> Vec<Row> {
         }
     }
     rows
+}
+
+/// The installed Winy: its window adds, removes and updates components.
+pub(crate) fn winy_exe() -> std::path::PathBuf {
+    std::path::PathBuf::from(winy_common::launch::program_files_dir()).join(r"Winy\Winy.exe")
 }
 
 pub(crate) fn winy_version() -> String {

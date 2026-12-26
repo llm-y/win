@@ -22,7 +22,7 @@ pub(super) use winy_apply::{run_winy, run_winy_apply, run_winy_restart};
 pub(super) use winy_updates::{
     check_winy_unelevated, maybe_auto_check_winy, set_winy_autoupdate,
     set_winy_notify_only, winy_autoupdate_on, winy_notify_only_on, winy_update_rows,
-    winy_version,
+    winy_exe, winy_version,
 };
 
 #[cfg(test)]
