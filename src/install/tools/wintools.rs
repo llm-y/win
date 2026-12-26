@@ -67,10 +67,17 @@ fn wt_links(remove: bool) {
     }
 }
 
+const GIVEN: &str = r"HKLM\SOFTWARE\Winy\wintools"; // value "Links"; the key goes with the uninstall
+
+fn wt_links_given() {
+    soft("Links", run("reg", &["add", GIVEN, "/v", "Links", "/d", &wintools_links::given(), "/f"]));
+}
+
 /// Shortcuts, then Windows' own programs are redirected to ours.
 pub(crate) fn wt_install() -> Result<(), String> {
     tool_install("wintools.exe", &wt_dir(), None)?;
     wt_links(false);
+    wt_links_given();
     soft("Open with", wt_open_with());
     soft("Edit in Winypad", wt_menu());
     wt_redirect()
@@ -127,18 +134,23 @@ fn wt_menu() -> Result<(), String> {
 }
 
 /// The updater changes programs only: an install from before Winypad had its name and its place in the menu gets both here,
-/// and a tool that opens files and came later (Winy PDF) its entry and its shortcut, once.
+/// and a tool that came later (Winy PDF, the clock) its shortcut, once.
 pub(crate) fn wt_update() {
     if !wt_dir().join("wintools.exe").is_file() {
         return;
     }
     soft("Edit in Winypad", wt_menu());
+    let given = reg_str(GIVEN, "Links");
+    let late = wintools_links::not_given(given.as_deref());
     let new: Vec<&str> = WT_TYPES.iter().filter(|t| reg_str(REGISTERED, t.1).is_none()).map(|t| t.2).collect();
     if !new.is_empty() || reg_str(REGISTERED, OLD_APP).is_some() {
         soft("Open with", wt_open_with());
     }
-    for (i, (ru, en, _)) in WT_LINKS.into_iter().enumerate().filter(|(_, l)| new.contains(&l.2)) {
+    for (i, (ru, en, _)) in WT_LINKS.into_iter().enumerate().filter(|(_, l)| new.contains(&l.2) || late.contains(&l.2)) {
         wt_link(i, &wintools_links::names(ru, en), false);
+    }
+    if !late.is_empty() {
+        wt_links_given();
     }
     if OLD_NOTEPAD.iter().any(|n| start_lnk(n).is_file()) {
         wt_links(false);

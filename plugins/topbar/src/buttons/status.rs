@@ -87,6 +87,11 @@ pub(crate) fn refresh_status() {
             }
         }
         lowbat::check(up);
+        for due in winy_common::alarm::look() {
+            // Winy Clock rings it; without that program nobody wrote an alarm
+            let exe = std::path::PathBuf::from(winy_common::launch::program_files_dir()).join(r"wintools\wintools.exe");
+            winy_common::launch::executable_args(&exe, &["clock", "--ring", &due.line()]);
+        }
         // Back off during startup, then retry once a minute only if the tray is empty.
         if announce_due(n, TAPPS.with_borrow(|t| t.len())) {
             announce();

@@ -1,7 +1,7 @@
 # wintools
 
 One exe (`wintools.exe`) that holds Notepad, Calculator, Registry Editor, Event Viewer, Device Manager, Disk Management, a PDF reader, the media
-player and the notification card; the first argument picks the tool (`wintools <notepad|calc|regedit|events|devices|disks|player|pdf|notify> [args]`).
+player and the notification card; the first argument picks the tool (`wintools <notepad|calc|regedit|events|devices|disks|player|pdf|clock|recorder|notify> [args]`).
 The installer also registers it as the stand-in for the Windows programs through IFEO (`redirect.rs`; `mmc.exe` only for
 eventvwr/devmgmt/diskmgmt.msc, the rest passes through).
 Test with `scripts\check.ps1 -p wintools`.
@@ -24,6 +24,9 @@ registry. Do not run those paths to try a change; test pure logic only. Every re
 | `devices.rs`, `devices/menu.rs`, `disks/` | Device Manager and its right-click menu, Disk Management (`disks/mod.rs`, `disks/ops.rs`, the picture in `disks/map.rs`) |
 | `player/` | audio and video through Media Foundation (MFPlay): `mod.rs`, `gdip.rs`, `icons.rs`, `layout.rs`, `media.rs`, `paint.rs`, `playlist.rs`, `state.rs`, `wndproc.rs` |
 | `pdf/` | PDF reader drawn by Windows' own engine (Windows.Data.Pdf): `engine.rs` its thread, `pages.rs` where pages stand (pure), `picture.rs` a drawn page, `view.rs` what is shown, `bar.rs` the strip that is the title bar too, `paper.rs` printing. It has no text search or selection: that engine gives pictures only |
+| `clock/` | alarms, timer, stopwatch: `state.rs` numbers and stopwatch (pure), `parts.rs` what stands where (pure), `window.rs`, `ring.rs` the window that rings. The list and its rules are `common/src/alarm.rs`; topbar looks at it once a second and starts `wintools clock --ring <line>`; change the list only with `alarm::edit` |
+| `recorder/` | sound recorder: `mic.rs` WASAPI, open only while recording, `m4a.rs` AAC file by Media Foundation and its length, `session.rs` the thread between them, `files.rs` Music\Recordings, `parts.rs`, `window.rs` |
+| `sheet.rs` | the look of clock and recorder: a list of parts (`Look`) that is drawn and clicked |
 | `notify/` | `notify <title> <text> [--open <file or link>]` card and history (`mod.rs`, `centre.rs`, `history.rs`, `toast.rs`) |
 | `redirect.rs` | standing in for Windows programs (IFEO) |
 

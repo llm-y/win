@@ -1,8 +1,9 @@
 #![windows_subsystem = "windows"]
-// wintools <notepad|calc|regedit|events|devices|disks|player|pdf|notify> [args]
+// wintools <notepad|calc|regedit|events|devices|disks|player|pdf|clock|recorder|notify> [args]
 // Small replacements of the Windows accessories, one exe. Nothing of Windows is replaced or hooked.
 mod anim;
 mod calc;
+mod clock;
 mod devices;
 mod draw;
 mod disks;
@@ -12,15 +13,17 @@ mod notepad;
 mod notify;
 mod pdf;
 mod player;
+mod recorder;
 mod redirect;
 mod regedit;
 mod regperm;
 mod regsearch;
 mod sci;
+mod sheet;
 mod theme;
 
 /// Order = icon resource ids 1.. in app.rc.
-const TOOLS: [&str; 9] = ["notepad", "calc", "regedit", "events", "devices", "disks", "player", "notify", "pdf"];
+const TOOLS: [&str; 11] = ["notepad", "calc", "regedit", "events", "devices", "disks", "player", "notify", "pdf", "clock", "recorder"];
 
 fn main() {
     let mut args = std::env::args_os().skip(1);
@@ -49,6 +52,8 @@ fn main() {
     match tool.as_str() {
         "notepad" => notepad::run(file),
         "calc" => calc::run(),
+        "clock" => clock::run(&rest),
+        "recorder" => recorder::run(),
         "regedit" => regedit::run(),
         "events" => events::run(),
         "devices" => devices::run(),
@@ -56,6 +61,6 @@ fn main() {
         "player" => player::run(file),
         "pdf" => pdf::run(file),
         "notify" => notify::run(&rest.iter().map(|a| a.to_string_lossy().into_owned()).collect::<Vec<_>>()),
-        _ => gui::info(std::ptr::null_mut(), winy_common::t!("wintools notepad | calc | regedit | events | devices | disks | player | pdf | notify <title> <text>", "wintools notepad | calc | regedit | events | devices | disks | player | pdf | notify <title> <text>", tw: "用法：wintools notepad | calc | regedit | events | devices | disks | player | pdf | notify <標題> <內容>", uk: "wintools notepad | calc | regedit | events | devices | disks | player | pdf | notify <заголовок> <текст>", es: "wintools notepad | calc | regedit | events | devices | disks | player | pdf | notify <título> <texto>")),
+        _ => gui::info(std::ptr::null_mut(), winy_common::t!("wintools notepad | calc | regedit | events | devices | disks | player | pdf | clock | recorder | notify <title> <text>", "wintools notepad | calc | regedit | events | devices | disks | player | pdf | clock | recorder | notify <title> <text>", tw: "用法：wintools notepad | calc | regedit | events | devices | disks | player | pdf | clock | recorder | notify <標題> <內容>", uk: "wintools notepad | calc | regedit | events | devices | disks | player | pdf | clock | recorder | notify <заголовок> <текст>", es: "wintools notepad | calc | regedit | events | devices | disks | player | pdf | clock | recorder | notify <título> <texto>")),
     }
 }

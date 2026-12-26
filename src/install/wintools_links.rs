@@ -1,7 +1,7 @@
 use winy_common::{Lang, tables};
 
 /// (Russian name, English name, tool); the position + 1 is the icon in wintools.exe.
-pub(crate) const WT_LINKS: [(&str, &str, &str); 9] = [
+pub(crate) const WT_LINKS: [(&str, &str, &str); 11] = [
     ("Winypad", "Winypad", "notepad"),
     ("Калькулятор Winy", "Winy Calculator", "calc"),
     ("Редактор реестра Winy", "Winy Registry Editor", "regedit"),
@@ -11,11 +11,25 @@ pub(crate) const WT_LINKS: [(&str, &str, &str); 9] = [
     ("Плеер Winy", "Winy Player", "player"),
     ("Уведомления Winy", "Winy Notifications", "notify"),
     ("Winy PDF", "Winy PDF", "pdf"),
+    ("Часы Winy", "Winy Clock", "clock"),
+    ("Диктофон Winy", "Winy Recorder", "recorder"),
 ];
 
 /// What the shortcut of Winypad was called up to v0.8.25, in each language.
 pub(crate) const OLD_NOTEPAD: [&str; 13] = ["Winy Notepad", "Блокнот Winy", "Winy メモ帳", "Winy Bloco de Notas", "Winy 记事本", "Winy 記事本", "Winy Bloc de notas",
     "Winy Editor", "Winy Bloc-notes", "Winy Not Defteri", "Winy Блокнот", "Winy Poznámkový blok", "Winy 메모장"];
+
+/// The tools whose shortcut this PC has not been given yet. `given`: what we wrote down the last time; before the clock nothing was
+/// written, and the tools up to PDF have their own way. A shortcut that somebody deleted stays away.
+pub(crate) fn not_given(given: Option<&str>) -> Vec<&'static str> {
+    let had = |i: usize, tool: &str| given.map_or(i < 9, |g| g.split(' ').any(|t| t == tool));
+    WT_LINKS.iter().enumerate().filter(|(i, l)| !had(*i, l.2)).map(|(_, l)| l.2).collect()
+}
+
+/// What is written down once all shortcuts are there.
+pub(crate) fn given() -> String {
+    WT_LINKS.map(|l| l.2).join(" ")
+}
 
 pub(crate) fn names(ru: &'static str, en: &'static str) -> Vec<&'static str> {
     // A pin may use an earlier UI language. Keep the two original names and
@@ -35,6 +49,13 @@ pub(crate) fn names(ru: &'static str, en: &'static str) -> Vec<&'static str> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_later_tool_gets_its_shortcut_once() {
+        assert_eq!(not_given(None).first(), Some(&"clock"));
+        assert!(not_given(Some(&given())).is_empty());
+        assert_eq!(not_given(Some(&given().replace(" calc", ""))), ["calc"]);
+    }
 
     #[test]
     fn every_language_has_a_known_shortcut_for_each_tool() {
