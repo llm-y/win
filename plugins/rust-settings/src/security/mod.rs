@@ -107,6 +107,7 @@ enum SecOp {
     RemoveExclusion(String),
     SecureDns(String),   // a provider's id or "off"
     BrowserRule(String), // "Chrome|Policy" or "restore"
+    BlockSites(Vec<String>), // the upload guard's block; none lifts it
 }
 
 pub(super) fn is_home() -> bool {
@@ -164,6 +165,7 @@ mod ops;
 mod paint;
 mod rows;
 mod status;
+mod uploads;
 mod wmi;
 
 pub(super) use cards::{all_good, card_at, click_card, home_max_scroll, stale};
@@ -172,6 +174,7 @@ pub(super) use defender::{add_exclusion, defender, open_uri, remove_exclusion, r
 pub(super) use ops::run_cli;
 pub(super) use paint::{paint_home, subtitle};
 pub(super) use rows::{on_label, rows};
+pub(super) use uploads::{upload_add, upload_block, upload_remove, upload_warn};
 pub(super) use status::{edge_smartscreen_on, pua_on};
 
 #[cfg(test)]
@@ -207,6 +210,9 @@ mod tests {
         assert_eq!(parse_op(&s(&["excl-add", r"C:\Dev Folder"])), Some(SecOp::AddExclusion(r"C:\Dev Folder".into())));
         assert_eq!(parse_op(&s(&["excl-add", ""])), None);
         assert_eq!(parse_op(&s(&["excl-rm", "bad\npath"])), None);
+        for bad in ["", "scribd", "scribd.com,", "*", "scribd.com,https://x.org/"] {
+            assert_eq!(parse_op(&s(&["sites", bad])), None, "{bad}");
+        }
         assert_eq!(parse_op(&s(&["dns", "off"])), Some(SecOp::SecureDns("off".into())));
         assert_eq!(parse_op(&s(&["dns", "6.6.6.6"])), None);
         assert_eq!(parse_op(&s(&["rule", r"Chrome|..\X"])), None);
@@ -224,6 +230,8 @@ mod tests {
             SecOp::RemoveExclusion(r"C:\Temp".into()),
             SecOp::SecureDns("quad9".into()),
             SecOp::BrowserRule("Chrome|PolicyName".into()),
+            SecOp::BlockSites(vec!["scribd.com".into(), "studocu.com".into()]),
+            SecOp::BlockSites(vec![]),
         ] {
             let encoded = encode_op(&op);
             assert_eq!(encoded[0], "--sec");

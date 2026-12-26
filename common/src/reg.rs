@@ -92,6 +92,17 @@ pub fn delete_value(path: &str, name: &str) -> bool {
     rc == 0 || rc == ERROR_FILE_NOT_FOUND || rc == ERROR_PATH_NOT_FOUND
 }
 
+/// Deletes a key that holds nothing. true when it is gone (also when it never existed).
+pub fn delete_empty_key(path: &str) -> bool {
+    use windows_sys::Win32::{Foundation::{ERROR_FILE_NOT_FOUND, ERROR_PATH_NOT_FOUND}, System::Registry::RegDeleteKeyExW};
+    if !values(path).is_empty() || !subkeys(path).is_empty() {
+        return false;
+    }
+    let Some((root, sub)) = split(path).filter(|(_, s)| s.len() > 1) else { return false };
+    let rc = unsafe { RegDeleteKeyExW(root, sub.as_ptr(), 0, 0) };
+    rc == 0 || rc == ERROR_FILE_NOT_FOUND || rc == ERROR_PATH_NOT_FOUND
+}
+
 /// Every value of a key as (name, type, data); empty when the key is missing.
 pub fn values(path: &str) -> Vec<(String, u32, Vec<u8>)> {
     use windows_sys::Win32::{Foundation::ERROR_MORE_DATA, System::Registry::*};

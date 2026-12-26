@@ -78,6 +78,7 @@ pub(super) unsafe extern "system" fn win_event(_: windows_sys::Win32::UI::Access
     if bar.is_null() {
         return;
     }
+    upload_guard::on_event(bar, ev, w);
     let known = || BTNS.with_borrow(|b| b.iter().any(|b| b.wins.contains(&w)));
     let top = || GetAncestor(w, GA_PARENT) == GetDesktopWindow();
     let relevant = match ev {

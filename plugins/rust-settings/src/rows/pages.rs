@@ -157,6 +157,6 @@ pub(crate) fn pages() -> Vec<Page> {
 }
 
 /// The topbar is installed: only it reads the list of displays without a taskbar.
-pub(super) fn topbar_installed() -> bool {
+pub(crate) fn topbar_installed() -> bool {
     std::path::PathBuf::from(std::env::var("ProgramFiles").unwrap_or_else(|_| r"C:\Program Files".into())).join(r"topbar\topbar.exe").is_file()
 }

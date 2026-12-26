@@ -13,7 +13,7 @@ One installer, `Winy.exe` (crate `plugin-launcher`), carries every program and i
 | `rust-explorer` | File manager and desktop (Winy Explorer). Needs `topbar` | Replaces Explorer as the shell; changes the start of InventorySvc and DoSvc and the svchost grouping threshold |
 | `rust-explorer-app` | The file manager alone | Nothing |
 | `rtaskmgr-win32` | Task Manager, with a Speed page of reversible switches | Redirects `taskmgr.exe` (IFEO) |
-| `rust-settings` | Settings, including secure DNS and browser rules | Win+I opens it. Its switches change the system only on a click |
+| `rust-settings` | Settings, including secure DNS, browser rules and the upload guard (the taskbar shows its warning) | Win+I opens it. Its switches change the system only on a click |
 | `wiztree`, `photoview` | Disk map, photo viewer | `photoview` joins "Open with" |
 | `wintools` | Notepad, Calculator, Registry Editor, Event Viewer and more | Redirects those programs (IFEO) |
 | `rust-shortcuts` | Editor for the shortcuts of the Winy programs | Nothing |

@@ -57,6 +57,7 @@ pub mod style;
 pub mod tables;
 pub mod touch;
 pub mod tweaks;
+pub mod upload_guard;
 pub mod usage;
 pub mod utf16;
 pub mod svc;

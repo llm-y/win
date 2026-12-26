@@ -21,7 +21,8 @@ impl Rule {
     }
     /// Set by Winy's own switches, which also turn it off.
     pub(super) fn ours(&self) -> bool {
-        self.browser == "Edge" && winy_common::tweaks::EDGE_OWN.contains(&self.name.as_str())
+        self.name == winy_common::upload_guard::POLICY && winy_common::upload_guard::only_ours(self.browser, &self.value)
+            || self.browser == "Edge" && winy_common::tweaks::EDGE_OWN.contains(&self.name.as_str())
     }
 }
 

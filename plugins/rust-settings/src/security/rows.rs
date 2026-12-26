@@ -108,6 +108,7 @@ pub(crate) fn rows() -> Vec<Row> {
         ],
         SecView::AppBrowser => {
             let mut rows = control::rows();
+            rows.extend(uploads::rows());
             rows.extend([
             Row::Header(t!("Репутация и защита от нежелательных программ", "Reputation-based protection", ja: "評価ベースの保護", pt: "Proteção baseada em reputação", zh: "基于声誉的保护", es: "Protección basada en reputación", de: "Reputationsbasierter Schutz", fr: "Protection basée sur la réputation", tr: "İtibar tabanlı koruma", tw: "信譽評等式防護", ko: "평판 기반 보호", uk: "Захист на основі репутації та від небажаних програм").into()),
             Row::Switch(t!("SmartScreen (приложения и файлы)", "SmartScreen (apps and files)", ja: "SmartScreen (アプリとファイル)", pt: "SmartScreen (aplicativos e arquivos)", zh: "SmartScreen（应用和文件）", es: "SmartScreen (aplicaciones y archivos)", de: "SmartScreen (Apps & Dateien)", fr: "SmartScreen (applications et fichiers)", tr: "SmartScreen (uygulamalar ve dosyalar)", tw: "SmartScreen（應用程式與檔案）", ko: "SmartScreen(앱 및 파일)", uk: "SmartScreen (програми та файли)").into(), smartscreen_on, Op::SmartScreen),

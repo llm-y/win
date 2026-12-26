@@ -132,6 +132,9 @@ pub(crate) enum Op {
     EdgePua,
     Cfa,
     MemoryIntegrity,
+    UploadWarn,  // the upload guard, see security/uploads.rs
+    UploadBlock,
+    UploadAdd, // asks for a site
 }
 
 /// The languages the drop-down offers, in the order it shows them.
@@ -195,6 +198,7 @@ pub(crate) enum Cmd {
     BrowserRule(String),
     /// Removes a Defender path exclusion after a second click.
     RemoveExclusion(String),
+    UploadSite(String), // takes a site off the upload guard after a second click
 }
 
 
@@ -237,6 +241,7 @@ pub(crate) enum Prompt {
     HotPass,
     /// The Night Light schedule: "HH:MM-HH:MM", empty turns it off.
     NightSchedule,
+    UploadSite,
 }
 
 /// The colours of the shared Winy style (the topbar settings window picks it), derived once per paint, see `theme`.

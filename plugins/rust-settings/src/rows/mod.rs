@@ -13,6 +13,7 @@ mod winy_updates;
 pub(super) use devices::{
     bars, bt_rows, display_rows, network_rows, power_rows, sound_rows, toggle_row,
 };
+pub(crate) use pages::topbar_installed;
 pub(super) use pages::{drive_used_text, pages};
 #[cfg(test)]
 pub(super) use system::apps_rows;
@@ -28,7 +29,7 @@ pub(super) use winy_updates::{
 mod tests {
     use super::*;
     use super::devices::display_rows_for;
-    use super::pages::{core_records, cpu_text, drive_used, topbar_installed};
+    use super::pages::{core_records, cpu_text, drive_used};
 
     #[test]
     fn cpu_text_shows_the_counts_that_are_known() {

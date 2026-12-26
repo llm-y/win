@@ -39,6 +39,11 @@ pub(crate) unsafe fn run_cmd(hwnd: HWND, label: &str, cmd: Cmd) {
                     security::browser_rule(id);
                 }
             }
+            Cmd::UploadSite(site) => {
+                if once_more(label) {
+                    security::upload_remove(&site);
+                }
+            }
             Cmd::RemoveVideo(path) => {
                 if once_more(label) {
                     match live::remove(std::path::Path::new(&path)) {
@@ -190,7 +195,7 @@ pub(crate) unsafe fn run_cmd(hwnd: HWND, label: &str, cmd: Cmd) {
                         ping();
                     }
                     Cmd::PickUpdate(id) => wu::pick(&id),
-                    Cmd::Uninstall(..) | Cmd::BtDevice(_) | Cmd::Restore(_) | Cmd::RemoveExclusion(_) | Cmd::BrowserRule(_) | Cmd::RemoveVideo(_) => {}
+                    Cmd::Uninstall(..) | Cmd::BtDevice(_) | Cmd::Restore(_) | Cmd::RemoveExclusion(_) | Cmd::BrowserRule(_) | Cmd::UploadSite(_) | Cmd::RemoveVideo(_) => {}
                 }
             }
         }
