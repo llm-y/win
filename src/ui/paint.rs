@@ -116,7 +116,7 @@ pub(crate) unsafe fn footer(ui: &Ui, s: &State, hover: Option<usize>) {
                 ui.text(t!("Горячие клавиши…", "Shortcuts…", ja: "ショートカット…", pt: "Atalhos…", zh: "快捷键设置…", es: "Accesos directos.", tw: "快速鍵…", uk: "Гарячі клавіші…"), shortcuts_box(), 13.0, 600, link(ID_SHORTCUTS), left);
             }
         }
-        3 if show_default_link() => ui.text(t!("Сделать Блокнот Winy программой по умолчанию…", "Make Winy Notepad the default app…", ja: "Winy メモ帳を既定のアプリにする…", pt: "Definir o Bloco de Notas Winy como padrão…", zh: "将 Winy 记事本设为默认应用…", es: "Hacer de Winy Bloc de notas la app predeterminada…", de: "Winy Editor als Standard-App festlegen…", fr: "Faire de Winy Bloc-notes l’app par défaut…", tr: "Winy Not Defteri'ni varsayılan uygulama yap…", tw: "將 Winy 記事本設為預設應用程式…", uk: "Зробити Блокнот Winy програмою за замовчуванням…"), wide_link_box(), 13.0, 600, link(ID_DEFAULT_APPS), left),
+        3 if show_default_link() => ui.text(t!("Сделать Winypad программой по умолчанию…", "Make Winypad the default app…", ja: "Winypad を既定のアプリにする…", pt: "Definir o Winypad como padrão…", zh: "将 Winypad 设为默认应用…", es: "Hacer de Winypad la app predeterminada…", de: "Winypad als Standard-App festlegen…", fr: "Faire de Winypad l’app par défaut…", tr: "Winypad'i varsayılan uygulama yap…", tw: "將 Winypad 設為預設應用程式…", uk: "Зробити Winypad програмою за замовчуванням…"), wide_link_box(), 13.0, 600, link(ID_DEFAULT_APPS), left),
         _ => {}
     }
 

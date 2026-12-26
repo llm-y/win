@@ -5,7 +5,7 @@ $dir = Join-Path ([IO.Path]::GetTempPath()) ([guid]::NewGuid().ToString('N'))
 $script = Join-Path $PSScriptRoot '..\src\install\wintools-link.ps1'
 $exe = Join-Path $dir 'wintools.exe'
 $names = @(
-    'Winy Notepad', 'Winy 記事本', 'Блокнот Winy', 'Winy メモ帳',
+    'Winypad', 'Winy Notepad', 'Winy 記事本', 'Блокнот Winy', 'Winy メモ帳',
     'Winy Bloco de Notas', 'Winy 记事本', 'Winy Poznámkový blok', 'Winy Bloc de notas',
     'Winy Editor', 'Winy Bloc-notes', 'Winy Not Defteri', 'Winy 메모장', 'Winy Блокнот'
 ) | ForEach-Object { Join-Path $dir "$_.lnk" }

@@ -44,7 +44,7 @@ pub(crate) fn shortcuts_box() -> Box4 {
     [PAD + 190.0, LINK_T, PAD + 340.0, LINK_T + LINK_H]
 }
 
-/// The only link of its page: "Try for 15 minutes" while nothing at all is installed, "Winy Notepad as default…" when done.
+/// The only link of its page: "Try for 15 minutes" while nothing at all is installed, "Winypad as default…" when done.
 pub(crate) fn wide_link_box() -> Box4 {
     [PAD, LINK_T, lang_box()[0] - 10.0, LINK_T + LINK_H]
 }
@@ -57,7 +57,7 @@ pub(crate) fn update_box() -> Box4 {
 thread_local! { pub(crate) static SHOW_DEFAULT: Cell<Option<bool>> = const { Cell::new(None) }; } // computed once per job
 
 /// After installing wintools, when the signed-in user's .txt still opens with another program: Windows lets only the user
-/// pick the default, so the done page links to Settings > Default apps > Winy Notepad, where one click sets it.
+/// pick the default, so the done page links to Settings > Default apps > Winypad, where one click sets it.
 pub(crate) fn show_default_link() -> bool {
     SHOW_DEFAULT.with(|c| {
         c.get().unwrap_or_else(|| {
@@ -69,7 +69,7 @@ pub(crate) fn show_default_link() -> bool {
     })
 }
 
-/// The user's handler for .txt is Winy Notepad (UserChoiceLatest on newer Windows 11, else UserChoice).
+/// The user's handler for .txt is Winypad (UserChoiceLatest on newer Windows 11, else UserChoice).
 pub(crate) fn text_default_is_ours() -> bool {
     let base = r"HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\FileExts\.txt";
     let choice = reg_str(&format!(r"{base}\UserChoiceLatest\ProgId"), "ProgId").or_else(|| reg_str(&format!(r"{base}\UserChoice"), "ProgId"));

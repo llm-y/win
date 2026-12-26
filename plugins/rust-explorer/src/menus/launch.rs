@@ -114,12 +114,12 @@ pub(crate) fn open_code(h: HWND, paths: &[PathBuf]) {
     }
 }
 
-/// The exe of Winy Notepad, when it is installed.
+/// The exe of Winypad, when it is installed.
 fn notepad() -> Option<PathBuf> {
     Some(PathBuf::from(env::var_os("ProgramFiles")?).join(r"wintools\wintools.exe")).filter(|p| p.is_file())
 }
 
-/// Whether the menu offers Winy Notepad for `path`.
+/// Whether the menu offers Winypad for `path`.
 pub(crate) fn notepad_for(path: &Path) -> bool {
     winy_common::assoc::may_be_text(path) && path.is_file() && notepad().is_some()
 }

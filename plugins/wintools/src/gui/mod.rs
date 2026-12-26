@@ -91,7 +91,7 @@ pub fn window(class: &str, title: &str, width: i32, height: i32, proc: Proc, sty
 
 /// (tool, Russian name, English name); the position + 1 is the icon resource id (app.rc).
 const TOOLS: [(&str, &str, &str); 8] = [
-    ("notepad", "Блокнот Winy", "Winy Notepad"),
+    ("notepad", "Winypad", "Winypad"),
     ("calc", "Калькулятор Winy", "Winy Calculator"),
     ("regedit", "Редактор реестра Winy", "Winy Registry Editor"),
     ("events", "Просмотр событий Winy", "Winy Event Viewer"),

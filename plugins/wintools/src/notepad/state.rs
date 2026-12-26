@@ -81,7 +81,7 @@ pub(super) fn titles() {
         }
     }
     let d = doc();
-    let title = format!("{}{} — {}", if modified(&d) { "*" } else { "" }, name(&d), t!("Блокнот", "Notepad", tw: "記事本", uk: "Блокнот", es: "Bloc de notas"));
+    let title = format!("{}{} — {}", if modified(&d) { "*" } else { "" }, name(&d), "Winypad");
     set_text(main_h(), &title);
     status_redraw();
 }

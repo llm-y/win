@@ -27,5 +27,5 @@ registry. Do not run those paths to try a change; test pure logic only. Every re
 In Notepad use `edit()` for the box in use (the right pane counts) and `doc().edit` for the tab's own box, which carries the
 "edited" mark. A new command needs an id, its words, a place in `menus.rs` and an arm in `commands.rs`; the test in `menus.rs` finds a missing word.
 
-"Edit in Winy Notepad" on a file: Winy Explorer's own menu (`menus/launch.rs`) and `*\shell\WinyNotepad` for Windows' menu. The
+"Edit in Winypad" on a file: Winy Explorer's own menu (`menus/launch.rs`) and `*\shell\WinyNotepad` for Windows' menu. The
 installer blocks the entry of Microsoft's Store app (`common::assoc::STORE_NOTEPAD_MENU`), which starts that app past our redirect.

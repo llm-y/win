@@ -1,5 +1,5 @@
 use super::*;
-use super::super::wintools_links::{self, WT_LINKS};
+use super::super::wintools_links::{self, OLD_NOTEPAD, WT_LINKS};
 use winy_common::assoc::{self, STORE_NOTEPAD_MENU, WT_REPLACES, WT_TYPES};
 
 pub(crate) fn wt_dir() -> PathBuf {
@@ -47,15 +47,23 @@ fn wt_restore() -> Result<(), String> {
     Ok(())
 }
 
-fn wt_links(remove: bool) {
-    let exe = wt_dir().join("wintools.exe");
+/// Makes the shortcut of tool `i`, or takes away those of its `names` that are ours.
+fn wt_link(i: usize, names: &[&str], remove: bool) {
+    let (ru, en, tool) = WT_LINKS[i];
     let quote = |p: &Path| format!("'{}'", p.display().to_string().replace('\'', "''"));
-    for (i, (ru, en, tool)) in WT_LINKS.into_iter().enumerate() {
-        let preferred = start_lnk(i18n::tables::extra(en, t!(ru, en)));
-        let names = wintools_links::names(ru, en).into_iter().map(|n| quote(&start_lnk(n))).collect::<Vec<_>>().join(",");
-        let script = format!("& {{\n{}\n}} {} '{tool}' {i} {} @({names}) ${remove}",
-            include_str!("../wintools-link.ps1"), quote(&exe), quote(&preferred));
-        soft(en, run("powershell", &["-NoProfile", "-NonInteractive", "-Command", &script]));
+    let preferred = start_lnk(i18n::tables::extra(en, t!(ru, en)));
+    let names = names.iter().map(|n| quote(&start_lnk(n))).collect::<Vec<_>>().join(",");
+    let script = format!("& {{\n{}\n}} {} '{tool}' {i} {} @({names}) ${remove}",
+        include_str!("../wintools-link.ps1"), quote(&wt_dir().join("wintools.exe")), quote(&preferred));
+    soft(en, run("powershell", &["-NoProfile", "-NonInteractive", "-Command", &script]));
+}
+
+fn wt_links(remove: bool) {
+    if OLD_NOTEPAD.iter().any(|n| start_lnk(n).is_file()) {
+        wt_link(0, &OLD_NOTEPAD, true);
+    }
+    for (i, (ru, en, _)) in WT_LINKS.into_iter().enumerate() {
+        wt_link(i, &wintools_links::names(ru, en), remove);
     }
 }
 
@@ -64,7 +72,7 @@ pub(crate) fn wt_install() -> Result<(), String> {
     tool_install("wintools.exe", &wt_dir(), None)?;
     wt_links(false);
     soft("Open with", wt_open_with());
-    soft("Edit in Winy Notepad", wt_menu());
+    soft("Edit in Winypad", wt_menu());
     wt_redirect()
 }
 
@@ -92,9 +100,14 @@ fn wt_open_with() -> Result<(), String> {
         }
         add(r"HKLM\SOFTWARE\RegisteredApplications", Some(app), &caps)?;
     }
+    if reg_str(REGISTERED, OLD_APP).is_some() {
+        run("reg", &["delete", REGISTERED, "/v", OLD_APP, "/f"])?;
+    }
     Ok(())
 }
 
+const REGISTERED: &str = r"HKLM\SOFTWARE\RegisteredApplications";
+const OLD_APP: &str = "Winy Notepad"; // the name of Winypad up to v0.8.25
 const MENU: &str = r"HKLM\SOFTWARE\Classes\*\shell\WinyNotepad";
 const BLOCKED: &str = r"HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Shell Extensions\Blocked";
 const OURS: &str = "WinyNotepad"; // the data of our value there: a block somebody else set stays when Winy goes
@@ -113,10 +126,17 @@ fn wt_menu() -> Result<(), String> {
     Ok(())
 }
 
-/// The updater changes programs only: an install from before this menu gets it here.
-pub(crate) fn wt_update_menu() {
-    if wt_dir().join("wintools.exe").is_file() {
-        soft("Edit in Winy Notepad", wt_menu());
+/// The updater changes programs only: an install from before Winypad had its name and its place in the menu gets both here.
+pub(crate) fn wt_update() {
+    if !wt_dir().join("wintools.exe").is_file() {
+        return;
+    }
+    soft("Edit in Winypad", wt_menu());
+    if reg_str(REGISTERED, OLD_APP).is_some() {
+        soft("Open with", wt_open_with());
+    }
+    if OLD_NOTEPAD.iter().any(|n| start_lnk(n).is_file()) {
+        wt_links(false);
     }
 }
 
@@ -135,6 +155,7 @@ fn wt_open_without() {
         let _ = run("reg", &["delete", r"HKLM\SOFTWARE\RegisteredApplications", "/v", app, "/f"]);
         let _ = run("reg", &["delete", &format!(r"HKLM\SOFTWARE\Classes\{prog}"), "/f"]);
     }
+    let _ = run("reg", &["delete", REGISTERED, "/v", OLD_APP, "/f"]);
     let _ = run("reg", &["delete", r"HKLM\SOFTWARE\Winy\wintools", "/f"]);
 }
 

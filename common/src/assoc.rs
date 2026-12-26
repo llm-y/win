@@ -6,7 +6,7 @@ pub const WT_REPLACES: [&str; 5] = ["notepad.exe", "calc.exe", "regedit.exe", "m
 
 /// (ProgID, name in "Open with" and RegisteredApplications, wintools command, what it is, extensions).
 pub const WT_TYPES: [(&str, &str, &str, &str, &[&str]); 2] = [
-    ("WinyText", "Winy Notepad", "notepad", "Text file", &["txt", "log", "ini", "cfg", "md", "env"]),
+    ("WinyText", "Winypad", "notepad", "Text file", &["txt", "log", "ini", "cfg", "md", "env"]),
     ("WinyMedia", "Winy Player", "player", "Media file", &["mp3", "wav", "wma", "m4a", "aac", "flac", "ogg", "opus", "mp4", "m4v", "mkv", "avi", "wmv", "mov", "webm", "3gp"]),
 ];
 
@@ -21,10 +21,10 @@ pub const STORE_NOTEPAD_MENU: &str = "{CA6CC9F1-867A-481E-951E-A28C5E4F01EA}";
 
 /// What stands in its place, in Windows' menu and in the one of Winy Explorer.
 pub fn edit_label() -> &'static str {
-    crate::t!("Изменить в Блокноте Winy", "Edit in Winy Notepad", ja: "Winy メモ帳で編集", pt: "Editar no Winy Bloco de Notas", zh: "用 Winy 记事本编辑", es: "Editar en Winy Bloc de notas", de: "In Winy Editor bearbeiten", fr: "Modifier dans Winy Bloc-notes", tr: "Winy Not Defteri'nde düzenle", tw: "用 Winy 記事本編輯", uk: "Редагувати в Winy Блокноті", cs: "Upravit ve Winy Poznámkovém bloku", ko: "Winy 메모장에서 편집")
+    crate::t!("Изменить в Winypad", "Edit in Winypad", ja: "Winypad で編集", pt: "Editar no Winypad", zh: "用 Winypad 编辑", es: "Editar en Winypad", de: "In Winypad bearbeiten", fr: "Modifier dans Winypad", tr: "Winypad'de düzenle", tw: "用 Winypad 編輯", uk: "Редагувати у Winypad", cs: "Upravit ve Winypad", ko: "Winypad에서 편집")
 }
 
-/// Whether the right-click menu offers Winy Notepad for a file: not for what is plainly no text. Told by the name alone, since
+/// Whether the right-click menu offers Winypad for a file: not for what is plainly no text. Told by the name alone, since
 /// a look inside would fetch a file that is only in the cloud.
 pub fn may_be_text(path: &std::path::Path) -> bool {
     const NO_TEXT: [&str; 46] = ["exe", "dll", "sys", "msi", "msix", "appx", "cab", "iso", "img", "vhd", "vhdx", "lnk", "url", "zip", "7z", "rar",

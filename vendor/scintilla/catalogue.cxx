@@ -1,4 +1,4 @@
-// The lexers Winy Notepad is built with, and only those. Takes the place of Lexilla's src/Lexilla.cxx, which names all 140.
+// The lexers Winypad is built with, and only those. Takes the place of Lexilla's src/Lexilla.cxx, which names all 140.
 #include <string_view>
 
 #include "ILexer.h"

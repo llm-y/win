@@ -66,7 +66,7 @@ pub(crate) fn autoupdate_apply() -> Result<String, String> {
     tell_end(current(), &r);
     start_menu_entry();
     rename_explorer_entry();
-    wt_update_menu();
+    wt_update();
     sync_updater_presence(&self_exe());
     if autoupdate_enabled() && PLUGINS.iter().any(|p| (p.installed)()) {
         let _ = register_watch_task();

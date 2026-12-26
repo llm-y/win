@@ -1,6 +1,6 @@
 # Scintilla and Lexilla
 
-The text box of Winy Notepad (`plugins/wintools/src/sci/`), the same editing engine that Notepad++ uses. By Neil Hodgson and
+The text box of Winypad (`plugins/wintools/src/sci/`), the same editing engine that Notepad++ uses. By Neil Hodgson and
 contributors, <https://www.scintilla.org>; the license (`LICENSE-scintilla.txt`, `LICENSE-lexilla.txt`) asks to keep its notice.
 
 Built by `plugins/wintools/build.rs` as a static library: no DLL is shipped or loaded.

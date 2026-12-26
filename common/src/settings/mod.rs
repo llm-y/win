@@ -228,7 +228,7 @@ mod tests {
 
     #[test]
     fn default_apps_page_escapes_the_registered_name() {
-        assert_eq!(super::default_apps_uri("Winy Notepad"), "ms-settings:defaultapps?registeredAppMachine=Winy%20Notepad");
+        assert_eq!(super::default_apps_uri("Winy Player"), "ms-settings:defaultapps?registeredAppMachine=Winy%20Player");
         assert_eq!(super::default_apps_uri("Winy-1.0_x~"), "ms-settings:defaultapps?registeredAppMachine=Winy-1.0_x~");
         assert_eq!(super::default_apps_uri("Блокнот"), "ms-settings:defaultapps?registeredAppMachine=%D0%91%D0%BB%D0%BE%D0%BA%D0%BD%D0%BE%D1%82");
         assert_eq!(super::default_apps_uri("A&B=C"), "ms-settings:defaultapps?registeredAppMachine=A%26B%3DC");
@@ -274,7 +274,7 @@ mod tests {
         assert_eq!(own_page("ms-settings:network"), Some(Own::Page("network")));
         assert_eq!(own_page("ms-settings:apps-volume"), Some(Own::Page("sound")));
         assert_eq!(own_page("ms-settings:regionlanguage"), Some(Own::Page("dateandtime")));
-        assert_eq!(own_page("ms-settings:defaultapps?registeredAppMachine=Winy%20Notepad"), None, "only Windows can change a default");
+        assert_eq!(own_page("ms-settings:defaultapps?registeredAppMachine=Winypad"), None, "only Windows can change a default");
         assert_eq!(own_page("ms-settings:network-wifi"), Some(Own::Page("network")));
         assert_eq!(own_page("ms-settings:bluetooth"), Some(Own::Page("bluetooth")));
         assert_eq!(own_page("ms-settings:network-mobilehotspot"), Some(Own::Page("network")));

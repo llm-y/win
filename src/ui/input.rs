@@ -218,7 +218,7 @@ pub(crate) unsafe fn click(hwnd: HWND, id: usize) {
         (3, ID_DEFAULT_APPS) => {
             // the installer runs elevated: explorer.exe opens Settings as the desktop user; one click there sets the default
             // RegisteredApplications keeps the English name in every UI language
-            let uri = winy_common::settings::default_apps_uri("Winy Notepad");
+            let uri = winy_common::settings::default_apps_uri("Winypad");
             let _ = Command::new(winy_common::launch::system_program("explorer.exe")).arg(uri).spawn();
         }
         (3, ID_BACK) => {

@@ -37,7 +37,7 @@ fn isolated_switch() {
         if want == Lang::Uk {
             assert_eq!(tables::extra("Text file", "Text file"), "Текстовий файл");
             assert_eq!(tables::extra("Media file", "Media file"), "Медіафайл");
-            assert_eq!(tables::extra("Winy Notepad", "Winy Notepad"), "Winy Блокнот");
+            assert_eq!(tables::extra("Winy Calculator", "Winy Calculator"), "Winy Калькулятор");
             assert_eq!(tables::extra("File search", "File search"), "Пошук файлів");
         }
     }

@@ -59,7 +59,6 @@ fn status_text(installed: bool, ours: usize, total: usize) -> String {
 /// The display name of a handler; its registered name stays the same in every language.
 fn app_label(app: &str) -> String {
     match app {
-        "Winy Notepad" => t!("Блокнот Winy", "Winy Notepad", ja: "Winy メモ帳", pt: "Winy Bloco de Notas", zh: "Winy 记事本", es: "Winy Bloc de notas", de: "Winy Editor", fr: "Winy Bloc-notes", tr: "Winy Not Defteri", tw: "Winy 記事本", ko: "Winy 메모장", uk: "Блокнот Winy").into(),
         "Winy Player" => t!("Плеер Winy", "Winy Player", ja: "Winy プレーヤー", pt: "Winy Reprodutor de Mídia", zh: "Winy 媒体播放器", es: "Winy Reproductor multimedia", de: "Winy Medienwiedergabe", fr: "Winy Lecteur multimédia", tr: "Winy Medya Oynatıcı", tw: "Winy 媒體播放器", ko: "Winy 미디어 플레이어", uk: "Плеєр Winy").into(),
         "Winy Photo Viewer" => t!("Просмотр фотографий Winy", "Winy Photo Viewer", ja: "Winy フォト ビューアー", pt: "Winy Visualizador de Fotos", zh: "Winy 照片查看器", es: "Winy Visor de fotos", de: "Winy Fotoanzeige", fr: "Winy Visionneuse de photos", tr: "Winy Fotoğraf Görüntüleyici", tw: "Winy 相片檢視器", ko: "Winy 사진 뷰어", uk: "Перегляд фотографій Winy").into(),
         other => other.to_string(),
@@ -76,7 +75,7 @@ pub(super) unsafe fn open(hwnd: HWND, app: &str) {
 
 /// Every handler goes to the group it needs: needing setup first, then not installed, then already done.
 pub(super) fn rows() -> Vec<Row> {
-    let wt = installed(r"wintools\wintools.exe"); // Winy Notepad, Winy Player and the redirects
+    let wt = installed(r"wintools\wintools.exe"); // Winypad, Winy Player and the redirects
     let pv = installed(r"photoview\photoview.exe");
     let (mut todo, mut missing, mut good): (Vec<Row>, Vec<Row>, Vec<Row>) = (vec![], vec![], vec![]);
     let item = |label: String, status: String, app: Option<&'static str>, done: bool| match app {

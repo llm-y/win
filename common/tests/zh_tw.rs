@@ -35,11 +35,11 @@ fn isolated_switch() {
         assert_eq!(lang(), want);
         assert_eq!(Action::SearchOpen.label(), label);
         assert_eq!(Action::SearchOpen.id(), "search.open");
-        assert_eq!(tables::start_name("Winy Notepad"), if want == Lang::ZhTw { "Winy 記事本" } else { "Winy Notepad" });
+        assert_eq!(tables::start_name("Winy Calculator"), if want == Lang::ZhTw { "Winy 小算盤" } else { "Winy Calculator" });
         assert_eq!(tables::start_name("My Notepad"), "My Notepad");
         if want == Lang::ZhTw {
             assert_eq!(tables::extra("Notepad", "Notepad"), "記事本");
-            assert_eq!(tables::extra("Winy Notepad", "Winy Notepad"), "Winy 記事本");
+            assert_eq!(tables::extra("Winy Calculator", "Winy Calculator"), "Winy 小算盤");
             assert_eq!(tables::extra("File search", "File search"), "檔案搜尋");
         }
     }

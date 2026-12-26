@@ -113,7 +113,6 @@ pub fn text(l: Lang, en: &str) -> Option<&'static str> {
             "Task View" => "Vista de tareas",
             "Restart" => "Reiniciar",
             "Shut down" => "Apagar",
-            "Winy Notepad" => "Winy Bloc de notas",
             "Winy Calculator" => "Winy Calculadora",
             "Winy Registry Editor" => "Winy Editor del Registro",
             "Winy Event Viewer" => "Winy Visor de eventos",
@@ -277,7 +276,6 @@ pub fn text(l: Lang, en: &str) -> Option<&'static str> {
             "Task View" => "Aufgabenansicht",
             "Restart" => "Neu starten",
             "Shut down" => "Herunterfahren",
-            "Winy Notepad" => "Winy Editor",
             "Winy Calculator" => "Winy Rechner",
             "Winy Registry Editor" => "Winy Registrierungs-Editor",
             "Winy Event Viewer" => "Winy Ereignisanzeige",
@@ -333,7 +331,6 @@ pub fn text(l: Lang, en: &str) -> Option<&'static str> {
             "Mobility Center" => "Centre de mobilité",
             "Run" => "Exécuter",
             "Recycle Bin" => "Corbeille",
-            "Winy Notepad" => "Winy Bloc-notes",
             "Winy Calculator" => "Winy Calculatrice",
             "Winy Registry Editor" => "Winy Éditeur du Registre",
             "Winy Event Viewer" => "Winy Observateur d'événements",
@@ -452,7 +449,6 @@ pub fn text(l: Lang, en: &str) -> Option<&'static str> {
             "Settings: installed apps" => "Ayarlar: yüklü uygulamalar",
             "Settings: personalization" => "Ayarlar: kişiselleştirme",
             "Settings: sound" => "Ayarlar: ses",
-            "Winy Notepad" => "Winy Not Defteri",
             "Winy Calculator" => "Winy Hesap Makinesi",
             "Winy Registry Editor" => "Winy Kayıt Defteri Düzenleyicisi",
             "Winy Event Viewer" => "Winy Olay Görüntüleyicisi",
@@ -611,7 +607,7 @@ pub fn text(l: Lang, en: &str) -> Option<&'static str> {
             "Green" => "綠色",
             "Graphite" => "石墨色",
             // Winy built-in tools (plugins/wintools/src/gui.rs & src/install/tools.rs)
-            "Winy Notepad" => "Winy 記事本",
+            "Winypad" => "Winypad", // a name of its own, the same everywhere
             "Winy Calculator" => "Winy 小算盤",
             "Winy Registry Editor" => "Winy 登錄編輯程式",
             "Winy Event Viewer" => "Winy 事件檢視器",
@@ -622,7 +618,6 @@ pub fn text(l: Lang, en: &str) -> Option<&'static str> {
             _ => return None,
         },
         Lang::Ja => match en {
-            "Winy Notepad" => "Winy メモ帳",
             "Winy Calculator" => "Winy 電卓",
             "Winy Registry Editor" => "Winy レジストリ エディター",
             "Winy Event Viewer" => "Winy イベント ビューアー",
@@ -633,7 +628,6 @@ pub fn text(l: Lang, en: &str) -> Option<&'static str> {
             _ => return None,
         },
         Lang::Pt => match en {
-            "Winy Notepad" => "Winy Bloco de Notas",
             "Winy Calculator" => "Winy Calculadora",
             "Winy Registry Editor" => "Winy Editor do Registro",
             "Winy Event Viewer" => "Winy Visualizador de Eventos",
@@ -662,7 +656,6 @@ pub fn text(l: Lang, en: &str) -> Option<&'static str> {
             "Yellow" => "黄色",
             "Green" => "绿色",
             "Graphite" => "石墨色",
-            "Winy Notepad" => "Winy 记事本",
             "Winy Calculator" => "Winy 计算器",
             "Winy Registry Editor" => "Winy 注册表编辑器",
             "Winy Event Viewer" => "Winy 事件查看器",
@@ -673,7 +666,6 @@ pub fn text(l: Lang, en: &str) -> Option<&'static str> {
             _ => return None,
         },
         Lang::Cs => match en {
-            "Winy Notepad" => "Winy Poznámkový blok",
             "Winy Calculator" => "Winy Kalkulačka",
             "Winy Registry Editor" => "Winy Editor registru",
             "Winy Event Viewer" => "Winy Prohlížeč událostí",
@@ -686,7 +678,6 @@ pub fn text(l: Lang, en: &str) -> Option<&'static str> {
         Lang::Ko => match en {
             "Sends files to a phone or another PC on the same network and receives them: no cloud, no account, encrypted. The phone needs the free app LocalSend." => "같은 네트워크의 휴대폰이나 다른 PC와 파일을 주고받습니다. 클라우드와 계정이 필요 없고 암호화됩니다. 휴대폰에는 무료 앱 LocalSend가 필요합니다.",
             "Windows Firewall opens port 53317 for Winy Drop only, and only for the local network. Others see this PC while the window is open. Removing it removes the rule." => "Windows 방화벽에서 Winy Drop에만, 로컬 네트워크에만 53317 포트를 엽니다. 창이 열려 있는 동안 다른 기기가 이 PC를 볼 수 있습니다. 제거하면 규칙도 삭제됩니다.",
-            "Winy Notepad" => "Winy 메모장",
             "Winy Calculator" => "Winy 계산기",
             "Winy Registry Editor" => "Winy 레지스트리 편집기",
             "Winy Event Viewer" => "Winy 이벤트 뷰어",
@@ -860,7 +851,6 @@ pub fn text(l: Lang, en: &str) -> Option<&'static str> {
             "Green" => "Зелений",
             "Graphite" => "Графітовий",
             // Winy built-in tools (plugins/wintools/src/gui.rs & src/install/tools.rs)
-            "Winy Notepad" => "Winy Блокнот",
             "Winy Calculator" => "Winy Калькулятор",
             "Winy Registry Editor" => "Winy Редактор реєстру",
             "Winy Event Viewer" => "Winy Перегляд подій",
