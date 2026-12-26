@@ -114,6 +114,22 @@ pub(crate) fn open_code(h: HWND, paths: &[PathBuf]) {
     }
 }
 
+/// The exe of Winy Notepad, when it is installed.
+fn notepad() -> Option<PathBuf> {
+    Some(PathBuf::from(env::var_os("ProgramFiles")?).join(r"wintools\wintools.exe")).filter(|p| p.is_file())
+}
+
+/// Whether the menu offers Winy Notepad for `path`.
+pub(crate) fn notepad_for(path: &Path) -> bool {
+    winy_common::assoc::may_be_text(path) && path.is_file() && notepad().is_some()
+}
+
+pub(crate) fn open_notepad(h: HWND, path: &Path) {
+    if let Some(exe) = notepad() {
+        if let Err(e) = std::process::Command::new(exe).arg("notepad").arg(path).spawn() { warn(h, &e.to_string()); }
+    }
+}
+
 /// Where a shortcut points, when that still exists ("Open file location" on a .lnk).
 pub(crate) fn link_target(lnk: &Path) -> Option<PathBuf> { link_path(lnk).filter(|t| t.exists()) }
 

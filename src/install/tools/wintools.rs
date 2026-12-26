@@ -1,6 +1,6 @@
 use super::*;
 use super::super::wintools_links::{self, WT_LINKS};
-use winy_common::assoc::{WT_REPLACES, WT_TYPES};
+use winy_common::assoc::{self, STORE_NOTEPAD_MENU, WT_REPLACES, WT_TYPES};
 
 pub(crate) fn wt_dir() -> PathBuf {
     program_files().join("wintools")
@@ -64,6 +64,7 @@ pub(crate) fn wt_install() -> Result<(), String> {
     tool_install("wintools.exe", &wt_dir(), None)?;
     wt_links(false);
     soft("Open with", wt_open_with());
+    soft("Edit in Winy Notepad", wt_menu());
     wt_redirect()
 }
 
@@ -94,6 +95,38 @@ fn wt_open_with() -> Result<(), String> {
     Ok(())
 }
 
+const MENU: &str = r"HKLM\SOFTWARE\Classes\*\shell\WinyNotepad";
+const BLOCKED: &str = r"HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Shell Extensions\Blocked";
+const OURS: &str = "WinyNotepad"; // the data of our value there: a block somebody else set stays when Winy goes
+
+/// The right-click menu of a file: ours in, the one of the Store's Notepad out.
+fn wt_menu() -> Result<(), String> {
+    let exe = wt_dir().join("wintools.exe").display().to_string();
+    let command = format!("\"{exe}\" notepad \"%1\"");
+    run("reg", &["add", MENU, "/v", "MUIVerb", "/d", assoc::edit_label(), "/f"])?;
+    run("reg", &["add", MENU, "/v", "Icon", "/d", &format!("{exe},0"), "/f"])?;
+    run("reg", &["add", MENU, "/v", "MultiSelectModel", "/d", "Single", "/f"])?;
+    run("reg", &["add", &format!(r"{MENU}\command"), "/ve", "/d", &command, "/f"])?;
+    if reg_str(BLOCKED, STORE_NOTEPAD_MENU).is_none() {
+        run("reg", &["add", BLOCKED, "/v", STORE_NOTEPAD_MENU, "/d", OURS, "/f"])?;
+    }
+    Ok(())
+}
+
+/// The updater changes programs only: an install from before this menu gets it here.
+pub(crate) fn wt_update_menu() {
+    if wt_dir().join("wintools.exe").is_file() {
+        soft("Edit in Winy Notepad", wt_menu());
+    }
+}
+
+fn wt_menu_remove() {
+    let _ = run("reg", &["delete", MENU, "/f"]);
+    if reg_str(BLOCKED, STORE_NOTEPAD_MENU).as_deref() == Some(OURS) {
+        let _ = run("reg", &["delete", BLOCKED, "/v", STORE_NOTEPAD_MENU, "/f"]);
+    }
+}
+
 fn wt_open_without() {
     for (prog, app, _, _, exts) in WT_TYPES {
         for e in exts {
@@ -109,6 +142,7 @@ pub(crate) fn wt_uninstall() -> Result<(), String> {
     wt_restore()?; // first: with the exe gone, Notepad and the rest would not start at all
     wt_links(true);
     wt_open_without();
+    wt_menu_remove();
     tool_remove("wintools.exe", &wt_dir(), None);
     Ok(())
 }
