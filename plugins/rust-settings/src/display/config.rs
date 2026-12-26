@@ -1,7 +1,9 @@
 //! DisplayConfig queries and mutations: topology (Win+P), per-display DPI scaling, and HDR.
 
+pub use winy_common::screens::{Topo, connected, topology};
+pub(super) use winy_common::screens::set_topology;
+use winy_common::screens::paths_of;
 use super::{PREV_SCALE, PREV_TOPO, current_dm, name_text, selected};
-use std::ptr::{null, null_mut};
 
 // ---- scale and HDR of the selected display (DisplayConfig) ----
 // HDR ("advanced color") is documented (Windows 10 1709+). The scale is not: types -3 / -4 of DisplayConfig(Get|Set)DeviceInfo are
@@ -19,25 +21,6 @@ fn header(ty: i32, size: usize, p: &DISPLAYCONFIG_PATH_INFO, target: bool) -> DI
 /// The active DisplayConfig paths.
 fn active_paths() -> Vec<DISPLAYCONFIG_PATH_INFO> {
     paths_of(QDC_ONLY_ACTIVE_PATHS).map_or(vec![], |p| p.0)
-}
-
-/// The paths for `flags` and, for QDC_DATABASE_CURRENT, the current screen mode.
-fn paths_of(flags: u32) -> Option<(Vec<DISPLAYCONFIG_PATH_INFO>, i32)> {
-    unsafe {
-        let (mut np, mut nm) = (0u32, 0u32);
-        if GetDisplayConfigBufferSizes(flags, &mut np, &mut nm) != 0 {
-            return None;
-        }
-        let mut paths = vec![std::mem::zeroed::<DISPLAYCONFIG_PATH_INFO>(); np as usize];
-        let mut modes = vec![std::mem::zeroed::<DISPLAYCONFIG_MODE_INFO>(); nm as usize];
-        let mut topo: DISPLAYCONFIG_TOPOLOGY_ID = 0;
-        let topo_ptr = if flags == QDC_DATABASE_CURRENT { &mut topo as *mut _ } else { null_mut() };
-        if QueryDisplayConfig(flags, &mut np, paths.as_mut_ptr(), &mut nm, modes.as_mut_ptr(), topo_ptr) != 0 {
-            return None;
-        }
-        paths.truncate(np as usize);
-        Some((paths, topo))
-    }
 }
 
 /// The active path whose source is the selected display.
@@ -86,48 +69,6 @@ pub fn preferred() -> Option<(u32, u32)> {
     let mut m: DISPLAYCONFIG_TARGET_PREFERRED_MODE = unsafe { std::mem::zeroed() };
     m.header = header(DISPLAYCONFIG_DEVICE_INFO_GET_TARGET_PREFERRED_MODE, size_of::<DISPLAYCONFIG_TARGET_PREFERRED_MODE>(), &p, true);
     (unsafe { DisplayConfigGetDeviceInfo(&mut m.header) } == 0).then_some((m.width, m.height))
-}
-
-/// How the displays work together: the four modes of Win+P.
-#[derive(Clone, Copy, PartialEq, Eq, Debug)]
-pub enum Topo {
-    Extend,
-    Duplicate,
-    PcOnly,
-    SecondOnly,
-}
-
-impl Topo {
-    pub const ALL: [Topo; 4] = [Topo::Extend, Topo::Duplicate, Topo::PcOnly, Topo::SecondOnly];
-    /// DISPLAYCONFIG_TOPOLOGY_* (also the SDC_TOPOLOGY_* flag value).
-    pub(super) fn id(self) -> i32 {
-        match self {
-            Topo::PcOnly => 1,
-            Topo::Duplicate => 2,
-            Topo::Extend => 4,
-            Topo::SecondOnly => 8,
-        }
-    }
-    pub(super) fn of(id: i32) -> Option<Topo> {
-        Topo::ALL.into_iter().find(|t| t.id() == id)
-    }
-}
-
-pub fn topology() -> Option<Topo> {
-    Topo::of(paths_of(QDC_DATABASE_CURRENT)?.1)
-}
-
-/// How many screens are plugged in and usable, whether or not they are switched on now.
-pub fn connected() -> usize {
-    let Some((paths, _)) = paths_of(QDC_ALL_PATHS) else { return 0 };
-    let mut ids: Vec<(u32, i32, u32)> = paths.iter().filter(|p| p.targetInfo.targetAvailable != 0).map(|p| (p.targetInfo.adapterId.LowPart, p.targetInfo.adapterId.HighPart, p.targetInfo.id)).collect();
-    ids.sort_unstable();
-    ids.dedup();
-    ids.len()
-}
-
-pub(super) fn set_topology(id: i32) -> bool {
-    unsafe { SetDisplayConfig(0, null(), 0, null(), SDC_APPLY | id as u32) == 0 }
 }
 
 /// Switches to screen mode `t`. The old mode is kept so that `revert()` can go back: the caller asks the user to confirm,

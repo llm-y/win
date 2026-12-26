@@ -181,18 +181,16 @@ pub(super) unsafe fn handle_shortcuts(k: &KBDLLHOOKSTRUCT, down0: bool) -> bool 
             return true;
         }
     }
-    // Win+V: clipboard history is Explorer's; without it, ours (#171)
-    // (a shortcut of the user's own is ours also while Explorer runs: Explorer does not know it)
-    if (!EXPLORER_UP.load(Relaxed) || sc::cached(Action::BarClip) != Action::BarClip.default()) && is(Action::BarClip) {
+    // Win+V: our clipboard history, also while Explorer runs (#171): it stays on this PC and is never synced
+    if is(Action::BarClip) {
         if first_press(&WIN_HELD, k.vkCode, down0) {
             eat_win();
             PostMessageW(BAR.load(Relaxed) as HWND, WIN_V, 0, 0);
         }
         return true;
     }
-    // Win+. / Win+;: emoji picker is Explorer's; without it, ours (#581)
-    // (a shortcut of the user's own is ours also while Explorer runs: Explorer does not know it)
-    if matches_emoji_hook(&sc::cached_table(), cur, k.vkCode, EXPLORER_UP.load(Relaxed)) {
+    // Win+. / Win+;: our emoji picker, also while Explorer runs (#581)
+    if matches_emoji_hook(&sc::cached_table(), cur, k.vkCode) {
         if first_press(&WIN_HELD, k.vkCode, down0) {
             eat_win();
             PostMessageW(BAR.load(Relaxed) as HWND, WIN_EMOJI, 0, 0);
@@ -226,8 +224,8 @@ pub(super) unsafe fn handle_shortcuts(k: &KBDLLHOOKSTRUCT, down0: bool) -> bool 
         }
         return true;
     }
-    // Win+A / Win+N / Win+P while the shell is absent. Ignore auto-repeat.
-    if cur == sc::MOD_WIN && panel_key(&sc::cached_table(), cur, k.vkCode, EXPLORER_UP.load(Relaxed)) {
+    // Win+A / Win+N / Win+P / Win+Ctrl+V: our panels in place of Windows' own, also while Explorer runs. Ignore auto-repeat.
+    if panel_key(&sc::cached_table(), cur, k.vkCode) {
         if down0 && WIN_HELD.swap(k.vkCode, Relaxed) != k.vkCode {
             eat_win();
             PostMessageW(BAR.load(Relaxed) as HWND, WIN_PANEL, k.vkCode as usize, 0);
@@ -237,20 +235,22 @@ pub(super) unsafe fn handle_shortcuts(k: &KBDLLHOOKSTRUCT, down0: bool) -> bool 
     false
 }
 
-// Leave Explorer's bindings and any explicit global remap alone.
-fn panel_key(table: &sc::Table, mods: u32, vk: u32, explorer: bool) -> bool {
-    !explorer && mods == sc::MOD_WIN && matches!(vk, 0x41 | 0x4E | 0x50)
+/// Quick settings, calendar with notifications, screens (Win+A, N, P) and the sound output (Win+Ctrl+V). A global shortcut
+/// of the user's own on the same keys goes first.
+fn panel_key(table: &sc::Table, mods: u32, vk: u32) -> bool {
+    ((mods == sc::MOD_WIN && matches!(vk, 0x41 | 0x4E | 0x50)) || (mods == sc::MOD_WIN | sc::MOD_CONTROL && vk == 0x56))
         && !sc::ALL.iter().any(|a| a.global() && table[*a as usize].matches(mods, vk))
 }
 
 #[test]
-fn panel_keys_yield_to_explorer_and_remaps() {
+fn panel_keys_are_ours_unless_remapped() {
     let mut table = sc::ALL.map(|a| a.default());
     for key in [0x41, 0x4E, 0x50] {
-        assert!(panel_key(&table, sc::MOD_WIN, key, false));
-        assert!(!panel_key(&table, sc::MOD_WIN, key, true));
-        assert!(!panel_key(&table, sc::MOD_WIN | sc::MOD_SHIFT, key, false));
+        assert!(panel_key(&table, sc::MOD_WIN, key));
+        assert!(!panel_key(&table, sc::MOD_WIN | sc::MOD_SHIFT, key));
     }
+    assert!(panel_key(&table, sc::MOD_WIN | sc::MOD_CONTROL, 0x56));
+    assert!(!panel_key(&table, sc::MOD_WIN, 0x56) && !panel_key(&table, sc::MOD_CONTROL, 0x56), "Win+V is the history, Ctrl+V pastes");
     table[Action::BarClip as usize] = sc::Shortcut::new(sc::MOD_WIN, 0x41);
-    assert!(!panel_key(&table, sc::MOD_WIN, 0x41, false));
+    assert!(!panel_key(&table, sc::MOD_WIN, 0x41));
 }

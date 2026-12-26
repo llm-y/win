@@ -148,8 +148,12 @@ pub(crate) unsafe fn output_menu(back: bool) {
     });
 }
 
-/// SndVol can leave an existing mixer minimized when launched again.
+/// The volume of each program: on Winy Settings' Sound page, or in Windows' SndVol without it (which can leave an existing
+/// mixer minimized when launched again).
 pub(in crate::fly) unsafe fn open_mixer() {
+    if winy_common::settings::opens_own("ms-settings:apps-volume") {
+        return open(&wide("ms-settings:apps-volume"));
+    }
     let windows = std::path::PathBuf::from(std::env::var_os("SystemRoot").unwrap_or_else(|| r"C:\Windows".into()));
     let mixer = windows.join(r"System32\SndVol.exe");
     let existing = BTNS.with_borrow(|buttons| buttons.iter().flat_map(|b| &b.wins).copied().find(|&w| {

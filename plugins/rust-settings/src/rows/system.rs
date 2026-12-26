@@ -149,6 +149,8 @@ pub(crate) fn dynamic(page: usize, apps: &mut Option<Vec<ext::App>>) -> Option<V
         SECURITY_PAGE => Some(security::rows()),
         SHORTCUTS_PAGE => Some(shortcuts_rows()),
         WINY_UPDATE_PAGE => Some(winy_update_rows()),
+        NOTIFY_PAGE => Some(notify::rows()),
+        CLOCK_PAGE => Some(clock::rows()),
         _ => None,
     }
 }

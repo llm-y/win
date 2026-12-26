@@ -71,6 +71,21 @@ pub fn set_start(name: &str, mode: &str) -> bool {
 }
 
 /// Asks a running service to stop and does not wait. true when the request was accepted.
+/// Starts the service and waits a few seconds until it runs. true when it runs (also when it did before).
+pub fn start(name: &str) -> bool {
+    with(name, SERVICE_START | SERVICE_QUERY_STATUS, |s| unsafe {
+        let mut st: SERVICE_STATUS = std::mem::zeroed();
+        StartServiceW(s, 0, std::ptr::null()); // fails when it already runs: the state below decides
+        (0..25).any(|i| {
+            if i > 0 {
+                std::thread::sleep(std::time::Duration::from_millis(200));
+            }
+            QueryServiceStatus(s, &mut st) != 0 && st.dwCurrentState == SERVICE_RUNNING
+        })
+    })
+    .unwrap_or(false)
+}
+
 pub fn stop(name: &str) -> bool {
     with(name, SERVICE_STOP, |s| unsafe {
         let mut st: SERVICE_STATUS = std::mem::zeroed();

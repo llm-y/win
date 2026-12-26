@@ -98,6 +98,14 @@ struct Threat {
     path: String,
 }
 
+/// What the Time & language page needs administrator rights for.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(super) enum ClockOp {
+    Auto(bool),
+    Sync,
+    Time(String), // "YYYY-MM-DD HH:MM"
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 enum SecOp {
     Firewall { profile: u8, on: bool }, // 1 domain, 2 private, 4 public
@@ -109,6 +117,7 @@ enum SecOp {
     RemoveExclusion(String),
     SecureDns(String),   // a provider's id or "off"
     BrowserRule(String), // "Chrome|Policy" or "restore"
+    Clock(ClockOp),
     BlockSites(Vec<String>), // the upload guard's block; none lifts it
 }
 
@@ -175,7 +184,7 @@ mod uploads;
 mod wmi;
 
 pub(super) use cards::{all_good, card_at, click_card, home_max_scroll, stale};
-pub(super) use control::{browser_rule, secure_dns};
+pub(super) use control::{browser_rule, clock_op, secure_dns};
 pub(super) use defender::{add_exclusion, defender, open_uri, remove_exclusion, restore, toggle, toggle_defender};
 pub(super) use ops::run_cli;
 pub(super) use paint::{paint_home, subtitle};
@@ -223,6 +232,7 @@ mod tests {
         }
         assert_eq!(parse_op(&s(&["dns", "off"])), Some(SecOp::SecureDns("off".into())));
         assert_eq!(parse_op(&s(&["dns", "6.6.6.6"])), None);
+        assert_eq!(parse_op(&s(&["clock-set", "tomorrow"])), None);
         assert_eq!(parse_op(&s(&["rule", r"Chrome|..\X"])), None);
     }
 
@@ -240,6 +250,9 @@ mod tests {
             SecOp::BrowserRule("Chrome|PolicyName".into()),
             SecOp::BlockSites(vec!["scribd.com".into(), "studocu.com".into()]),
             SecOp::BlockSites(vec![]),
+            SecOp::Clock(ClockOp::Auto(false)),
+            SecOp::Clock(ClockOp::Sync),
+            SecOp::Clock(ClockOp::Time("2026-12-26 18:05".into())),
         ] {
             let encoded = encode_op(&op);
             assert_eq!(encoded[0], "--sec");

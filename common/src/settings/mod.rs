@@ -106,17 +106,26 @@ fn own_page(uri: &str) -> Option<Own> {
     match uri.trim().to_ascii_lowercase().as_str() {
         "ms-settings:" => Some(Own::Home),
         "ms-settings:display" | "ms-settings:nightlight" => Some(Own::Page("display")),
-        "ms-settings:sound" => Some(Own::Page("sound")),
-        "ms-settings:personalization" | "ms-settings:colors" | "ms-settings:personalization-colors" | "ms-settings:themes" => Some(Own::Page("personalization")),
+        "ms-settings:sound" | "ms-settings:apps-volume" | "ms-settings:sound-devices" => Some(Own::Page("sound")),
+        "ms-settings:personalization" | "ms-settings:personalization-background" | "ms-settings:colors" | "ms-settings:personalization-colors" | "ms-settings:themes" => Some(Own::Page("personalization")),
         "ms-settings:powersleep" | "ms-settings:storagesense" | "ms-settings:batterysaver" => Some(Own::Page("power")),
-        "ms-settings:network-status" | "ms-settings:network-wifi" | "ms-settings:network-wifisettings" | "ms-settings:network-vpn" | "ms-settings:network-proxy" | "ms-settings:network-mobilehotspot" => Some(Own::Page("network")),
+        "ms-settings:network" | "ms-settings:network-ethernet" | "ms-settings:network-status" | "ms-settings:network-wifi" | "ms-settings:network-wifisettings" | "ms-settings:network-vpn" | "ms-settings:network-proxy" | "ms-settings:network-mobilehotspot" => Some(Own::Page("network")),
         "ms-settings:bluetooth" | "ms-settings:network-airplanemode" => Some(Own::Page("bluetooth")),
         "ms-settings:appsfeatures" => Some(Own::Page("apps")),
+        "ms-settings:defaultapps" => Some(Own::Page("defaultapps")),
+        "ms-settings:notifications" => Some(Own::Page("notifications")),
+        "ms-settings:dateandtime" | "ms-settings:regionlanguage" => Some(Own::Page("dateandtime")),
+        "ms-settings:windowsdefender" => Some(Own::Page("security")),
         "ms-settings:windowsupdate" => Some(Own::Page("update")),
         "ms-settings:about" => Some(Own::Page("about")),
         "ms-settings:shortcuts" | "ms-settings:keyboardshortcuts" => Some(Own::Page("shortcuts")),
         _ => None,
     }
+}
+
+/// True when this address opens a page of rust-settings here, not Windows' own Settings.
+pub fn opens_own(uri: &str) -> bool {
+    !native() && own_page(uri).is_some() && own_exe().is_some()
 }
 
 /// rust-settings.exe where the installer puts it: Program Files is writable by administrators only (a user-writable
@@ -154,6 +163,9 @@ pub fn native_uri(page: &str) -> &'static str {
         "apps" => "ms-settings:appsfeatures",
         "update" => "ms-settings:windowsupdate",
         "personalization" => "ms-settings:personalization",
+        "defaultapps" => "ms-settings:defaultapps",
+        "notifications" => "ms-settings:notifications",
+        "dateandtime" => "ms-settings:dateandtime",
         "about" => "ms-settings:about",
         _ => "ms-settings:",
     }
@@ -258,7 +270,11 @@ mod tests {
         assert_eq!(own_page("ms-settings:themes"), Some(Own::Page("personalization")));
         assert_eq!(own_page("ms-settings:powersleep"), Some(Own::Page("power")));
         assert_eq!(own_page("ms-settings:network-status"), Some(Own::Page("network")));
-        assert_eq!(own_page("ms-settings:personalization-background"), None);
+        assert_eq!(own_page("ms-settings:personalization-background"), Some(Own::Page("personalization")));
+        assert_eq!(own_page("ms-settings:network"), Some(Own::Page("network")));
+        assert_eq!(own_page("ms-settings:apps-volume"), Some(Own::Page("sound")));
+        assert_eq!(own_page("ms-settings:regionlanguage"), Some(Own::Page("dateandtime")));
+        assert_eq!(own_page("ms-settings:defaultapps?registeredAppMachine=Winy%20Notepad"), None, "only Windows can change a default");
         assert_eq!(own_page("ms-settings:network-wifi"), Some(Own::Page("network")));
         assert_eq!(own_page("ms-settings:bluetooth"), Some(Own::Page("bluetooth")));
         assert_eq!(own_page("ms-settings:network-mobilehotspot"), Some(Own::Page("network")));
@@ -270,7 +286,7 @@ mod tests {
 
     #[test]
     fn every_own_page_has_a_windows_address_that_comes_back_to_it() {
-        for page in ["display", "sound", "power", "network", "bluetooth", "apps", "update", "personalization", "about"] {
+        for page in ["display", "sound", "power", "network", "bluetooth", "apps", "update", "personalization", "defaultapps", "notifications", "dateandtime", "about"] {
             assert_eq!(own_page(super::native_uri(page)), Some(Own::Page(page)), "{page}");
         }
         assert_eq!(super::native_uri("nope"), "ms-settings:");

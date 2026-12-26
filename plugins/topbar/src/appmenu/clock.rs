@@ -45,7 +45,10 @@ pub(crate) unsafe fn clock_menu(cx: i32) {
     }
     fly::menu(cx, None, items, |i| {
         if i == 0 {
-            // the classic applet opens at once with or without Explorer; the Settings page needs Explorer started first
+            if winy_common::settings::opens_own("ms-settings:dateandtime") {
+                return open(&wide("ms-settings:dateandtime"));
+            }
+            // without Winy Settings the classic applet: it needs no Explorer, the Settings page does
             let _ = Command::new("control.exe").arg("timedate.cpl").creation_flags(NO_WINDOW).spawn();
         } else if i == 2 {
             toggle_seconds();

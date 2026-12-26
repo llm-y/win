@@ -1,11 +1,11 @@
 //! Dropdown picker choices, selection handling, popup geometry, and hit-testing.
 
-use super::{night_labels, orient_names, topo_name};
+use super::{night_labels, orient_names};
 use crate::*;
 
 /// Rows whose value is picked from a list (the others act on a click). Screen modes need a second screen.
 pub(crate) fn listed(op: Op) -> bool {
-    matches!(op, Op::Res | Op::Hz | Op::Orient | Op::Scale | Op::Monitor | Op::Plan | Op::PowerMode | Op::Screen | Op::Sleep | Op::Lid { .. } | Op::SaverAt | Op::OutDev | Op::InDev | Op::Night | Op::UiLang | Op::Look(_) | Op::LiveScreen)
+    matches!(op, Op::Res | Op::Hz | Op::Orient | Op::Scale | Op::Monitor | Op::Plan | Op::PowerMode | Op::Screen | Op::Sleep | Op::Lid { .. } | Op::SaverAt | Op::OutDev | Op::InDev | Op::Night | Op::UiLang | Op::Look(_) | Op::LiveScreen | Op::Zone | Op::AddKeyboard)
         || (matches!(op, Op::Topology) && display::connected() > 1)
 }
 
@@ -14,6 +14,8 @@ pub(crate) fn choices(op: Op) -> Option<(Vec<String>, Option<usize>)> {
     let list = match op {
         Op::UiLang => (LANGS.iter().map(|l| l.name().to_string()).collect(), LANGS.iter().position(|l| *l == lang!())),
         Op::Look(id) => look::choices(id),
+        Op::Zone => clock::zone_choices(),
+        Op::AddKeyboard => clock::add_choices(),
         Op::LiveScreen => live::screen_choices(),
         Op::Res => {
             let (modes, c) = (display::modes(), display::current()?);
@@ -33,7 +35,7 @@ pub(crate) fn choices(op: Op) -> Option<(Vec<String>, Option<usize>)> {
         Op::Monitor => (display::monitor_names(), Some(display::selected_index())),
         Op::Topology if display::connected() > 1 => {
             let cur = display::topology();
-            (display::Topo::ALL.iter().map(|&t| topo_name(t).to_string()).collect(), display::Topo::ALL.iter().position(|&t| Some(t) == cur))
+            (display::Topo::ALL.iter().map(|&t| t.name().to_string()).collect(), display::Topo::ALL.iter().position(|&t| Some(t) == cur))
         }
         Op::OutDev | Op::InDev => {
             let d = audio::devices(matches!(op, Op::InDev));
@@ -86,6 +88,8 @@ pub(crate) unsafe fn choose(hwnd: HWND, op: Op, i: usize) {
             bright::refresh(ping);
         },
         (Op::Look(id), _) => look::choose(id, i),
+        (Op::Zone, _) => clock::choose_zone(i),
+        (Op::AddKeyboard, _) => clock::add_keyboard(i),
         (Op::LiveScreen, _) => live::pick_screen(i),
         (Op::UiLang, _) => {
             if let Some(&l) = LANGS.get(i) {

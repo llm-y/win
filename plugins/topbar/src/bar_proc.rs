@@ -133,7 +133,8 @@ pub(super) unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wp: WPARAM, l
                 fly::toggle(fly::Kind::Cal);
                 dim::wake(hwnd);
             }
-            0x50 => fly::project(),
+            0x50 => fly::screen_menu(false),
+            0x56 => fly::output_menu(false),
             _ => {}
         },
         WIN_EMOJI => {
@@ -152,6 +153,7 @@ pub(super) unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wp: WPARAM, l
         }
         SENSORS => sensors::changed(hwnd),
         AUTORUNS => autoruns::notice(hwnd),
+        EJECTED => eject::notice(hwnd),
         SENSOR_CLICK => sensors::clicked(hwnd, lp as u32),
         TOAST => {
             let fresh: Vec<notif::Note> = notif::FRESH.lock().unwrap().drain(..).collect();

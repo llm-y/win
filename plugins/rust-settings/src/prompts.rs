@@ -131,6 +131,12 @@ pub(super) unsafe fn submit_prompt(hwnd: HWND) {
                 refresh_page(hwnd);
             }
             Some(Prompt::UploadSite) => APP.with_borrow_mut(|a| (a.prompt, a.msg) = (Some(Prompt::UploadSite), Some(t!("Введите адрес сайта, например scribd.com", "Type a site such as scribd.com", ja: "scribd.com のようなサイト名を入力してください", pt: "Digite um site, como scribd.com", zh: "请输入网站，例如 scribd.com", es: "Escribe un sitio, por ejemplo scribd.com", de: "Geben Sie eine Seite ein, z. B. scribd.com", fr: "Saisissez un site, par exemple scribd.com", tr: "scribd.com gibi bir site yazın", tw: "請輸入網站，例如 scribd.com", ko: "scribd.com 같은 사이트를 입력하세요", uk: "Введіть адресу сайту, наприклад scribd.com").into()))),
+            Some(Prompt::Time) if s.trim().is_empty() => close_prompt(hwnd),
+            Some(Prompt::Time) if clock::parse_time(&s).is_some() => {
+                close_prompt(hwnd);
+                security::clock_op(security::ClockOp::Time(s.trim().to_string()));
+            }
+            Some(Prompt::Time) => APP.with_borrow_mut(|a| a.prompt = Some(Prompt::Time)), // the label shows the form
             Some(Prompt::HotName) if !hotspot::valid_ssid(&s) => {
                 APP.with_borrow_mut(|a| (a.prompt, a.msg) = (Some(Prompt::HotName), Some(t!("Имя сети: от 1 до 32 байт", "Network name: 1 to 32 bytes", ja: "ネットワーク名: 1 ～ 32 バイト", pt: "Nome da rede: de 1 a 32 bytes", zh: "网络名称：1 到 32 字节", es: "Nombre de red: de 1 a 32 bytes", de: "Netzwerkname: 1 bis 32 Byte", fr: "Nom du réseau : 1 à 32 octets", tr: "Ağ adı: 1-32 bayt", tw: "網路名稱：1 至 32 位元組", uk: "Назва мережі: від 1 до 32 байтів").into())));
             }

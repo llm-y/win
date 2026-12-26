@@ -1,6 +1,8 @@
 // Own flyouts instead of the stock Windows ones: Start (search + all apps + power), Wi-Fi, volume, battery
 // (+ brightness), calendar. One popup window; what it shows depends on `Kind`.
 mod appicons;
+mod screens;
+pub(crate) use screens::screen_menu;
 mod start;
 mod start_pins_ui;
 mod radio;
@@ -268,11 +270,4 @@ pub(crate) unsafe fn pinned_page_option_changed() {
 /// Short status line shown at the bottom of the open panel (Start: "Added to Start: ...").
 pub fn note(s: &str) {
     NOTE.set(s.to_string());
-}
-
-
-/// Shared by the projection tile and Win+P.
-pub(super) unsafe fn project() {
-    close();
-    let _ = std::process::Command::new("DisplaySwitch.exe").spawn();
 }

@@ -13,7 +13,7 @@
 // written are the HKCU values in `pages()`, the desktop color and a picture of it in Pictures\Wallpapers, the proxy values, the display mode and layout, the audio volume/mute/default device,
 // Wi-Fi profiles through the WLAN API (a password typed here goes only into the profile Windows stores), the night-light setting;
 // started: a program's own uninstaller after a second click, this exe again for the night-light filter, and on the Security page
-// Defender's MpCmdRun.exe and wevtutil.exe with fixed arguments (plus the folder picked for a scan). No shell, no strings run as commands.
+// (elevated) w32tm.exe for the clock, Defender's MpCmdRun.exe and wevtutil.exe with fixed arguments (plus the folder picked for a scan). No shell, no strings run as commands.
 // Display: resolution, refresh rate, scale (undocumented DisplayConfig type -4, the one Windows' Settings uses), orientation, HDR.
 // Several displays: pick the display the rows act on, extend/duplicate/one screen only (confirmed like a resolution), make main.
 // shortcut: night light is a colour filter of our own (a gamma ramp kept by a helper process), not Windows' schedule-driven one (an undocumented per-build blob).
@@ -25,6 +25,7 @@ mod audio;
 mod bright;
 mod bt;
 mod chrome;
+mod clock;
 mod default_apps;
 mod disk;
 mod display;
@@ -40,6 +41,7 @@ mod glass;
 mod hotspot;
 mod menu;
 mod net;
+mod notify;
 mod overview;
 mod power;
 mod power_mode;
@@ -285,7 +287,8 @@ mod tests {
         assert_eq!(os_name("Windows 10 Pro", 26100), "Windows 11 Pro");
         assert_eq!(os_name("Windows 10 Pro", 19045), "Windows 10 Pro");
         assert_eq!(gb(16 << 30), "16.0 GB");
-        assert_eq!((page_for("ms-settings:about"), page_for("more"), page_for("ms-settings:display"), page_for("")), (13, 0, 0, 0));
+        assert_eq!((page_for("ms-settings:about"), page_for("more"), page_for("ms-settings:display"), page_for("")), (15, 0, 0, 0));
+        assert_eq!((page_for("ms-settings:notifications"), page_for("ms-settings:dateandtime"), page_for("ms-settings:regionlanguage")), (NOTIFY_PAGE, CLOCK_PAGE, CLOCK_PAGE));
         assert_eq!(page_for("ms-settings:winy"), WINY_UPDATE_PAGE);
         assert_eq!(page_for("winy-update://apply/v0.8.8"), WINY_UPDATE_PAGE);
         assert_eq!(page_for("ms-settings:windowsupdate"), WU_PAGE);

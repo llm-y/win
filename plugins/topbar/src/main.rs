@@ -90,6 +90,7 @@ mod buttons;
 mod power;
 mod anim;
 mod edge;
+mod eject;
 mod dim;
 mod fullscreen;
 mod activate;
@@ -180,7 +181,7 @@ use windows_sys::Win32::{
 const WINX_TOOLS: [(&str, &str, &str, &str, &str, &str); 16] = [
     ("Центр мобильности", "Mobility Center", "モビリティ センター", "Central de Mobilidade", "移动中心", "mblctr.exe"),
     ("Приложения и возможности", "Apps and Features", "アプリと機能", "Aplicativos e Recursos", "应用和功能", "ms-settings:appsfeatures"),
-    ("Электропитание", "Power Options", "電源オプション", "Opções de Energia", "电源选项", "powercfg.cpl"),
+    ("Электропитание", "Power Options", "電源オプション", "Opções de Energia", "电源选项", "ms-settings:powersleep"),
     ("Просмотр событий", "Event Viewer", "イベント ビューアー", "Visualizador de Eventos", "事件查看器", "eventvwr.msc"),
     ("Система", "System", "システム", "Sistema", "系统", "ms-settings:about"),
     ("Диспетчер устройств", "Device Manager", "デバイス マネージャー", "Gerenciador de Dispositivos", "设备管理器", "devmgmt.msc"),

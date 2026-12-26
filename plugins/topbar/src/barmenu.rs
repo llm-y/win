@@ -25,7 +25,7 @@ pub(crate) enum Item {
     WinSettings, // Windows Settings
     Personalization, // Windows' personalization page
     DiskCleaner, // Winy's disk cleaner
-    Hardware, // the dialog for safely removing hardware
+    Hardware, // the list for safely removing hardware, see eject.rs
     Opacity, // the bar's opacity, stepped through without opening the settings
     Oxid, // the macOS style's own settings program
     Purge, // removing Windows junk, irreversible

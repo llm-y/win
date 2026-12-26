@@ -19,6 +19,7 @@ documented Win32 or WinRT calls only: no `reg.exe`, no shell, no strings run as 
 | `handlers.rs`, `input/` (`mod`, `nav`, `commands`) | window-procedure helpers; clicks, navigation, and command dispatch |
 | `labels/` (`mod`, `picker`), `prompts.rs`, `fields.rs` | formatted values, `ms-settings:` routing, and dropdown picker; text prompt and Wi-Fi dialogs; the text fields' key handling |
 | `find.rs` | what the sidebar's search finds: rows by the labels the pages have in memory; opens a result's page with the row in view and marked |
+| `notify.rs`, `clock/` (`mod`, `zone`, `set`, `keyboards`) | Notifications page; Time & language page: time zone, clock by the internet or by hand (elevated helper), keyboard layouts through `input.dll` |
 | `sys.rs`, `look.rs`, `default_apps.rs` | registry reads/writes; Winy style/appearance choices; default apps status |
 | `display/` (`mod`, `config`, `arrange`) | resolution, refresh rate, orientation, DisplayConfig topology/DPI/HDR, and monitor arrangement |
 | `audio.rs` | volume, mute, device lists (uses `winy-common` feature `audio`) |

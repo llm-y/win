@@ -131,6 +131,8 @@ pub(crate) fn pages() -> Vec<Page> {
         Page { title: t!("Безопасность", "Security", ja: "セキュリティ", pt: "Segurança", zh: "安全", es: "Seguridad", de: "Sicherheit", fr: "Sécurité", tr: "Güvenlik", tw: "安全性", ko: "보안", uk: "Безпека").into(), rows: security::rows() },
         Page { title: t!("Горячие клавиши", "Shortcuts", ja: "ショートカット", pt: "Atalhos", zh: "快捷键", es: "Atajos", tw: "快速鍵", uk: "Гарячі клавіші").into(), rows: shortcuts_rows() },
         Page { title: t!("Обновления Winy", "Winy Updates", ja: "Winy 更新", pt: "Atualizações do Winy", zh: "Winy 更新", es: "Actualizaciones de Winy", de: "Winy-Updates", fr: "Mises à jour Winy", tr: "Winy Güncellemeleri", tw: "Winy 更新", ko: "Winy 업데이트", uk: "Оновлення Winy").into(), rows: winy_update_rows() },
+        Page { title: notify::title().into(), rows: vec![] }, // both read when the page opens
+        Page { title: clock::title().into(), rows: vec![] },
         Page {
             title: t!("О системе", "About", ja: "バージョン情報", pt: "Sobre", zh: "关于", es: "Acerca de", de: "Info", fr: "À propos", tr: "Hakkında", tw: "關於", ko: "정보", uk: "Про систему").into(),
             rows: {

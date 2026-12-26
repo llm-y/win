@@ -43,6 +43,19 @@ pub(super) fn rows() -> Vec<Row> {
     out
 }
 
+/// The clock: set by the internet or not, asked for now, or set by hand.
+pub(crate) fn clock_op(op: ClockOp) {
+    let done = match &op {
+        ClockOp::Sync => t!("Время сверено", "The time was synced", ja: "時刻を同期しました", pt: "Hora sincronizada", zh: "时间已同步", es: "Hora sincronizada", de: "Zeit synchronisiert", fr: "Heure synchronisée", tr: "Saat eşitlendi", tw: "時間已同步", uk: "Час звірено", cs: "Čas synchronizován", ko: "시간이 동기화되었습니다"),
+        _ => t!("Готово", "Done", ja: "完了", pt: "Pronto", zh: "完成", es: "Listo", de: "Fertig", fr: "Terminé", tr: "Tamam", tw: "完成", uk: "Готово", cs: "Hotovo", ko: "완료"),
+    };
+    let failed = match &op {
+        ClockOp::Sync => t!("Сервер времени не ответил", "The time server did not answer", ja: "タイム サーバーが応答しませんでした", pt: "O servidor de hora não respondeu", zh: "时间服务器没有响应", es: "El servidor de hora no respondió", de: "Der Zeitserver hat nicht geantwortet", fr: "Le serveur de temps n’a pas répondu", tr: "Saat sunucusu yanıt vermedi", tw: "時間伺服器沒有回應", uk: "Сервер часу не відповів", cs: "Časový server neodpověděl", ko: "시간 서버가 응답하지 않았습니다").into(),
+        _ => blocked_text(),
+    };
+    dispatch_op(SecOp::Clock(op), done.into(), failed);
+}
+
 pub(crate) fn secure_dns(id: &'static str) {
     let done = if id == "off" {
         t!("DNS этой сети возвращён", "The network's own DNS is back", ja: "ネットワークの DNS に戻しました", pt: "O DNS da rede voltou", zh: "已恢复网络自带的 DNS", es: "Vuelve el DNS de la red", de: "DNS des Netzwerks ist wieder aktiv", fr: "Le DNS du réseau est rétabli", tr: "Ağın kendi DNS'i geri geldi", tw: "已還原網路本身的 DNS", uk: "DNS цієї мережі повернено", ko: "네트워크 DNS로 되돌렸습니다")

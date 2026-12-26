@@ -66,6 +66,9 @@ pub(super) fn parse_op(args: &[String]) -> Option<SecOp> {
         [cmd, path] if cmd == "excl-add" && valid_exclusion(path) => Some(SecOp::AddExclusion(path.trim().to_string())),
         [cmd, path] if cmd == "excl-rm" && valid_exclusion(path) => Some(SecOp::RemoveExclusion(path.trim().to_string())),
         [cmd, id] if cmd == "dns" && (id == "off" || dns::provider(id).is_some()) => Some(SecOp::SecureDns(id.clone())),
+        [cmd, val] if cmd == "clock-auto" => Some(SecOp::Clock(ClockOp::Auto(bit(val)?))),
+        [cmd] if cmd == "clock-sync" => Some(SecOp::Clock(ClockOp::Sync)),
+        [cmd, t] if cmd == "clock-set" && clock::parse_time(t).is_some() => Some(SecOp::Clock(ClockOp::Time(t.clone()))),
         [cmd, off] if cmd == "sites" && off == "off" => Some(SecOp::BlockSites(vec![])),
         [cmd, list] if cmd == "sites" => {
             let sites: Vec<String> = list.split(',').map(String::from).collect();
@@ -87,6 +90,9 @@ pub(super) fn encode_op(op: &SecOp) -> Vec<String> {
         SecOp::AddExclusion(p) => vec!["--sec".into(), "excl-add".into(), p.clone()],
         SecOp::RemoveExclusion(p) => vec!["--sec".into(), "excl-rm".into(), p.clone()],
         SecOp::SecureDns(id) => vec!["--sec".into(), "dns".into(), id.clone()],
+        SecOp::Clock(ClockOp::Auto(on)) => vec!["--sec".into(), "clock-auto".into(), b(*on)],
+        SecOp::Clock(ClockOp::Sync) => vec!["--sec".into(), "clock-sync".into()],
+        SecOp::Clock(ClockOp::Time(t)) => vec!["--sec".into(), "clock-set".into(), t.clone()],
         SecOp::BlockSites(s) => vec!["--sec".into(), "sites".into(), if s.is_empty() { "off".into() } else { s.join(",") }],
         SecOp::BrowserRule(id) => vec!["--sec".into(), "rule".into(), id.clone()],
     }
@@ -219,6 +225,9 @@ pub(super) fn apply_op(op: &SecOp) -> bool {
         SecOp::AddExclusion(path) => wmi_mp_exclusion(true, path),
         SecOp::RemoveExclusion(path) => wmi_mp_exclusion(false, path),
         SecOp::SecureDns(id) => dns::apply(id),
+        SecOp::Clock(ClockOp::Auto(on)) => clock::apply_auto(*on),
+        SecOp::Clock(ClockOp::Sync) => clock::sync_now(),
+        SecOp::Clock(ClockOp::Time(t)) => clock::apply_time(t),
         SecOp::BlockSites(s) => winy_common::upload_guard::set_block(s),
         SecOp::BrowserRule(id) if id == "restore" => browser_rules::put_back(),
         SecOp::BrowserRule(id) => browser_rules::remove(id),

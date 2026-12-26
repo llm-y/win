@@ -134,7 +134,7 @@ pub(crate) enum Op {
     MemoryIntegrity,
     UploadWarn,  // the upload guard, see security/uploads.rs
     UploadBlock,
-    SensorWarn, AutorunWarn, // see security/sensors.rs and autoruns.rs
+    SensorWarn, AutorunWarn, Zone, AutoTime, SetTime, AddKeyboard, // see security/sensors.rs, autoruns.rs and clock/
     UploadAdd, // asks for a site
 }
 
@@ -153,6 +153,7 @@ pub(crate) enum Cmd {
     /// Restart one stale updated component, or all, in-place from Settings.
     WinyRestart(&'static str),
     WinyRestartAll,
+    SyncTime, WinLanguages, NotifyApp(String), RemoveKeyboard(String), // see clock/ and notify.rs
     AutorunManage, AutorunAll, // Task Manager's Startup page; shows or hides Windows' own
     WinyOpen, // the window that adds and removes components
     /// The uninstall command and the program's icon (file, index).
@@ -239,11 +240,10 @@ pub(crate) enum Prompt {
     /// The network and whether it is a hidden one (then an empty password means an open network).
     Key(wifi::Net, bool),
     /// The mobile hotspot's network name / password.
-    HotName,
-    HotPass,
+    HotName, HotPass,
     /// The Night Light schedule: "HH:MM-HH:MM", empty turns it off.
     NightSchedule,
-    UploadSite,
+    UploadSite, Time,
 }
 
 /// The colours of the shared Winy style (the topbar settings window picks it), derived once per paint, see `theme`.

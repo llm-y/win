@@ -48,6 +48,7 @@ pub mod radios;
 pub mod reg;
 pub mod content;
 pub mod extract;
+pub mod screens;
 pub mod search;
 pub mod sensors;
 pub mod known;

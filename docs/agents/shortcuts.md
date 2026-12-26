@@ -14,6 +14,9 @@ Keep these outside `shortcuts.txt` (see the doc comment at the top of `common/sr
 - OS shell and multi-key preset families (lone `Win` Start, `Alt+Tab` switcher, `Win+Space`/`Win+Shift+Space` layout,
   `Win+1..9` bar apps, `CapsLock`/volume OSD, `Alt+PrtSc`/`Win+PrtSc` companions when `BarScreenshot` is default `PrtSc`,
   Explorer `Ctrl+Shift+1..4`/`6` view-size and desktop-scale presets).
+- The panels in place of Windows' own, also next to Explorer: `Win+A` quick settings, `Win+N` calendar and notifications,
+  `Win+P` screens, `Win+Ctrl+V` sound output (`panel_key` in `plugins/topbar/src/run/hook_shortcuts.rs`; a user's global shortcut on
+  the same keys goes first).
 - Guarded secondary fallbacks (`Win+Q` for `SearchWinS`, `Win+;` for `BarEmoji`, Explorer `Ctrl+N`/`Ctrl+D`/`F3`/`F4`/`Alt+D`/
   `Alt+Up`, PhotoView `Space`/`PgDn`/`Backspace`/`PgUp`/`0`).
 - Excluded tools: `wintools`, `rust-settings`, `rust-shortcuts`, `rust-search` user mod hotkeys/hotstrings,

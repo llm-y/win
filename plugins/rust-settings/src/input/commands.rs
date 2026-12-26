@@ -39,6 +39,11 @@ pub(crate) unsafe fn run_cmd(hwnd: HWND, label: &str, cmd: Cmd) {
                     security::browser_rule(id);
                 }
             }
+            Cmd::RemoveKeyboard(id) => {
+                if once_more(label) {
+                    clock::remove_keyboard(&id);
+                }
+            }
             Cmd::UploadSite(site) => {
                 if once_more(label) {
                     security::upload_remove(&site);
@@ -182,6 +187,9 @@ pub(crate) unsafe fn run_cmd(hwnd: HWND, label: &str, cmd: Cmd) {
                     Cmd::WinyApply(ver) => run_winy_apply(ver.clone()),
                     Cmd::WinyRestart(id) => run_winy_restart(Some(id)),
                     Cmd::AutorunManage => security::autorun_manage(hwnd),
+                    Cmd::NotifyApp(id) => notify::flip(&id),
+                    Cmd::SyncTime => security::clock_op(security::ClockOp::Sync),
+                    Cmd::WinLanguages => winy_common::settings::open_native("ms-settings:regionlanguage"),
                     Cmd::AutorunAll => security::autorun_all(),
                     Cmd::WinyOpen => {
                         if !winy_common::launch::executable_args(&winy_exe(), &[]) {
@@ -202,7 +210,7 @@ pub(crate) unsafe fn run_cmd(hwnd: HWND, label: &str, cmd: Cmd) {
                         ping();
                     }
                     Cmd::PickUpdate(id) => wu::pick(&id),
-                    Cmd::Uninstall(..) | Cmd::BtDevice(_) | Cmd::Restore(_) | Cmd::RemoveExclusion(_) | Cmd::BrowserRule(_) | Cmd::UploadSite(_) | Cmd::RemoveVideo(_) => {}
+                    Cmd::Uninstall(..) | Cmd::BtDevice(_) | Cmd::Restore(_) | Cmd::RemoveExclusion(_) | Cmd::BrowserRule(_) | Cmd::UploadSite(_) | Cmd::RemoveKeyboard(_) | Cmd::RemoveVideo(_) => {}
                 }
             }
         }
